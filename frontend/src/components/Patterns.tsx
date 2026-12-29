@@ -1,7 +1,8 @@
-import type { Stroke } from '../types'
+import type { Beat } from '../types'
 
-const ARROWS = { D: '↓', U: '↑', '-': '·' }
-const STROKES = { D: 'down', U: 'up', '-': 'rest' }
+export const ARROWS: Record<Beat, string> = { D: '↓', U: '↑', '-': '·', A: '↓', s: '↓', X: '×' }
+const STROKES: Record<Beat, string> = { D: 'down', U: 'up', '-': 'rest', A: 'strong down', s: 'soft down', X: 'muted' }
+const SIZES: Partial<Record<Beat, string>> = { A: 'text-5xl font-extrabold', s: 'text-xl opacity-80' }
 const COUNTS = ['1', '&', '2', '&', '3', '&', '4', '&']
 
 /** The picking hand: one finger looks after each string. */
@@ -12,19 +13,19 @@ export const PICKING_FINGERS = [
   { letter: 'R', name: 'Ring', string: 'A' },
 ]
 
-export function StrumPattern({ pattern, slot, counts = COUNTS }: { pattern: Stroke[]; slot: number; counts?: string[] }) {
+export function StrumPattern({ pattern, slot, counts = COUNTS }: { pattern: Beat[]; slot: number; counts?: string[] }) {
   return (
     <ol aria-label="Strumming pattern" className="grid max-w-md gap-1" style={{ gridTemplateColumns: `repeat(${pattern.length}, minmax(0, 1fr))` }}>
       {pattern.map((stroke, i) => (
         <li key={i} aria-label={`${counts[i]}: ${STROKES[stroke]}`} className="text-center">
           <span
-            className={`grid h-14 place-items-center rounded-xl text-3xl transition-colors duration-75 ${
+            className={`grid h-14 place-items-center rounded-xl ${SIZES[stroke] ?? 'text-3xl'} transition-colors duration-75 ${
               i === slot ? 'bg-accent text-ink' : 'bg-stage-line/70'
             } ${stroke === '-' ? 'opacity-60' : ''}`}
           >
             {ARROWS[stroke]}
           </span>
-          <span className="text-sm text-stage-muted">{counts[i]}</span>
+          <span className={`text-stage-muted ${pattern.length > 8 ? 'text-xs' : 'text-sm'}`}>{counts[i]}</span>
         </li>
       ))}
     </ol>
@@ -32,9 +33,10 @@ export function StrumPattern({ pattern, slot, counts = COUNTS }: { pattern: Stro
 }
 
 /** One bar of a picking pattern as tab. Each mark names the finger that plucks. */
-export function PickPattern({ slots, slot }: { slots: number[][]; slot: number }) {
+export function PickPattern({ slots, slot, thumb = false }: { slots: number[][]; slot: number; /** The thumb plays every string */ thumb?: boolean }) {
+  const finger = (string: number) => PICKING_FINGERS[thumb ? 0 : string]
   const spoken = slots
-    .map((strings, i) => strings.length && `${COUNTS[i]}: ${strings.map((s) => PICKING_FINGERS[s].name).join(' and ')}`)
+    .map((strings, i) => strings.length && `${COUNTS[i]}: ${strings.map((s) => thumb ? `Thumb on ${PICKING_FINGERS[s].string}` : finger(s).name).join(' and ')}`)
     .filter(Boolean)
     .join(', ')
   return (
@@ -56,7 +58,7 @@ export function PickPattern({ slots, slot }: { slots: number[][]; slot: number }
                       i === slot ? 'bg-accent text-ink' : 'bg-stage-text text-ink'
                     }`}
                   >
-                    {PICKING_FINGERS[string].letter}
+                    {finger(string).letter}
                   </span>
                 )}
               </span>
@@ -72,7 +74,8 @@ export function PickPattern({ slots, slot }: { slots: number[][]; slot: number }
   )
 }
 
-export function PickingKey() {
+export function PickingKey({ thumb = false }: { thumb?: boolean }) {
+  if (thumb) return <p className="text-sm text-stage-muted"><strong className="text-stage-text">T</strong> Your thumb plays every string</p>
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-stage-muted">
       {PICKING_FINGERS.map((f) => (

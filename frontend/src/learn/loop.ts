@@ -1,9 +1,10 @@
 import { startBand, type Backing } from '../band'
-import { audioContext, pluck, strum, tick } from '../sound'
-import { METERS, slotSeconds, type Meter } from './meter'
+import { audioContext, chuck, pluck, strum, tick } from '../sound'
+import { barSeconds, METERS, slotSeconds, type Meter } from './meter'
 import type { Step } from './steps'
 
 const LOOKAHEAD = 0.12
+const FORCE = { strong: 0.6, soft: 0.17 } // volume
 
 export interface Playing {
   steps: Step[]
@@ -20,10 +21,11 @@ export interface Playing {
 
 /**
  * Plays half-beats in time on the audio clock, round and round, or until `end`. Below 0 it only counts in.
- * `settings` is read on every step, so the tempo can change while it plays. Returns a function that stops it.
+ * `settings` is read on every step, so the tempo can change while it plays. `onStep` also gets the time it was due on the audio clock.
+ * Returns a function that stops it.
  */
 export function playSteps(
-  settings: () => Playing, from: number, onStep: (step: number) => void, end?: { after: number; done: () => void },
+  settings: () => Playing, from: number, onStep: (step: number, at: number) => void, end?: { after: number; done: () => void },
 ): () => void {
   const ctx = audioContext()
   let step = from
@@ -52,20 +54,20 @@ export function playSteps(
       const slot = ((step % slots) + slots) % slots
       if (beats.includes(slot) && (step < 0 || click)) tick(at, strong.includes(slot))
       if (step >= 0) {
-        const { chord, stroke, notes } = steps[step % steps.length]
-        band?.play(slot, chord, at, (slots * 30) / bpm)
+        const { chord, stroke, force, muted, notes } = steps[step % steps.length]
+        band?.play(slot, chord, at, barSeconds(bpm, meter))
         if (sound) {
-          if (stroke && chord) strum(chord.frets, at, stroke)
+          if (stroke && chord) (muted ? chuck(chord.frets, at) : strum(chord.frets, at, stroke, force && FORCE[force]))
           notes.forEach((n) => pluck(n.string, n.fret, at, 0.6))
         }
       }
       due.push({ step, at })
       step++
-      at += slotSeconds(slot, bpm, swing)
+      at += slotSeconds(slot, bpm, swing, meter)
     }
-    let shown: number | undefined
-    while (due.length && due[0].at <= now) shown = due.shift()!.step
-    if (shown !== undefined) onStep(shown)
+    let shown: { step: number; at: number } | undefined
+    while (due.length && due[0].at <= now) shown = due.shift()
+    if (shown) onStep(shown.step, shown.at)
     if (end && step >= end.after && !due.length && now >= at) {
       stop()
       end.done()

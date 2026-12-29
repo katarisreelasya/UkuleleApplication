@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { COURSE_SONGS } from '../learn/course'
 import { DRILLS } from '../practice/exercises'
 import { useRewards } from '../rewards/store'
 import type { Song } from '../types'
@@ -28,11 +29,13 @@ interface Props {
   onList: () => void
   onSong: (id: string) => void
   onTune: (id: string) => void
+  /** Opens part of a lesson */
+  onLesson: (id: string) => void
   onChange: (songs: Song[]) => void
 }
 
 /** Search and filters, and under them every song: your uploads, then the ones for practice */
-export function SongFinder({ songs, listing, onList, onSong, onTune, onChange }: Props) {
+export function SongFinder({ songs, listing, onList, onSong, onTune, onLesson, onChange }: Props) {
   const { favouriteSongs, songRatings } = useRewards((s) => s.rewards)
   const [words, setWords] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
@@ -43,6 +46,7 @@ export function SongFinder({ songs, listing, onList, onSong, onTune, onChange }:
   const uploaded = find(uploads)
   const demos = find(songs.filter(isDemo))
   const tunes = find(TUNES)
+  const lessonSongs = find(COURSE_SONGS)
   const narrowed = words.trim() !== '' || filter !== 'all'
   const nothing = filter === 'popular' && !words.trim() ? 'Press the heart on a song to keep it here.' : 'Nothing here matches.'
 
@@ -101,6 +105,9 @@ export function SongFinder({ songs, listing, onList, onSong, onTune, onChange }:
           <Group title="Practice songs" count={demos.length + tunes.length} none={nothing}>
             {tunes.map((t) => <Card key={t.id} entry={t} about={`${levelFor(t, songRatings)}, plays in Practice`} onOpen={() => onTune(t.id)} />)}
             {demos.map(songCard)}
+          </Group>
+          <Group title="Course songs" count={lessonSongs.length} none={nothing}>
+            {lessonSongs.map((s) => <Card key={s.id} entry={s} about={`${levelFor(s, songRatings)}, ${s.about}`} onOpen={() => onLesson(`${s.id}/practice`)} />)}
           </Group>
           <p className="text-muted">
             Stars set the level: 1 or 2 is Beginner, 3 is Intermediate, 4 or 5 is Advanced. Until you rate a song, its chords decide.

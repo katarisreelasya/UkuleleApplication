@@ -19,7 +19,7 @@ export function Tuner() {
   return (
     <main>
       <Banner icon="tuner" title="Tuner">Get all four strings right before you play</Banner>
-      <div className="mx-auto max-w-3xl"><TunerStage /></div>
+      <TunerStage />
     </main>
   )
 }
@@ -44,7 +44,10 @@ export function TunerStage({ onDone }: { onDone?: () => void }) {
 
   return (
     <>
-      <section aria-label="Tuner" className="stage p-4 text-center sm:p-6">
+      <section aria-label="Tuner" className="stage @container p-4 text-center sm:p-6">
+        {/* The tuner on the left and the instrument on the right, or one above the other where it is narrow */}
+        <div className="grid items-center gap-x-8 gap-y-4 @3xl:grid-cols-2">
+        <div>
         <Dial reading={reading} verdict={verdict} />
         <div aria-live="polite" className="min-h-24">
           <h2 className={`text-4xl font-bold ${verdict === 'in-tune' || finished ? 'text-accent' : ''}`}>{title}</h2>
@@ -68,6 +71,8 @@ export function TunerStage({ onDone }: { onDone?: () => void }) {
           {finished && listening && <button className="button h-12 px-6 text-base" onClick={tuner.stop}>Stop listening</button>}
         </div>
 
+        </div>
+        <div className="@3xl:border-l @3xl:border-stage-line @3xl:pl-8">
         <Headstock string={finished ? null : string} tuned={tuned} leftHanded={leftHanded} onChoose={tuner.choose} />
 
         <div role="group" aria-label="Choose a string" className="mx-auto grid max-w-md grid-cols-4 gap-2">
@@ -79,6 +84,8 @@ export function TunerStage({ onDone }: { onDone?: () => void }) {
               {s.name}{tuned[i] && ' ✓'}
             </button>
           ))}
+        </div>
+        </div>
         </div>
       </section>
       <p className="mt-3 text-center text-sm text-muted">
@@ -148,7 +155,7 @@ interface HeadstockProps {
 function Headstock({ string, tuned, leftHanded, onChoose }: HeadstockProps) {
   const flip = (x: number) => (leftHanded ? 500 - x : x)
   return (
-    <svg viewBox="0 0 500 330" className="mx-auto my-4 block w-full max-w-lg" aria-hidden>
+    <svg viewBox="0 0 500 330" className="mx-auto mb-4 block w-full max-w-lg" aria-hidden>
       <path d="M205 232H295V330H205Z" fill="var(--uke-board)" stroke="#0a0f2a" strokeWidth={5} />
       <path d="M205 268H295M205 306H295" stroke="var(--uke-fret)" strokeWidth={4} />
       <path

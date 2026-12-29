@@ -26,14 +26,17 @@ interface Props {
   plucked?: { strings: number[]; at: number }
   /** A single note to point at, for tunes */
   note?: { string: number; fret: number; slide?: number | null } | null
+  /** Notes of a scale to choose from */
+  spots?: { string: number; fret: number; name: string; root?: boolean }[]
   /** Makes the strings playable with a click */
   onPluck?: (string: number) => void
+  onSpot?: (string: number, fret: number) => void
 }
 
 /** The neck as it looks lying across your lap: A string on top, nut at the left
  *  (at the right when left-handed). Frets narrow towards the body, as on a real one. */
 export function Fretboard({
-  frets, fingers, label, leftHanded, fretCount = 12, width = 1000, plucked, note, onPluck,
+  frets, fingers, label, leftHanded, fretCount = 12, width = 1000, plucked, note, spots, onPluck, onSpot,
 }: Props) {
   const neck = width - NUT - 14
   const scale = neck / (1 - 2 ** (-fretCount / 12))
@@ -87,6 +90,12 @@ export function Fretboard({
               className="cursor-pointer" onPointerDown={() => onPluck(string)}
             />
           )}
+        </g>
+      ))}
+      {spots?.map(({ string, fret, name, root }) => (
+        <g key={`${string} ${fret}`} transform={`translate(${fretX(fret)} ${stringY(string)})`} className={onSpot && 'cursor-pointer'} onPointerDown={() => onSpot?.(string, fret)}>
+          <circle r={19} fill={root ? 'var(--color-accent)' : 'var(--color-snow)'} stroke="var(--color-ink)" strokeWidth={2} />
+          <text dy="0.36em" textAnchor="middle" fontSize={18} fontWeight={750} fill="var(--color-ink)">{name}</text>
         </g>
       ))}
       <g className="pointer-events-none">

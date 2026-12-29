@@ -1,13 +1,22 @@
+import type { Chord } from '../types'
 import { CLASSES, type ClassLesson, type Exercise, type UkuleleClass } from './classes'
+import { CHORD_EXPLORER } from './chordExplorer'
 import { CORE_SKILLS } from './core'
 import type { DemoName, PartId } from './demos'
+import { FINGERSTYLE_FLOW } from './fingerstyle'
+import { FREESTYLE } from './freestyle'
 import { DOWN_UPS, DOWNS, ONE_AND_THREE, songTasks, strokes, strum } from './patterns'
+import { STRUM_MASTERY } from './strumMastery'
 
 export type Goal = { rounds: number } | { seconds: number }
 
 export type Task = { id: string; name: string; about: string } & (
   /** A `song` stops after its rounds. In a `solo` the player is the only ukulele. */
   | { kind: 'drill'; exercise: Exercise; goal: Goal; song?: boolean; solo?: boolean }
+  /** Played for the microphone, `rounds` times through, and judged */
+  | { kind: 'listen'; exercise: Exercise; rounds: number }
+  /** The Chord Master Test */
+  | { kind: 'test' }
   | { kind: 'hold'; seconds: number }
   | { kind: 'tuner' }
   | { kind: 'parts'; find: PartId[] }
@@ -60,13 +69,13 @@ export interface Course {
   about: string
   level: string
   modules: Module[]
-  /** What is coming, for a course that has no lessons yet */
-  soon?: string[]
+  /** How hard its practice songs are, for the Songs tab */
+  songs: 'beginner' | 'intermediate' | 'advanced'
 }
 
 export const COURSES: Course[] = [
   {
-    title: 'Basics', level: 'Beginner', about: 'Learn the instrument, your first four chords, and play a whole progression.',
+    title: 'Basics', level: 'Beginner', songs: 'beginner', about: 'Learn the instrument, your first four chords, and play a whole progression.',
     modules: [
       {
         id: 'getting-started', number: 1, badge: 'Off to a start', title: 'Getting Started', about: 'Learn how your ukulele works, tune it, and play your first chord and song.',
@@ -373,11 +382,20 @@ export const COURSES: Course[] = [
     ],
   },
   CORE_SKILLS,
-  { title: 'Chord Mastery', level: 'Next', about: 'More shapes, and smoother changes.', modules: [], soon: ['Major and minor chords', 'Chord transitions', 'Barre chords', 'Advanced chord progressions'] },
-  { title: 'Play Your First Songs', level: 'Later', about: 'From one chord to whole tracks.', modules: [], soon: ['Easy one-chord songs', 'Two-chord songs', 'Four-chord songs', 'Playing along with original tracks'] },
+  STRUM_MASTERY,
+  CHORD_EXPLORER,
+  FINGERSTYLE_FLOW,
+  FREESTYLE,
 ]
 
 export const COURSE_LESSONS = COURSES.flatMap((c) => c.modules.flatMap((m) => m.lessons))
+
+const isSong = (lesson: CourseLesson) => lesson.tasks.some((t) => t.kind === 'drill' && t.song)
+/** The practice song of each module, for the Songs tab */
+export const COURSE_SONGS = COURSES.flatMap((c) => c.modules.flatMap((m) => m.lessons.filter(isSong).map((l) => ({ id: l.id, title: l.title.replace('Song: ', ''), level: c.songs, about: `${c.title}, module ${m.number}` }))))
+
+/** E is held differently in the lessons from the chord library: a stretch instead of three strings at the fourth fret. Both have the same notes. */
+export const taught = (chords: Chord[]) => chords.map((c) => (c.name === 'E' ? { ...c, frets: [1, 4, 0, 2], fingers: [1, 4, 0, 2] } : c))
 
 /** Everything in the Learn tab in order: the courses, then the short extra lessons */
 export const GROUPS: (Module | UkuleleClass)[] = [...COURSES.flatMap((c) => c.modules), ...CLASSES]

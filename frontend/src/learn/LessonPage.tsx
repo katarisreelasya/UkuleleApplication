@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { TaskCard } from '../components/Banner'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { Icon } from '../components/Icon'
 import { addPlayTime } from '../rewards/store'
@@ -10,7 +11,10 @@ import type { Exercise } from './classes'
 import type { CourseLesson, Question, Task } from './course'
 import { PARTS, type PartId } from './demos'
 import { HoldPicture, PartsPicture } from './drawings'
+import { Listen } from './Listen'
 import { playSteps } from './loop'
+import { shuffled } from './master'
+import { MasterTest } from './MasterTest'
 import { Practice } from './Practice'
 import { toSteps } from './steps'
 
@@ -116,6 +120,7 @@ function ChordCard({ chord }: { chord: Chord }) {
         {...chord} leftHanded={leftHanded} plucked={plucked}
         onPluck={(string) => { pluck(string, chord.frets[string]); ring([string]) }}
       />
+      <a className="mt-2 inline-block py-2 text-sm text-stage-muted underline hover:text-snow" href={`#chords/${encodeURIComponent(chord.name)}`}>Open {chord.label} in Chords</a>
     </div>
   )
 }
@@ -136,8 +141,7 @@ export function PracticeMode({ lesson: { tasks }, chords, patterns, done, onDone
   const finished = done.includes(task.id)
   return (
     <section aria-label={tasks[0].kind === 'drill' && tasks[0].song ? 'Practice song' : 'Practice mode'} className="space-y-4">
-      <div className="panel p-5 sm:p-6">
-        <h3 className="text-2xl font-bold">Now you try</h3>
+      <TaskCard icon="bulb" title="Now you try">
         {tasks.length > 1 && (
           <div role="group" aria-label="Exercises" className="mt-3 flex flex-wrap gap-2">
             {tasks.map((t, i) => (
@@ -159,7 +163,7 @@ export function PracticeMode({ lesson: { tasks }, chords, patterns, done, onDone
             </div>
           )}
         </div>
-      </div>
+      </TaskCard>
       <TaskStage key={task.id} {...{ task, chords, patterns, finished }} onDone={() => onDone(task.id)} />
     </section>
   )
@@ -174,6 +178,8 @@ interface StageProps {
 }
 
 function TaskStage({ task, onDone, ...rest }: StageProps) {
+  if (task.kind === 'listen') return <Listen task={task} chords={rest.chords} patterns={rest.patterns} onDone={onDone} />
+  if (task.kind === 'test') return <MasterTest chords={rest.chords} onDone={onDone} />
   if (task.kind === 'tuner') return <div><TunerStage onDone={onDone} /></div>
   if (task.kind === 'hold') return <HoldTimer seconds={task.seconds} onDone={onDone} />
   if (task.kind === 'parts') return <FindParts find={task.find} onDone={onDone} />
@@ -192,7 +198,7 @@ function DrillStage({ task: { exercise, goal, song, solo }, chords, patterns, fi
     <div className="space-y-3">
       <div className="flex items-center gap-4">
         <div aria-hidden className="h-3 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-mauve transition-[width] duration-300" style={{ width: `${part * 100}%` }} />
+          <div className="h-full rounded-full bg-linear-to-r from-brand to-mauve transition-[width] duration-300" style={{ width: `${part * 100}%` }} />
         </div>
         <p className="font-semibold tabular-nums">{finished && have < need ? 'Done' : `${Math.min(have, need)} of ${need} ${unit}`}</p>
       </div>
@@ -291,15 +297,6 @@ function FindParts({ find, onDone }: { find: PartId[]; onDone: () => void }) {
       )}
     </section>
   )
-}
-
-function shuffled<T>(items: T[]): T[] {
-  const all = [...items]
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[all[i], all[j]] = [all[j], all[i]]
-  }
-  return all
 }
 
 /** Plays an exercise through once, with nothing on screen to give it away */

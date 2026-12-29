@@ -7,16 +7,16 @@ with the audio:
 - **Pick the tune:** tab of the notes heard in the recording. It keeps one note at a time, so it
   suits a singer or a single instrument. Strumming with no singer gives a rougher result.
 
-Home shows your next lesson, progress, practice for today and songs.
+Home shows your next lesson, progress, practice for today and songs. The Learn page also has a metronome.
 The Tuner tab listens through the microphone and tunes G, C, E and A in turn.
-The Learn tab has two courses, Basics and Core Skills, with 38 lessons in 9 modules, and 13 extra lessons to play along with, and the Chords tab shows and plays 156 chords, 13 kinds on each note, and keeps your favourites.
+The Learn tab has six courses, Basics, Core Skills, Strum Mastery, Chord Explorer, Fingerstyle Flow and Freestyle Ukulele, with 93 lessons in 24 modules, and 13 extra lessons to play along with, and the Chords tab shows and plays 156 chords, 13 kinds on each note, and keeps your favourites.
 The Practice tab gives four one-minute exercises a day (`src/practice/exercises.ts`).
-In a lesson's Chord check you strum each chord three times. If a strum is wrong, you pluck one string at a time to find the one to fix. The microphone's sound is judged in the browser (`src/learn/hear.ts`) and never saved. Each module ends with a practice song and a small band (`src/band.ts`).
+In a lesson's Chord check you strum each chord three times. If a strum is wrong, you pluck one string at a time to find the one to fix. The microphone's sound is judged in the browser (`src/learn/hear.ts`) and never saved. In “Play it for UkeSync” you play a few bars, and it judges each stroke: timing, accents, mutes, triplets, picked notes, or a melody you make up (`src/learn/rhythm.ts`). Each module ends with a practice song and a small band (`src/band.ts`).
 A minute of playing along, an exercise, a new lesson or tuning up earns coins and keeps the daily streak.
 Time spent in the app earns coins too: 5 for every 5 minutes, for up to an hour a day.
 In Pick the tune, a voice can call each fret in time with the song (`src/calls.ts`), or go one fret at a time.
 On Windows the voice is recorded the first time UkeSync starts (`scripts/make_voice.py`), and again for any lesson line that changes.
-To add a module, add its lessons to `src/learn/course.ts` (or `src/learn/core.ts` for Core Skills) and their narrated demonstrations to `src/learn/demos.json`. A real video saved as `frontend/public/lessons/<lesson id>.mp4` replaces the drawn one.
+To add a module, add its lessons to `src/learn/course.ts` (or the file of its course, such as `src/learn/strumMastery.ts`) and their narrated demonstrations to `src/learn/demos.json`. A real video saved as `frontend/public/lessons/<lesson id>.mp4` replaces the drawn one.
 Profile, opened from the top right corner, shows the streak calendar and four skill levels. All of it is
 saved in `data/`, so every browser on this computer shows the same.
 Coins raise your level and unlock finishes, sounds and outfits (`src/rewards/shop.ts`).
@@ -79,7 +79,7 @@ Synthetic scores show that the code works. They do not predict accuracy on real 
 | `audio_engine/` | Audio to tempo, beats, key, chords and notes |
 | `ukulele_engine/` | Chords and notes to frets, fingers, strumming, picking and easier keys |
 | `backend/` | FastAPI, SQLite, FFmpeg and the Huey worker |
-| `frontend/` | React fretboard, player, courses (`src/learn/course.ts`, `src/learn/core.ts`) and extra lessons (`src/learn/classes.ts`) |
+| `frontend/` | React fretboard, player, courses (`src/learn/course.ts` and a file for each course) and extra lessons (`src/learn/classes.ts`) |
 | `evaluation/` | Labelled recordings and the scores to beat |
 
 `LessonEvent` is written twice, in `ukulele_engine/lesson.py` and `frontend/src/types.ts`.

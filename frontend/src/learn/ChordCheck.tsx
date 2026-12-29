@@ -1,3 +1,4 @@
+import { TaskCard } from '../components/Banner'
 import { useEffect, useRef, useState } from 'react'
 import { ChordDiagram, MARKS } from '../components/ChordDiagram'
 import { Icon } from '../components/Icon'
@@ -6,7 +7,7 @@ import { usePlayer } from '../store'
 import { micProblem } from '../tuner/useTuner'
 import type { Chord } from '../types'
 import { findPluck, fromStrum, HEAD, hearPluck, isStrum, judgeString, judgeStrum, loudness, NOT_HEARD, PASS, scoreOf, type Result } from './hear'
-import { openMicrophone, type Microphone } from './microphone'
+import { listenToRoom, openMicrophone, type Microphone } from './microphone'
 
 const STRINGS = ['G', 'C', 'E', 'A']
 export const TAKES = [
@@ -15,7 +16,6 @@ export const TAKES = [
   { name: 'From memory', about: 'The fingers are hidden this time. Can you find the chord without them?' },
 ]
 const PATIENCE = 8 // seconds to wait for a string
-const NOISY = 0.03 // loudness of a room too noisy to judge in
 const STRUM_TAIL = 0.45
 
 /** 'room' listens to the silence first, then comes the strum. If that was wrong, 0 to 3 is the string to pluck. */
@@ -39,8 +39,7 @@ export function ChordCheck({ names, chords, done, onDone }: Props) {
   const next = names.find((n) => n !== chosen && !done.includes(checkId(n)))
   return (
     <section aria-label="Chord check" className="space-y-4">
-      <div className="panel p-5 sm:p-6">
-        <h3 className="text-2xl font-bold">Chord check</h3>
+      <TaskCard icon="bars" title="Chord check">
         <p className="mt-1 max-w-prose text-lg text-muted">
           Strum the chord once, and UkeSync tells you if it is right. If not, it asks for one string at a time to find the one to fix. Get it right three times to finish a chord.
         </p>
@@ -53,7 +52,7 @@ export function ChordCheck({ names, chords, done, onDone }: Props) {
             ))}
           </div>
         )}
-      </div>
+      </TaskCard>
       {chord ? (
         <Takes
           key={chosen} chord={chord} finished={done.includes(checkId(chosen))} onDone={() => onDone(checkId(chosen))}
@@ -124,30 +123,14 @@ function Takes({ chord, finished, onDone, next, onNext }: TakesProps) {
       await pause(40)
       if (over()) return
     }
-    const opened = now()
-    const waitFrom = performance.now()
-    while (now() < opened + seconds(0.8)) {
-      await pause(40)
-      if (over()) return
-      if (performance.now() - waitFrom > 5000) {
-        close()
-        setPhase('ready')
-        return setProblem('No sound is arriving from the microphone. Check that it is switched on and chosen in the browser.')
-      }
-    }
-    // The quietest tenth of a second, so that a cough does not count as the room
-    const quietest = () => Math.min(...[1, 2, 3, 4, 5, 6].map((i) => loudness(between(now() - seconds(i / 10), now() - seconds((i - 1) / 10)))))
-    let floor = quietest()
-    // Strings may still be ringing, so give them time to die away
-    for (const until = now() + seconds(PATIENCE); floor > NOISY && now() < until; floor = quietest()) {
-      await pause(40)
-      if (over()) return
-    }
-    if (floor > NOISY) {
+    const room = await listenToRoom(mic.current, over)
+    if (over() || room === null) return
+    if (typeof room === 'string') {
       close()
       setPhase('ready')
-      return setProblem('There is too much noise to judge your chord. Try again somewhere quieter, with music and fans off.')
+      return setProblem(room)
     }
+    const floor: number = room
 
     /** Waits for the next pluck, and gives the sound around it */
     async function listen() {

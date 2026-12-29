@@ -15,6 +15,8 @@ export interface LessonEvent {
 }
 
 export type Stroke = 'D' | 'U' | '-'
+/** In lessons a downstroke can also be strong (A, for accent), soft (s) or muted (X) */
+export type Beat = Stroke | 'A' | 's' | 'X'
 
 export interface TabNote {
   start: number

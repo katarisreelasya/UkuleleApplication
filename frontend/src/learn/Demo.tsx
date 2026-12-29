@@ -4,18 +4,19 @@ import { Fretboard, STRINGS } from '../components/Fretboard'
 import { Icon } from '../components/Icon'
 import { PickPattern, StrumPattern } from '../components/Patterns'
 import { Switch } from '../components/Switch'
-import { audioContext, pluck } from '../sound'
+import { audioContext, OPEN_MIDI, pluck } from '../sound'
 import { clip, speak } from '../speech'
 import { usePlayer } from '../store'
 import { judge, STRINGS as TUNING } from '../tuner/pitch'
 import { Dial } from '../tuner/Tuner'
-import type { Chord, PickingPattern, Stroke } from '../types'
+import type { Beat, Chord, PickingPattern, Stroke } from '../types'
 import type { CourseLesson } from './course'
 import { DEMOS, type DemoName, type Shot } from './demos'
 import { HoldPicture, PartsPicture, StrumHand } from './drawings'
 import { playSteps } from './loop'
-import { METERS } from './meter'
-import { chordOf, toSteps } from './steps'
+import { barSeconds, METERS } from './meter'
+import { nameIn, SCALES } from './scales'
+import { chordOf, pickOf, toSteps } from './steps'
 
 const VOICE_KEY = 'ukesync-demo-voice'
 const GAP = 500 // ms between shots
@@ -48,10 +49,11 @@ function Drawn({ name, chords, patterns, paused }: Omit<DemoProps, 'lesson'> & {
   const [voice, setVoice] = useState(() => localStorage.getItem(VOICE_KEY) !== 'off')
   useEffect(() => { if (paused) setPlaying(false) }, [paused])
   const current = shots[shot]
-  const { play } = current
-  const pattern = useMemo(() => [...(play?.pattern ?? '')] as Stroke[], [play])
-  const steps = useMemo(() => (play ? toSteps(play.pick ? { kind: 'pick', ...play, pattern: play.pick } : { kind: 'strum', ...play, pattern }, chords, patterns) : []), [play, pattern, chords, patterns])
-  const picking = patterns.find((p) => p.id === play?.pick)
+  const [slow, setSlow] = useState(false)
+  const play = useMemo(() => current.play && { ...current.play, bpm: current.play.bpm / (slow ? 2 : 1) }, [current, slow])
+  const pattern = useMemo(() => [...(play?.pattern ?? '')] as Beat[], [play])
+  const steps = useMemo(() => (play ? toSteps(play.tune ? { kind: 'tune', ...play, notes: play.tune } : play.pick ? { kind: 'pick', ...play, pattern: play.pick } : { kind: 'strum', ...play, pattern }, chords, patterns) : []), [play, pattern, chords, patterns])
+  const picking = pickOf(play?.pick, patterns)
   const { slots, counts } = METERS[play?.meter ?? '4/4']
 
   useEffect(() => {
@@ -121,10 +123,10 @@ function Drawn({ name, chords, patterns, paused }: Omit<DemoProps, 'lesson'> & {
     <section aria-label="Demonstration" className="stage overflow-hidden">
       <div className="relative grid min-h-52 place-items-center p-3 sm:min-h-88 sm:p-5">
         <div className="w-full">
-          <Shown {...{ current, chords, acting, playing, position }} stroke={step?.stroke ?? null} next={steps[position + 1]?.stroke ?? null} picked={step?.notes.map((n) => n.string) ?? []} chord={step?.chord ?? null} />
-          {play && (
+          <Shown {...{ current, chords, acting, playing, position }} seconds={play ? barSeconds(play.bpm, play.meter) / slots : 0.5} note={step ? steps.slice(0, position + 1).findLast((s) => s.notes.length)?.notes[0] : undefined} muted={step?.muted} stroke={step?.stroke ?? null} next={steps[position + 1]?.stroke ?? null} picked={step?.notes.map((n) => n.string) ?? []} chord={step?.chord ?? null} />
+          {play && !play.tune && (
             <div className="mt-4 [&>*]:mx-auto">
-              {picking ? <PickPattern slots={picking.slots} slot={position < 0 ? -1 : position % slots} />
+              {picking ? <PickPattern slots={picking.slots} slot={position < 0 ? -1 : position % slots} thumb={'thumb' in picking} />
                 : <StrumPattern pattern={pattern} slot={position < 0 ? -1 : position % slots} counts={counts} />}
             </div>
           )}
@@ -149,6 +151,7 @@ function Drawn({ name, chords, patterns, paused }: Omit<DemoProps, 'lesson'> & {
             </button>
           ))}
         </div>
+        <Switch name="Half speed" on={slow} onChange={setSlow} />
         <Switch
           name="Voice" on={voice}
           onChange={(on) => {
@@ -168,6 +171,11 @@ interface ShownProps {
   playing: boolean
   position: number
   stroke: Stroke | null
+  muted?: boolean
+  /** How long a slot lasts */
+  seconds: number
+  /** The note of a melody that sounds now */
+  note?: { string: number; fret: number }
   /** The stroke after this one, to get the hand ready */
   next: Stroke | null
   /** Strings plucked now */
@@ -176,12 +184,21 @@ interface ShownProps {
   chord: Chord | null
 }
 
-function Shown({ current: { show, play }, chords, acting, playing, position, stroke, next, picked, chord }: ShownProps) {
+function Shown({ current: { show }, chords, acting, playing, position, stroke, muted, seconds, note, next, picked, chord }: ShownProps) {
   const leftHanded = usePlayer((s) => s.leftHanded)
   if (show.kind === 'parts') return <PartsPicture part={show.part} named={show.part ? [show.part] : []} />
   if (show.kind === 'hold') return <HoldPicture focus={show.focus} wrong={show.wrong} cross={show.wrong} tick={show.right} />
   if (show.kind === 'tune') return <TunePicture string={show.string} from={show.from} acting={acting} />
-  if (show.kind === 'strum') return <StrumHand position={position} stroke={stroke} next={next} seconds={30 / (play?.bpm ?? 60)} />
+  if (show.kind === 'strum') return <StrumHand position={position} stroke={stroke} muted={muted} next={next} seconds={seconds} />
+  if (show.kind === 'scale') {
+    const { name, spots } = SCALES[show.scale]
+    return (
+      <div>
+        <p className="mb-2 text-center text-4xl font-bold">{note ? nameIn(show.scale, OPEN_MIDI[note.string] + note.fret) : name}</p>
+        <Fretboard frets={null} fingers={null} label={name} leftHanded={leftHanded} spots={note ? spots.map((s) => ({ ...s, name: '' })) : spots} note={note} fretCount={9} />
+      </div>
+    )
+  }
 
   const shape = chord ?? chordOf(show.chord, chords)
   if (!shape) return <p className="text-center">Loading…</p>

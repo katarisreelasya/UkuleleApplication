@@ -1,14 +1,17 @@
 import type { Backing } from '../band'
-import type { Stroke } from '../types'
+import type { Beat } from '../types'
 import type { Meter } from './meter'
+import type { ScaleId } from './scales'
 
 export type Exercise = { bpm: number; meter?: Meter; swing?: boolean; backing?: Backing } & (
   | { kind: 'strings' }
   /** One bar of each chord. `patterns` gives bars a pattern of their own. */
-  | { kind: 'strum'; chords: string[]; pattern: Stroke[]; patterns?: Stroke[][] }
+  | { kind: 'strum'; chords: string[]; pattern: Beat[]; patterns?: Beat[][] }
   | { kind: 'pick'; chords: string[]; pattern: string }
+  /** Chords for the band alone. The player makes up a melody from the scale. */
+  | { kind: 'jam'; chords: string[]; scale: ScaleId }
   /** One [string, fret] per beat, or null to let the last note ring. Strings 0-3 are G C E A */
-  | { kind: 'tune'; notes: ([number, number] | null)[] }
+  | { kind: 'tune'; notes: ([number, number] | null)[]; /** To name the notes by */ scale?: ScaleId }
 )
 
 export interface ClassLesson {
@@ -25,9 +28,9 @@ export interface UkuleleClass {
   lessons: ClassLesson[]
 }
 
-const downs: Stroke[] = ['D', '-', 'D', '-', 'D', '-', 'D', '-']
-const downUps: Stroke[] = ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U']
-const island: Stroke[] = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U']
+const downs: Beat[] = ['D', '-', 'D', '-', 'D', '-', 'D', '-']
+const downUps: Beat[] = ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U']
+const island: Beat[] = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U']
 
 const [G, C, E, A] = [0, 1, 2, 3]
 

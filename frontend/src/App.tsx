@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { api } from './api'
-import { Banner, UkuleleOutline } from './components/Banner'
+import { Banner } from './components/Banner'
 import { ChordLibrary } from './components/ChordLibrary'
 import { Icon } from './components/Icon'
 import { Mascot } from './components/Mascot'
@@ -21,16 +21,16 @@ import { FINISHES } from './rewards/shop'
 import { syncRewards, useRewards } from './rewards/store'
 import { setLeftHanded, usePlayer } from './store'
 import { Tuner } from './tuner/Tuner'
-import { useMinWidth, useWide } from './useWide'
+import { useMinWidth } from './useWide'
 import type { Chord, PickingPattern, Song } from './types'
 
 const VIEWS = [
   { id: 'home', name: 'Home' },
-  { id: 'tuner', name: 'Tuner' },
   { id: 'learn', name: 'Learn' },
-  { id: 'practice', name: 'Practice' },
   { id: 'songs', name: 'Songs' },
+  { id: 'tuner', name: 'Tuner' },
   { id: 'chords', name: 'Chords' },
+  { id: 'practice', name: 'Practice' },
 ] as const
 
 // Profile opens from the header, and Rewards from there and from Home, so the menu stays short enough for a phone
@@ -58,10 +58,8 @@ export function App() {
   const [{ view, open }, setAddress] = useState(readAddress)
   const leftHanded = usePlayer((s) => s.leftHanded)
   const finish = useRewards((s) => s.rewards.using.finish)
-  const wide = useWide()
-  // Home has the top bar instead of the side menu, and a bottom bar where the top one has no room for the pages
-  const side = useMinWidth(30) && view !== 'home'
-  const bottomBar = !side && !wide
+  // A phone has a bar at the bottom instead of the side menu, and a header on Home
+  const side = useMinWidth(30)
   const [visit, setVisit] = useState(0)
 
   useEffect(() => {
@@ -142,8 +140,8 @@ export function App() {
   )
 
   return (
-    <div className={`flex min-h-dvh flex-col ${bottomBar ? 'pb-20' : ''}`} style={FINISHES[finish]}>
-      {view === 'home' && (
+    <div className={`flex min-h-dvh flex-col ${side ? '' : 'pb-20'}`} style={FINISHES[finish]}>
+      {view === 'home' && !side && (
       <header className="daylight sticky top-0 z-20 border-b border-line bg-panel">
         <div className="relative flex h-18 items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:gap-6">
           <h1 className="shrink-0">
@@ -152,14 +150,13 @@ export function App() {
               <span className="max-[359px]:sr-only">UkeSync</span>
             </button>
           </h1>
-          {wide && <nav aria-label="Main" className="flex gap-1">{links}</nav>}
           <RewardBar
             onStreak={() => go('profile', 'streak')} onCoins={() => go('rewards')} onProfile={() => go('profile')}
           />
         </div>
       </header>
       )}
-      {bottomBar && (
+      {!side && (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-line bg-panel p-2">{links}</nav>
       )}
       <RewardMessage />
@@ -180,7 +177,7 @@ export function App() {
             onSong={(id) => go('songs', id)}
           />
         )}
-        {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onOpen={(id) => go('learn', id)} onUpload={() => go('songs')} />}
+        {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onOpen={(id) => go('learn', id)} onUpload={() => go('songs')} onTune={() => go('tuner')} onChords={() => go('chords')} />}
         {view === 'practice' && (
           <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
         )}
@@ -193,7 +190,7 @@ export function App() {
             <Banner icon="songs" title="Songs">Play along with your favorite songs <Icon name="heart" className="ml-1.5 inline size-5.5 align-[-0.2em] text-accent" /></Banner>
             <SongFinder
               key={visit} songs={songs} listing={!song} onChange={setSongs}
-              onList={() => go('songs')} onSong={(id) => go('songs', id)} onTune={(id) => go('practice', id)}
+              onList={() => go('songs')} onSong={(id) => go('songs', id)} onTune={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
             />
             {song && <main>
               {song.job.status === 'completed' ? (
@@ -232,19 +229,19 @@ interface SideProps {
   onStreak: () => void
 }
 
-/** The menu down the side of every page but Home: slim with small labels, or wide where there is room */
+/** The menu down the side of every page: slim with small labels, or wide where there is room */
 function SideMenu({ view, onGo, onStreak }: SideProps) {
   const item = 'flex w-full cursor-pointer items-center rounded-2xl font-medium max-[72rem]:min-h-14 max-[72rem]:flex-col max-[72rem]:justify-center max-[72rem]:gap-0.5 max-[72rem]:text-xs min-[72rem]:min-h-12 min-[72rem]:gap-3.5 min-[72rem]:px-3.5 max-[72rem]:[@media(max-height:52rem)]:min-h-12 min-[72rem]:[@media(max-height:52rem)]:min-h-10'
-  const look = (on: boolean) => (on ? 'bg-brand text-white' : 'hover:bg-brand-soft')
+  const look = (on: boolean) => (on ? 'bg-linear-to-r from-[#3d2fa8] to-[#7a3fe4] text-white shadow-[inset_0_0_0_1px_#8f6df0]' : 'hover:bg-brand-soft')
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 flex h-dvh w-20 shrink-0 flex-col justify-between gap-1 overflow-y-auto border-r border-line bg-stage [scrollbar-width:none] min-[72rem]:w-40"
+      className="sticky top-0 flex h-dvh w-20 shrink-0 flex-col justify-between gap-1 overflow-y-auto side border-r border-line [scrollbar-width:none] min-[72rem]:w-40"
     >
       <div className="p-2 pt-4 min-[72rem]:p-3 min-[72rem]:pt-5">
         <h1>
-          <button className="mb-4 flex w-full cursor-pointer items-center justify-center gap-1 text-xl font-bold [@media(max-height:52rem)]:mb-1" aria-label="UkeSync home" onClick={() => onGo('home')}>
-            <Mascot className="size-11 shrink-0" /><span className="max-[72rem]:hidden">UkeSync</span>
+          <button className="mb-6 flex w-full cursor-pointer flex-col items-center justify-center gap-1 text-xl font-bold [@media(max-height:52rem)]:mb-1 [@media(max-height:52rem)]:flex-row" aria-label="UkeSync home" onClick={() => onGo('home')}>
+            <Mascot className="size-11 shrink-0 min-[72rem]:[@media(min-height:52rem)]:size-20" /><span className="max-[72rem]:hidden">UkeSync</span>
           </button>
         </h1>
         <ul className="space-y-1.5 [@media(max-height:52rem)]:space-y-0.5">
@@ -265,9 +262,8 @@ function SideMenu({ view, onGo, onStreak }: SideProps) {
         </ul>
       </div>
       <div aria-hidden className="shrink-0 bg-linear-to-t from-brand/45 to-transparent text-center text-accent">
-        <UkuleleOutline className="mx-auto w-16 drop-shadow-[0_0_10px_var(--color-brand)] min-[72rem]:w-20 min-[72rem]:[@media(min-height:52rem)]:w-28" />
-        <p className="mt-1 text-xs leading-snug min-[72rem]:text-base">Strum. Learn.<br />Play Better.</p>
-        <Icon name="heart" className="mx-auto mt-1.5 size-4 fill-current min-[72rem]:size-5" />
+        <p className="script -rotate-6 text-xs leading-relaxed min-[72rem]:text-lg">Strum.<br />Learn.<br />Play Better.</p>
+        <Icon name="heart" className="mx-auto mt-2 size-5 min-[72rem]:size-7" />
         <svg viewBox="0 0 160 70" className="mt-1.5 block w-full">
           <linearGradient id="side-wave" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="var(--color-accent)" /><stop offset="1" stopColor="var(--color-brand)" />

@@ -24,6 +24,14 @@ export const HEAD = WINDOW + 0.02
 const [LOWEST, HIGHEST] = [59, 80] // a semitone under the open C string, to the A string's 11th fret
 const OVERTONES = 6
 
+const COS = new Float64Array(FFT / 2)
+const SIN = new Float64Array(FFT / 2)
+for (let i = 0; i < FFT / 2; i++) {
+  COS[i] = Math.cos((-2 * Math.PI * i) / FFT)
+  SIN[i] = Math.sin((-2 * Math.PI * i) / FFT)
+}
+
+/** In place, for FFT samples */
 function fft(re: Float64Array, im: Float64Array) {
   const n = re.length
   for (let i = 1, j = 0; i < n; i++) {
@@ -36,17 +44,16 @@ function fft(re: Float64Array, im: Float64Array) {
     }
   }
   for (let len = 2; len <= n; len <<= 1) {
-    const angle = (-2 * Math.PI) / len
-    const [stepRe, stepIm] = [Math.cos(angle), Math.sin(angle)]
+    const half = len >> 1
+    const step = n / len
     for (let i = 0; i < n; i += len) {
-      let [wRe, wIm] = [1, 0]
-      for (let k = i, half = len >> 1; k < i + half; k++) {
-        const [bRe, bIm] = [re[k + half] * wRe - im[k + half] * wIm, re[k + half] * wIm + im[k + half] * wRe]
+      for (let k = i, w = 0; k < i + half; k++, w += step) {
+        const bRe = re[k + half] * COS[w] - im[k + half] * SIN[w]
+        const bIm = re[k + half] * SIN[w] + im[k + half] * COS[w]
         re[k + half] = re[k] - bRe
         im[k + half] = im[k] - bIm
         re[k] += bRe
         im[k] += bIm
-        ;[wRe, wIm] = [wRe * stepRe - wIm * stepIm, wRe * stepIm + wIm * stepRe]
       }
     }
   }
@@ -58,7 +65,9 @@ function spectrum(samples: Float32Array, start: number, length: number) {
   const im = new Float64Array(FFT)
   for (let i = 0; i < length; i++) re[i] = (samples[start + i] ?? 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / length))
   fft(re, im)
-  return Float64Array.from({ length: FFT / 2 }, (_, i) => Math.hypot(re[i], im[i]) / length)
+  const strength = new Float64Array(FFT / 2)
+  for (let i = 0; i < FFT / 2; i++) strength[i] = Math.sqrt(re[i] * re[i] + im[i] * im[i]) / length
+  return strength
 }
 
 export function loudness(samples: Float32Array, start = 0, end = samples.length) {
@@ -67,8 +76,13 @@ export function loudness(samples: Float32Array, start = 0, end = samples.length)
   return Math.sqrt(sum / Math.max(1, end - start))
 }
 
+const APART = 0.11 // seconds between two plucks, at the least
+
 /** Where the next pluck starts, looking from `from`, or -1. `floor` is the loudness of the quiet room. */
-export function findPluck(samples: Float32Array, rate: number, floor: number, from = 0): number {
+export const findPluck = (samples: Float32Array, rate: number, floor: number, from = 0) => findPlucks(samples, rate, floor, from, 1)[0] ?? -1
+
+/** Where every pluck or strum starts, or the first `most` of them */
+export function findPlucks(samples: Float32Array, rate: number, floor: number, from = 0, most = Infinity): number[] {
   const hop = Math.round(rate * HOP)
   // Differences between neighbouring samples bring out the scratch of a pluck over strings that only ring
   const edge: number[] = []
@@ -80,13 +94,17 @@ export function findPluck(samples: Float32Array, rate: number, floor: number, fr
     level.push(loudness(samples, start, start + hop))
   }
   const quiet = Math.max(0.002, floor * 3)
-  for (let i = Math.max(5, Math.ceil(from / hop)); i + 2 < edge.length; i++) {
+  const found: number[] = []
+  for (let i = Math.max(5, Math.ceil(from / hop)); i + 2 < edge.length && found.length < most; i++) {
     const before = (edge[i - 5] + edge[i - 4] + edge[i - 3] + edge[i - 2] + edge[i - 1]) / 5
     const after = (edge[i] + edge[i + 1] + edge[i + 2]) / 3
     const louder = Math.max(level[i], level[i + 1], level[i + 2])
-    if (louder > quiet && after > before * 3 && edge[i] > before * 1.5) return i * hop
+    if (louder > quiet && after > before * 3 && edge[i] > before * 1.5) {
+      found.push(i * hop)
+      i += Math.round(APART / HOP) - 1
+    }
   }
-  return -1
+  return found
 }
 
 export interface Heard {

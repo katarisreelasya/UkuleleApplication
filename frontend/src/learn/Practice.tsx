@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Icon } from '../components/Icon'
 import { FingerKey, Fretboard } from '../components/Fretboard'
 import { PickingKey, PickPattern, StrumPattern } from '../components/Patterns'
 import { SoundHole } from '../components/SoundHole'
@@ -10,8 +11,9 @@ import type { Chord, PickingPattern } from '../types'
 import type { Exercise } from './classes'
 import { StrumHand } from './drawings'
 import { playSteps, type Playing } from './loop'
-import { METERS } from './meter'
-import { chordOf, isRest, noteName, toSteps } from './steps'
+import { barSeconds, METERS } from './meter'
+import { SCALES } from './scales'
+import { chordOf, isRest, noteName, pickOf, toSteps } from './steps'
 
 const TEMPOS = [60, 80, 100]
 
@@ -88,7 +90,7 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
   useEffect(() => {
     if (position === null || position < 0) counted.current = -1
     else if (position > counted.current) {
-      onPlayed?.(((position - counted.current) * 30) / bpm)
+      onPlayed?.(((position - counted.current) * barSeconds(bpm, meter)) / slots)
       const round = (step: number) => Math.floor(Math.max(0, step) / steps.length)
       if (round(position) > round(counted.current)) onRound?.()
       counted.current = position
@@ -103,7 +105,8 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
   const bar = Math.floor(index / slots)
   const counting = position !== null && position < 0 ? beats.filter((b) => b > slots + position).length + 1 : 0
   const lastNote = exercise.kind === 'tune' ? steps.slice(0, index + 1).findLast((s) => s.notes.length)?.notes[0] : undefined
-  const pattern = exercise.kind === 'pick' ? patterns.find((p) => p.id === exercise.pattern) : undefined
+  const pattern = exercise.kind === 'pick' ? pickOf(exercise.pattern, patterns) : undefined
+  const scale = exercise.kind === 'jam' ? SCALES[exercise.scale] : undefined
   // With no chord to hold, the strumming hand is the thing to watch
   const openStrum = exercise.kind === 'strum' && exercise.chords.every((c) => c === 'Open')
   const strumming = exercise.kind === 'strum' ? (exercise.patterns?.[bar] ?? exercise.pattern) : []
@@ -112,24 +115,25 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
   return (
     <section aria-label="Practice" className="stage overflow-hidden p-4 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button className="button button-primary h-12 w-36 text-base" onClick={position === null ? start : stop}>
+        <button className="button button-primary h-13 w-44 gap-2.5 text-base" onClick={position === null ? start : stop}>
+          <Icon name={position === null ? 'play' : 'pause'} className="size-5 fill-current" />
           {position === null ? (rounds ? 'Start the song' : 'Start practice') : 'Stop'}
         </button>
-        <label className="flex items-center gap-3">
+        <label className="flex items-center gap-3 sm:border-l sm:border-stage-line sm:pl-5">
           Tempo
           <Slider min={40} max={140} step={5} value={bpm} className="w-36"
             onChange={(e) => setBpm(Number(e.target.value))}
           />
-          <span className="w-18 tabular-nums">{bpm} BPM</span>
+          <span className="w-24 rounded-full border border-stage-line bg-raised py-1.5 text-center text-sm font-semibold tabular-nums">{bpm} BPM</span>
         </label>
         {exercise.kind === 'strum' && (
-          <div role="group" aria-label="Tempos to try" className="flex gap-1.5">
-            {TEMPOS.map((t) => <button key={t} className="button px-3 tabular-nums" aria-pressed={bpm === t} onClick={() => setBpm(t)}>{t}</button>)}
+          <div role="group" aria-label="Tempos to try" className="flex gap-2 sm:border-l sm:border-stage-line sm:pl-5">
+            {TEMPOS.map((t) => <button key={t} className="button size-12 px-0 tabular-nums" aria-pressed={bpm === t} onClick={() => setBpm(t)}>{t}</button>)}
           </div>
         )}
-        <button className="button" aria-pressed={click} onClick={() => setClick(!click)}>Click on beats</button>
-        <button className="button" aria-pressed={sound} title="Turn this off to hear only yourself" onClick={() => setSound(!sound)}>Play it with me</button>
-        {exercise.backing && <button className="button" aria-pressed={band} onClick={() => setBand(!band)}>Band</button>}
+        <button className="button toggle h-12 gap-2 px-5" aria-pressed={click} onClick={() => setClick(!click)}><Icon name="songs" className="size-5" />Click on beats</button>
+        {!scale && <button className="button toggle h-12 gap-2 px-5" aria-pressed={sound} title="Turn this off to hear only yourself" onClick={() => setSound(!sound)}><Icon name="play" className="size-5 fill-current" />Play it with me</button>}
+        {exercise.backing && <button className="button toggle h-12 gap-2 px-5" aria-pressed={band} onClick={() => setBand(!band)}><Icon name="sound" className="size-5" />Band</button>}
       </div>
 
       <div className="grid items-center gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
@@ -156,20 +160,22 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
           )}
           {exercise.kind === 'strum' && <StrumPattern pattern={isRest(step.chord) ? strumming.map(() => '-') : strumming} slot={slot} counts={counts} />}
           {isRest(step.chord) && <p className="text-lg">Lift your fingers, then put the chord back for the next bar.</p>}
-          {pattern && <><PickPattern slots={pattern.slots} slot={slot} /><PickingKey /></>}
+          {pattern && <><PickPattern slots={pattern.slots} slot={slot} thumb={'thumb' in pattern} /><PickingKey thumb={'thumb' in pattern} /></>}
+          {scale && <p className="text-lg">The band plays the chords. You make up the melody from the {scale.name}. Press a note below to hear it.</p>}
           {exercise.kind === 'tune' && <TuneTab notes={exercise.notes} beat={playing ? index >> 1 : -1} />}
         </div>
       </div>
 
       <div className="mt-6">
-        {openStrum ? <StrumHand position={playing ? position! : -1} stroke={playing ? step.stroke : null} next={steps[(index + 1) % steps.length].stroke} seconds={30 / bpm} /> : (
+        {openStrum ? <StrumHand position={playing ? position! : -1} stroke={playing ? step.stroke : null} muted={step.muted} next={steps[(index + 1) % steps.length].stroke} seconds={barSeconds(bpm, meter) / slots} /> : (
           <>
             <Fretboard
-              frets={step.chord?.frets ?? null} fingers={step.chord?.fingers ?? null}
-              label={step.chord ? step.label : `Note ${step.label}`} leftHanded={leftHanded}
+              frets={scale ? null : step.chord?.frets ?? null} fingers={step.chord?.fingers ?? null}
+              label={scale ? scale.name : step.chord ? step.label : `Note ${step.label}`} leftHanded={leftHanded}
+              spots={scale?.spots} onSpot={(string, fret) => pluck(string, fret, 0, 0.7)}
               note={lastNote} plucked={playing && strings.length ? { strings, at: position! } : undefined}
             />
-            {step.chord && <div className="mt-3 text-stage-muted"><FingerKey /></div>}
+            {step.chord && !scale && <div className="mt-3 text-stage-muted"><FingerKey /></div>}
           </>
         )}
       </div>

@@ -216,5 +216,282 @@
     { "say": "Magic Strings is slow and gentle. Pick one bar of each chord.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-------", "bpm": 80, "pick": "steps", "backing": "strings" } },
     { "say": "Curve your fingers, so that no string is muted by accident.", "show": { "kind": "chord", "chord": "G" } },
     { "say": "Let every note ring. This is the last song of the course, so enjoy it.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "accents": [
+    {"say": "An accent is a strum that is louder than the others. Here it falls on beat one.", "show": {"kind": "strum"}, "play": {"chords": ["C", "C"], "pattern": "A-s-s-s-", "bpm": 75}},
+    {"say": "The strong strum has a bigger swing. The soft ones only brush the strings.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "C"], "pattern": "A-s-s-s-", "bpm": 75}},
+    {"say": "Now the accents move to beats two and four. Do you feel the groove?", "show": {"kind": "strum"}, "play": {"chords": ["C", "C"], "pattern": "s-A-s-A-", "bpm": 75}}
+  ],
+  "three-levels": [
+    {"say": "Soft: barely brush the strings.", "show": {"kind": "strum"}, "play": {"chords": ["Am"], "pattern": "s-s-s-s-", "bpm": 75}},
+    {"say": "Medium: your normal strum.", "show": {"kind": "strum"}, "play": {"chords": ["Am"], "pattern": "D-D-D-D-", "bpm": 75}},
+    {"say": "Strong: a bigger swing, with the same loose wrist.", "show": {"kind": "strum"}, "play": {"chords": ["Am"], "pattern": "A-A-A-A-", "bpm": 75}},
+    {"say": "Louder never means faster. The beat stays the same.", "show": {"kind": "chord", "chord": "Am"}}
+  ],
+  "accent-groove": [
+    {"say": "Here is Accent Groove. Listen for the strong beats, one and three.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "F", "G", "Am"], "pattern": "A-s-A-s-", "bpm": 80, "backing": "jam"}},
+    {"say": "Check your four chords, then join the band.", "show": {"kind": "strum"}}
+  ],
+  "left-hand-muting": [
+    {"say": "First, let the chord ring.", "show": {"kind": "chord", "chord": "F"}, "play": {"chords": ["F"], "pattern": "D-D-D-D-", "bpm": 65}},
+    {"say": "Now relax your fingers, but keep touching the strings.", "show": {"kind": "chord", "chord": "F"}},
+    {"say": "Strum again. The sound is short and dry.", "show": {"kind": "strum"}, "play": {"chords": ["F"], "pattern": "X-X-X-X-", "bpm": 65}},
+    {"say": "Press down, and the chord is back.", "show": {"kind": "chord", "chord": "F"}, "play": {"chords": ["F"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "palm-muting": [
+    {"say": "Rest the edge of your strumming hand on the strings, close to the bridge.", "show": {"kind": "parts", "part": "bridge"}},
+    {"say": "Brush down with your thumb. The strings sound short and soft.", "show": {"kind": "strum"}, "play": {"chords": ["C"], "pattern": "X-X-X-X-", "bpm": 65}},
+    {"say": "Lift your palm, and the chord rings again.", "show": {"kind": "strum"}, "play": {"chords": ["C"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "ring-and-mute": [
+    {"say": "Ring on one, mute on two, ring on three, mute on four.", "show": {"kind": "strum"}, "play": {"chords": ["C", "C"], "pattern": "D-X-D-X-", "bpm": 65}},
+    {"say": "A cross in the pattern stands for a muted strum. Your hand keeps moving.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am"], "pattern": "D-X-D-X-", "bpm": 80}}
+  ],
+  "muted-rhythm-jam": [
+    {"say": "This is Muted Rhythm Jam. Your mutes land right on the snare drum.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "D-X-D-X-", "bpm": 85, "backing": "jam"}},
+    {"say": "Check your four chords, then play along.", "show": {"kind": "strum"}}
+  ],
+  "triplets": [
+    {"say": "So far, each beat had two halves.", "show": {"kind": "strum"}, "play": {"chords": ["C"], "pattern": "DUDUDUDU", "bpm": 60}},
+    {"say": "A triplet has three equal parts. Say: one trip let, two trip let.", "show": {"kind": "strum"}, "play": {"chords": ["C"], "pattern": "DUDDUDDUDDUD", "bpm": 50, "meter": "triplets"}},
+    {"say": "Down, up, down on every beat. Keep all three the same length.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C"], "pattern": "DUDDUDDUDDUD", "bpm": 60, "meter": "triplets"}}
+  ],
+  "triplet-variations": [
+    {"say": "Down, up, down.", "show": {"kind": "strum"}, "play": {"chords": ["Am"], "pattern": "DUDDUDDUDDUD", "bpm": 50, "meter": "triplets"}},
+    {"say": "Down, down, up.", "show": {"kind": "strum"}, "play": {"chords": ["Am"], "pattern": "DDUDDUDDUDDU", "bpm": 50, "meter": "triplets"}},
+    {"say": "Up, down, up.", "show": {"kind": "strum"}, "play": {"chords": ["Am"], "pattern": "UDUUDUUDUUDU", "bpm": 50, "meter": "triplets"}},
+    {"say": "Three ways for your hand, and one rhythm for your ears.", "show": {"kind": "chord", "chord": "Am"}}
+  ],
+  "triple-flow": [
+    {"say": "This is Triple Flow. Follow the small cymbal, and lay your triplets on top.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "G", "Am", "F"], "pattern": "DUDDUDDUDDUD", "bpm": 60, "meter": "triplets", "backing": "triplets"}},
+    {"say": "Check your chords, then let it roll.", "show": {"kind": "strum"}}
+  ],
+  "c-major-7": [
+    {"say": "A seventh chord has four notes instead of three. Here is plain C.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C"], "pattern": "D-D-D-D-", "bpm": 70}},
+    {"say": "Move one fret down, to the second fret of the A string. That is C major seven.", "show": {"kind": "chord", "chord": "Cmaj7"}, "play": {"chords": ["Cmaj7"], "pattern": "D-D-D-D-", "bpm": 70}},
+    {"say": "Softer and dreamier, with a single finger.", "show": {"kind": "chord", "chord": "Cmaj7"}, "play": {"chords": ["C", "Cmaj7"], "pattern": "D---D---", "bpm": 70}}
+  ],
+  "a-minor-7": [
+    {"say": "A minor seven is the easiest chord of all. All four strings are open.", "show": {"kind": "chord", "chord": "Am7"}, "play": {"chords": ["Am7"], "pattern": "D-D-D-D-", "bpm": 70}},
+    {"say": "Compare it with A minor, and then without the finger.", "show": {"kind": "chord", "chord": "Am"}, "play": {"chords": ["Am", "Am7"], "pattern": "D-D-D-D-", "bpm": 70}}
+  ],
+  "g-7": [
+    {"say": "G seven is a triangle that points to the headstock.", "show": {"kind": "chord", "chord": "G7", "fingers": []}},
+    {"say": "Index finger on the first fret of the E string.", "show": {"kind": "chord", "chord": "G7", "fingers": [1]}},
+    {"say": "Middle finger on the second fret of the C string.", "show": {"kind": "chord", "chord": "G7", "fingers": [1, 2]}},
+    {"say": "Ring finger on the second fret of the A string.", "show": {"kind": "chord", "chord": "G7", "fingers": [1, 2, 3]}},
+    {"say": "Strum it, and hear how it wants to go to C.", "show": {"kind": "chord", "chord": "G7"}, "play": {"chords": ["G7"], "pattern": "D-D-D-D-", "bpm": 65}},
+    {"say": "There it is. G seven leads home.", "show": {"kind": "chord", "chord": "G7"}, "play": {"chords": ["G7", "C"], "pattern": "D-D-D-D-", "bpm": 70}}
+  ],
+  "dreamy-seventh-chords": [
+    {"say": "A slow song made only of seventh chords.", "show": {"kind": "chord", "chord": "Cmaj7"}, "play": {"chords": ["Cmaj7", "Am7", "G7", "Cmaj7"], "pattern": "D-D-D-D-", "bpm": 70, "backing": "easy"}},
+    {"say": "Let each chord ring until the next one arrives.", "show": {"kind": "strum"}}
+  ],
+  "e-7": [
+    {"say": "E seven uses three fingers, and the E string rings open.", "show": {"kind": "chord", "chord": "E7", "fingers": []}},
+    {"say": "Index finger on the first fret of the G string.", "show": {"kind": "chord", "chord": "E7", "fingers": [1]}},
+    {"say": "Middle finger on the second fret of the C string.", "show": {"kind": "chord", "chord": "E7", "fingers": [1, 2]}},
+    {"say": "Ring finger on the second fret of the A string. Arch it over the E string.", "show": {"kind": "chord", "chord": "E7", "fingers": [1, 2, 3]}},
+    {"say": "Strum all four strings.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "b-7": [
+    {"say": "B seven is a barre chord. One finger holds several strings.", "show": {"kind": "chord", "chord": "B7", "fingers": []}},
+    {"say": "Lay your index finger flat across the second fret.", "show": {"kind": "chord", "chord": "B7", "fingers": [1]}},
+    {"say": "Add your middle finger on the third fret of the C string.", "show": {"kind": "chord", "chord": "B7", "fingers": [1, 2]}},
+    {"say": "Stay close to the fret, and strum.", "show": {"kind": "chord", "chord": "B7"}, "play": {"chords": ["B7"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "e7-to-b7": [
+    {"say": "Start on E seven. Watch the middle finger on the C string.", "show": {"kind": "chord", "chord": "E7", "fingers": [2]}},
+    {"say": "It slides up one fret and stays on its string. Then the barre comes down behind it.", "show": {"kind": "chord", "chord": "B7", "fingers": [2]}},
+    {"say": "Slowly, back and forth.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7", "B7", "E7", "B7"], "pattern": "D-D-D-D-", "bpm": 60}}
+  ],
+  "seventh-switch": [
+    {"say": "This is Seventh Switch. Two strums down, two strums up.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7", "B7", "E7", "B7"], "pattern": "D-D-U-U-", "bpm": 65, "backing": "easy"}},
+    {"say": "Your strumming hand never stops, even when a chord is late.", "show": {"kind": "strum"}}
+  ],
+  "a-7": [
+    {"say": "The blues in E uses three chords. The new one is A seven.", "show": {"kind": "chord", "chord": "A7", "fingers": []}},
+    {"say": "One index finger on the first fret of the C string.", "show": {"kind": "chord", "chord": "A7", "fingers": [1]}},
+    {"say": "The other three strings ring open.", "show": {"kind": "chord", "chord": "A7"}, "play": {"chords": ["A7"], "pattern": "D-D-D-D-", "bpm": 65}},
+    {"say": "E seven, A seven, B seven, and home again. That is the sound of the blues.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7", "A7", "B7", "E7"], "pattern": "D-D-D-D-", "bpm": 80}}
+  ],
+  "twelve-bar-blues": [
+    {"say": "The first line stays at home, for four bars of E seven.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7", "E7", "E7", "E7"], "pattern": "D-D-D-D-", "bpm": 110}},
+    {"say": "The second line goes to A seven for two bars, and comes back.", "show": {"kind": "chord", "chord": "A7"}, "play": {"chords": ["A7", "A7", "E7", "E7"], "pattern": "D-D-D-D-", "bpm": 110}},
+    {"say": "The third line climbs to B seven, falls to A seven, and rests at home.", "show": {"kind": "chord", "chord": "B7"}, "play": {"chords": ["B7", "A7", "E7", "E7"], "pattern": "D-D-D-D-", "bpm": 110}}
+  ],
+  "blues-shuffle": [
+    {"say": "First, an even beat.", "show": {"kind": "strum"}, "play": {"chords": ["E7"], "pattern": "D-DUDU--", "bpm": 70}},
+    {"say": "Now with a shuffle. The first half is long, the second is short.", "show": {"kind": "strum"}, "play": {"chords": ["E7", "E7"], "pattern": "D-DUDU--", "bpm": 70, "swing": true}},
+    {"say": "Down, down up, down up, and rest. Use the rest to change chords.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7", "A7"], "pattern": "D-DUDU--", "bpm": 70, "swing": true}}
+  ],
+  "e-blues-jam": [
+    {"say": "Here is one whole blues with the band. Count the twelve bars.", "show": {"kind": "chord", "chord": "E7"}, "play": {"chords": ["E7", "E7", "E7", "E7", "A7", "A7", "E7", "E7", "B7", "A7", "E7", "E7"], "pattern": "D-DUDU--", "bpm": 95, "swing": true, "backing": "swing"}},
+    {"say": "Then it starts again. Your turn!", "show": {"kind": "strum"}}
+  ],
+  "c-minor": [
+    {"say": "C minor is a small barre at the third fret.", "show": {"kind": "chord", "chord": "Cm", "fingers": []}},
+    {"say": "Lay your index finger flat over the C, E and A strings.", "show": {"kind": "chord", "chord": "Cm", "fingers": [1]}},
+    {"say": "The G string rings open. Strum all four.", "show": {"kind": "chord", "chord": "Cm"}, "play": {"chords": ["Cm"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "f-minor": [
+    {"say": "F minor needs a stretch.", "show": {"kind": "chord", "chord": "Fm", "fingers": []}},
+    {"say": "Index finger on the first fret of the G string.", "show": {"kind": "chord", "chord": "Fm", "fingers": [1]}},
+    {"say": "Middle finger on the first fret of the E string.", "show": {"kind": "chord", "chord": "Fm", "fingers": [1, 2]}},
+    {"say": "Little finger on the third fret of the A string.", "show": {"kind": "chord", "chord": "Fm", "fingers": [1, 2, 4]}},
+    {"say": "Check that the C string rings, and strum.", "show": {"kind": "chord", "chord": "Fm"}, "play": {"chords": ["Fm"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "e-flat-major": [
+    {"say": "E flat sounds warm and full.", "show": {"kind": "chord", "chord": "D#", "fingers": []}},
+    {"say": "Index finger on the first fret of the A string.", "show": {"kind": "chord", "chord": "D#", "fingers": [1]}},
+    {"say": "Middle finger on the third fret of the C string.", "show": {"kind": "chord", "chord": "D#", "fingers": [1, 2]}},
+    {"say": "Ring finger on the third fret of the E string.", "show": {"kind": "chord", "chord": "D#", "fingers": [1, 2, 3]}},
+    {"say": "G stays open. Strum all four strings.", "show": {"kind": "chord", "chord": "D#"}, "play": {"chords": ["D#"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "midnight-chords": [
+    {"say": "This is Midnight Chords. Slow, dark and calm.", "show": {"kind": "chord", "chord": "Cm"}, "play": {"chords": ["Cm", "Fm", "D#", "Cm"], "pattern": "D-D-U-U-", "bpm": 65, "backing": "easy"}},
+    {"say": "Take your time with the stretches. Practise the row slowly first.", "show": {"kind": "strum"}}
+  ],
+  "f-sharp-minor": [
+    {"say": "Start with A major: index and middle finger.", "show": {"kind": "chord", "chord": "F#m", "fingers": []}},
+    {"say": "Index finger on the first fret of the C string, middle finger on the second fret of G.", "show": {"kind": "chord", "chord": "F#m", "fingers": [1, 2]}},
+    {"say": "Now add your ring finger on the second fret of the E string.", "show": {"kind": "chord", "chord": "F#m", "fingers": [1, 2, 3]}},
+    {"say": "That is F sharp minor.", "show": {"kind": "chord", "chord": "F#m"}, "play": {"chords": ["F#m"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "b-major": [
+    {"say": "B major has a small barre, and two fingers above it.", "show": {"kind": "chord", "chord": "B", "fingers": []}},
+    {"say": "Index finger across the E and A strings, at the second fret.", "show": {"kind": "chord", "chord": "B", "fingers": [1]}},
+    {"say": "Middle finger on the third fret of the C string.", "show": {"kind": "chord", "chord": "B", "fingers": [1, 2]}},
+    {"say": "Ring finger on the fourth fret of the G string.", "show": {"kind": "chord", "chord": "B", "fingers": [1, 2, 3]}},
+    {"say": "Two, three, four, like stairs. Strum it.", "show": {"kind": "chord", "chord": "B"}, "play": {"chords": ["B"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "e-major": [
+    {"say": "E major has a bad name. Here is the friendly way to play it.", "show": {"kind": "chord", "chord": "E", "fingers": []}},
+    {"say": "Index finger on the first fret of the G string.", "show": {"kind": "chord", "chord": "E", "fingers": [1]}},
+    {"say": "Middle finger on the second fret of the A string.", "show": {"kind": "chord", "chord": "E", "fingers": [1, 2]}},
+    {"say": "Now stretch your little finger to the fourth fret of the C string.", "show": {"kind": "chord", "chord": "E", "fingers": [1, 2, 4]}},
+    {"say": "The E string rings open. Strum all four.", "show": {"kind": "chord", "chord": "E"}, "play": {"chords": ["E"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "fsharp-b-e-changes": [
+    {"say": "Three shapes in a row. Move on beat four, so you are ready for beat one.", "show": {"kind": "chord", "chord": "F#m"}, "play": {"chords": ["F#m", "B", "E", "B"], "pattern": "D-D-D-D-", "bpm": 60}},
+    {"say": "Go slowly, and always think of the next chord.", "show": {"kind": "chord", "chord": "B"}}
+  ],
+  "pop-chord-journey": [
+    {"say": "This is Pop Chord Journey, with the island strum.", "show": {"kind": "chord", "chord": "F#m"}, "play": {"chords": ["F#m", "B", "E", "B"], "pattern": "D-DU-UDU", "bpm": 75, "backing": "island"}},
+    {"say": "The strum runs by itself. Give the chords your attention.", "show": {"kind": "strum"}}
+  ],
+  "b-minor": [
+    {"say": "B minor is a barre with one finger on top.", "show": {"kind": "chord", "chord": "Bm", "fingers": []}},
+    {"say": "Lay your index finger flat across the second fret.", "show": {"kind": "chord", "chord": "Bm", "fingers": [1]}},
+    {"say": "Add your ring finger on the fourth fret of the G string.", "show": {"kind": "chord", "chord": "Bm", "fingers": [1, 3]}},
+    {"say": "Strum all four strings.", "show": {"kind": "chord", "chord": "Bm"}, "play": {"chords": ["Bm"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "b-flat-major": [
+    {"say": "B flat is the B shape, one fret lower.", "show": {"kind": "chord", "chord": "A#", "fingers": []}},
+    {"say": "Index finger across the E and A strings, at the first fret.", "show": {"kind": "chord", "chord": "A#", "fingers": [1]}},
+    {"say": "Middle finger on the second fret of the C string.", "show": {"kind": "chord", "chord": "A#", "fingers": [1, 2]}},
+    {"say": "Ring finger on the third fret of the G string.", "show": {"kind": "chord", "chord": "A#", "fingers": [1, 2, 3]}},
+    {"say": "Pull gently with your arm, and strum.", "show": {"kind": "chord", "chord": "A#"}, "play": {"chords": ["A#"], "pattern": "D-D-D-D-", "bpm": 65}}
+  ],
+  "bm-to-bb": [
+    {"say": "From B minor, relax your grip.", "show": {"kind": "chord", "chord": "Bm"}},
+    {"say": "Slide down one fret, and add your middle finger. That is B flat.", "show": {"kind": "chord", "chord": "A#"}},
+    {"say": "Relax, slide, press. Back and forth.", "show": {"kind": "chord", "chord": "Bm"}, "play": {"chords": ["Bm", "A#", "Bm", "A#"], "pattern": "D-D-D-D-", "bpm": 60}}
+  ],
+  "chord-challenge": [
+    {"say": "This is Chord Challenge, the toughest song of the course.", "show": {"kind": "chord", "chord": "Bm"}, "play": {"chords": ["Bm", "A#", "F#m", "E"], "pattern": "D-DU-UDU", "bpm": 65, "backing": "easy"}},
+    {"say": "Slow and steady gets you through.", "show": {"kind": "strum"}}
+  ],
+  "chord-master-test": [
+    {"say": "Welcome to the Chord Master Test. It has five parts and one hundred marks.", "show": {"kind": "chord", "chord": "Cmaj7"}},
+    {"say": "You will name chords, place your fingers, and play for the microphone.", "show": {"kind": "chord", "chord": "E7"}},
+    {"say": "At the end you play all thirteen chords in a row. It sounds like this.", "show": {"kind": "chord", "chord": "Cmaj7"}, "play": {"chords": ["Cmaj7", "Am7", "G7", "E7", "B7", "Cm", "Fm", "D#", "F#m", "B", "E", "Bm", "A#"], "pattern": "D-D-D-D-", "bpm": 140}},
+    {"say": "Seventy five marks earn you the Chord Explorer badge. Good luck!", "show": {"kind": "chord", "chord": "A#"}}
+  ],
+  "thumb-across": [
+    {"say": "Here your thumb plays every string. From your chin to the floor: G, C, E, A.", "show": {"kind": "chord", "chord": "Open"}, "play": {"chords": ["Open"], "pattern": "", "bpm": 55, "pick": "thumb-steps"}},
+    {"say": "After each note, let your thumb rest on the next string.", "show": {"kind": "chord", "chord": "Open"}, "play": {"chords": ["Open", "Open"], "pattern": "", "bpm": 65, "pick": "thumb-steps"}}
+  ],
+  "thumb-back-and-forth": [
+    {"say": "Two strings, back and forth. First G and C.", "show": {"kind": "chord", "chord": "Open"}, "play": {"chords": ["Open", "Open"], "pattern": "", "bpm": 65, "pick": "thumb-low"}},
+    {"say": "Then E and A.", "show": {"kind": "chord", "chord": "Open"}, "play": {"chords": ["Open", "Open"], "pattern": "", "bpm": 65, "pick": "thumb-high"}},
+    {"say": "Keep the gaps between the notes equal.", "show": {"kind": "chord", "chord": "Open"}}
+  ],
+  "thumb-on-c": [
+    {"say": "Hold C, and pick through it with your thumb.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "C"], "pattern": "", "bpm": 60, "pick": "thumb-steps"}},
+    {"say": "Keep the chord down, and the notes ring into each other.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C"], "pattern": "", "bpm": 60, "pick": "thumb-steps"}}
+  ],
+  "gentle-strings": [
+    {"say": "This is Gentle Strings, played only with the thumb.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 60, "pick": "thumb-steps", "backing": "strings"}},
+    {"say": "One string at a time, slow and even.", "show": {"kind": "chord", "chord": "C"}}
+  ],
+  "forward-roll": [
+    {"say": "Thumb, index, middle, ring. You know this roll already.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "C"], "pattern": "", "bpm": 65, "pick": "steps"}},
+    {"say": "Make sure that it is steady. Everything else builds on it.", "show": {"kind": "chord", "chord": "C"}}
+  ],
+  "reverse-roll": [
+    {"say": "Now turn it round. Ring, middle, index, thumb.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "C"], "pattern": "", "bpm": 55, "pick": "reverse"}},
+    {"say": "The sound falls instead of climbing. Give your ring finger time.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C"], "pattern": "", "bpm": 55, "pick": "reverse"}}
+  ],
+  "crossing-pattern": [
+    {"say": "Thumb, middle, index, ring. Two fingers swap places.", "show": {"kind": "chord", "chord": "Am"}, "play": {"chords": ["Am", "Am"], "pattern": "", "bpm": 55, "pick": "crossing"}},
+    {"say": "Say it aloud before you play it.", "show": {"kind": "chord", "chord": "Am"}, "play": {"chords": ["Am"], "pattern": "", "bpm": 55, "pick": "crossing"}}
+  ],
+  "fingerstyle-dreams": [
+    {"say": "This is Fingerstyle Dreams.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 65, "pick": "steps", "backing": "strings"}},
+    {"say": "Later, try it with the reverse roll. It sounds like another song.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 65, "pick": "reverse", "backing": "strings"}}
+  ],
+  "c-major-scale": [
+    {"say": "These are the notes of the C major scale.", "show": {"kind": "scale", "scale": "c-major"}},
+    {"say": "C, D, E, F, G, A, B, and C again.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 65, "tune": [[1, 0], [1, 2], [2, 0], [2, 1], [2, 3], [3, 0], [3, 2], [3, 3]]}},
+    {"say": "Learn the way up, and the way back down.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 65, "tune": [[3, 3], [3, 2], [3, 0], [2, 3], [2, 1], [2, 0], [1, 2], [1, 0]]}}
+  ],
+  "first-melody": [
+    {"say": "Three notes that always fit: C, E and G.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 75, "tune": [[1, 0], [2, 0], [2, 3], [2, 0], [1, 0], null, null, null]}},
+    {"say": "Add an A at the top, and it grows.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 75, "tune": [[1, 0], [2, 0], [2, 3], [3, 0], [2, 3], [2, 0], [1, 0], null]}},
+    {"say": "Change one note, and it is already your own.", "show": {"kind": "scale", "scale": "c-major"}}
+  ],
+  "own-melody": [
+    {"say": "Choose three notes, and play with their order.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 80, "tune": [[2, 0], [2, 3], [3, 0], [2, 3], [2, 0], [2, 3], [3, 0], null]}},
+    {"say": "Found something good? Repeat it, and give it a new ending.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 80, "tune": [[2, 0], [2, 3], [3, 0], [2, 3], [2, 0], [1, 2], [1, 0], null]}},
+    {"say": "There is no wrong melody. Try it!", "show": {"kind": "scale", "scale": "c-major"}}
+  ],
+  "melody-maker": [
+    {"say": "The band plays C and G. You make up the melody.", "show": {"kind": "scale", "scale": "c-major"}},
+    {"say": "It could start like this.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 75, "tune": [[1, 0], [2, 0], [2, 3], null, [3, 2], [2, 3], [1, 2], null, [1, 0], [2, 0], [2, 3], [3, 0], [2, 3], [1, 2], [1, 0], null]}}
+  ],
+  "jam-chords": [
+    {"say": "In a jam, someone keeps the chords going. Here are C, F, G and C.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "F", "G", "C"], "pattern": "D-D-D-D-", "bpm": 80}},
+    {"say": "With the band and the island strum, it comes to life.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "F", "G", "C"], "pattern": "D-DU-UDU", "bpm": 80, "backing": "island"}}
+  ],
+  "melody-over-chords": [
+    {"say": "When F begins, aim for F, A or C.", "show": {"kind": "chord", "chord": "F"}, "play": {"chords": ["F"], "pattern": "", "bpm": 70, "pick": "steps"}},
+    {"say": "When G begins, aim for G, B or D.", "show": {"kind": "chord", "chord": "G"}, "play": {"chords": ["G"], "pattern": "", "bpm": 70, "pick": "steps"}},
+    {"say": "In between, any note of the scale will do.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 80, "tune": [[2, 0], [2, 3], [2, 0], [1, 2], [2, 1], [3, 0], [2, 1], null, [2, 3], [3, 2], [2, 3], [1, 2], [1, 0], null, null, null]}}
+  ],
+  "jam-in-c": [
+    {"say": "Chords for a round, then a melody for a round. That is a jam.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "F", "G", "C"], "pattern": "D-DU-UDU", "bpm": 90, "backing": "jam"}},
+    {"say": "Your answer might sound like this.", "show": {"kind": "scale", "scale": "c-major"}, "play": {"chords": [], "pattern": "", "bpm": 90, "tune": [[3, 3], [3, 0], [2, 3], [2, 0], [2, 1], [3, 0], [2, 1], null, [3, 2], [2, 3], [1, 2], [2, 3], [1, 0], null, null, null]}}
+  ],
+  "blues-scale": [
+    {"say": "Six notes, and it sounds like the blues.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 70, "tune": [[1, 0], [1, 3], [1, 5], [1, 6], [1, 7], [2, 6], [2, 8], null]}},
+    {"say": "The secret is G flat, the blue note. It rubs against its neighbours.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 70, "tune": [[1, 5], [1, 6], [1, 7], null]}},
+    {"say": "Pass through it, and land on F or G.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 70, "tune": [[1, 7], [1, 6], [1, 5], [1, 3], [1, 0], null, null, null]}}
+  ],
+  "blues-scale-practice": [
+    {"say": "Up the scale.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 80, "tune": [[1, 0], [1, 3], [1, 5], [1, 6], [1, 7], [2, 6], [2, 8], null]}},
+    {"say": "And back down.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 80, "tune": [[2, 8], [2, 6], [1, 7], [1, 6], [1, 5], [1, 3], [1, 0], null]}},
+    {"say": "When your fingers know the way, your ears are free.", "show": {"kind": "scale", "scale": "c-blues"}}
+  ],
+  "c7-f7-solo": [
+    {"say": "C seven takes one finger.", "show": {"kind": "chord", "chord": "C7"}, "play": {"chords": ["C7"], "pattern": "D-D-D-D-", "bpm": 75}},
+    {"say": "F seven takes all four. Start from F, and add the third frets of the C and A strings.", "show": {"kind": "chord", "chord": "F7"}, "play": {"chords": ["F7"], "pattern": "D-D-D-D-", "bpm": 75}},
+    {"say": "Over these chords, the blues scale always fits.", "show": {"kind": "chord", "chord": "C7"}, "play": {"chords": ["C7", "F7", "G7", "C7"], "pattern": "D-DUDU--", "bpm": 80, "swing": true, "backing": "swing"}},
+    {"say": "A solo can start very small.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 85, "tune": [[1, 0], [1, 3], [1, 5], [1, 3], [1, 0], null, null, null]}}
+  ],
+  "c-blues-jam": [
+    {"say": "The last song. The band plays a blues in C.", "show": {"kind": "chord", "chord": "C7"}, "play": {"chords": ["C7", "F7", "G7", "C7"], "pattern": "D-DUDU--", "bpm": 85, "swing": true, "backing": "swing"}},
+    {"say": "Say something short, and leave a gap. Then say it again, with a new ending.", "show": {"kind": "scale", "scale": "c-blues"}, "play": {"chords": [], "pattern": "", "bpm": 95, "tune": [[1, 7], [1, 6], [1, 5], [1, 3], [1, 0], null, null, null, [1, 7], [1, 6], [1, 5], [1, 3], [1, 5], [1, 3], [1, 0], null]}},
+    {"say": "Now it is all yours.", "show": {"kind": "scale", "scale": "c-blues"}}
   ]
 }

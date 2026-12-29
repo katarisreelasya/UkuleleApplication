@@ -1,15 +1,16 @@
-import { useRef, useState } from 'react'
-import { Banner } from '../components/Banner'
-import { Icon } from '../components/Icon'
+import { useMemo, useRef, useState } from 'react'
+import { Icon, type IconName } from '../components/Icon'
+import { Mascot } from '../components/Mascot'
 import { LESSON_COINS } from '../rewards/rules'
 import { addPlayTime, reward } from '../rewards/store'
 import { audioContext, strum } from '../sound'
 import type { Chord, PickingPattern } from '../types'
-import { ALL_LESSONS, CLASSES, type ClassLesson } from './classes'
-import { COURSES, EVERY_LESSON, GROUPS, type Course, type CourseLesson } from './course'
+import type { ClassLesson } from './classes'
+import { COURSES, EVERY_LESSON, GROUPS, taught, type CourseLesson } from './course'
 import { ChordCheck, checkId } from './ChordCheck'
 import { Demo } from './Demo'
 import { Notes, PracticeMode, Quiz } from './LessonPage'
+import { Overview } from './Overview'
 import { Practice } from './Practice'
 import { loadDone, loadTasks, saveDone, saveTasks } from './progress'
 
@@ -17,142 +18,52 @@ type Lesson = CourseLesson | ClassLesson
 
 /** A lesson of the course has pages of its own for these, at #learn/<lesson>/check, /practice and /quiz */
 type Part = 'check' | 'practice' | 'quiz'
+const isTest = (lesson: Lesson) => 'tasks' in lesson && lesson.tasks.some((t) => t.kind === 'test')
 /** Those that a lesson has, in order. Before a song the chords are checked first. */
 function partsOf(lesson: Lesson): { id: Part; name: string }[] {
   if (!('quiz' in lesson)) return []
   const song = lesson.tasks.some((t) => t.kind === 'drill' && t.song)
   const check = lesson.check ? [{ id: 'check' as const, name: 'Chord check' }] : []
-  const practice = { id: 'practice' as const, name: song ? 'Practice song' : 'Practice' }
+  const practice = { id: 'practice' as const, name: isTest(lesson) ? 'Test' : song ? 'Practice song' : 'Practice' }
+  if (!lesson.quiz.length) return [practice, ...check]
   return [...(song ? [...check, practice] : [practice, ...check]), { id: 'quiz', name: 'Quiz' }]
 }
+const PART_ICONS: Record<Part, IconName> = { practice: 'play', check: 'bars', quiz: 'question' }
 const QUIZ = 'quiz' // how the quiz is saved among a lesson's finished tasks
 
 interface Props {
   chords: Chord[]
   patterns: PickingPattern[]
   onUpload: () => void
+  onTune: () => void
+  onChords: () => void
   /** Open a lesson, or the list of all of them */
   onOpen: (id?: string) => void
   /** Lesson to show, or part of one, such as c-major/quiz. Left out, it is the list. */
   start?: string
 }
 
-export function Learn({ start, ...props }: Props) {
+export function Learn({ start, chords: library, ...props }: Props) {
+  const chords = useMemo(() => taught(library), [library])
   const [id, page] = (start ?? '').split('/')
   const lesson = EVERY_LESSON.find((l) => l.id === id)
   const part = lesson && partsOf(lesson).find((p) => p.id === page)?.id
-  return lesson ? <Lesson key={lesson.id} lesson={lesson} part={part} {...props} /> : <Overview onOpen={props.onOpen} />
+  return lesson ? <Lesson key={lesson.id} lesson={lesson} part={part} chords={chords} {...props} /> : <Overview {...props} />
 }
 
 const countDone = (lessons: Lesson[], done: string[]) => lessons.filter((l) => done.includes(l.id)).length
-
-function Overview({ onOpen }: { onOpen: (id: string) => void }) {
-  const done = loadDone()
-  const next = EVERY_LESSON.find((l) => !done.includes(l.id))
-  return (
-    <main className="space-y-8">
-      <Banner icon="learn" title="Learn">Step by step, from holding your ukulele to playing songs</Banner>
-      {COURSES.map((course, i) => (course.modules.length ? (
-        <OpenCourse key={course.title} course={course} number={i + 1} done={done} next={next?.id} onOpen={onOpen} />
-      ) : null))}
-
-      <section>
-        <h2 className="mb-4 text-2xl font-bold sm:text-3xl">Coming next</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {COURSES.map((course, i) => course.soon && (
-            <div key={course.title} className="panel p-5">
-              <p className="text-sm font-semibold text-muted">Course {i + 1}</p>
-              <h3 className="text-xl font-bold">{course.title}</h3>
-              <p className="mb-3 text-muted">{course.about}</p>
-              <ul className="space-y-1.5">
-                {course.soon.map((topic) => <li key={topic} className="flex gap-2.5"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />{topic}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 className="text-2xl font-bold sm:text-3xl">Extra lessons</h2>
-          <p className="text-muted">Short ones to play along with. {countDone(ALL_LESSONS, done)} of {ALL_LESSONS.length} done</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {CLASSES.map((c) => (
-            <div key={c.title} className="panel p-3 pt-5">
-              <h3 className="px-3 text-xl font-bold">{c.title}</h3>
-              <p className="mb-2 px-3 text-muted">{c.about}</p>
-              <Rows lessons={c.lessons} done={done} onOpen={onOpen} />
-            </div>
-          ))}
-        </div>
-      </section>
-    </main>
-  )
-}
-
-interface CourseProps {
-  course: Course
-  number: number
-  done: string[]
-  next?: string
-  onOpen: (id: string) => void
-}
-
-function OpenCourse({ course, number, done, next, onOpen }: CourseProps) {
-  const lessons = course.modules.flatMap((m) => m.lessons)
-  const count = countDone(lessons, done)
-  const resume = lessons.find((l) => !done.includes(l.id))
-  return (
-    <section>
-      <div className="hero flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-3xl p-5 text-white sm:p-7">
-        <div className="min-w-0 flex-1 basis-72">
-          <p className="font-semibold">Course {number} · {course.level}</p>
-          <h2 className="text-3xl font-bold sm:text-4xl">{course.title}</h2>
-          <p className="mt-1 max-w-prose text-lg">{course.about}</p>
-          <div className="mt-4 flex max-w-md items-center gap-3">
-            <div aria-hidden className="h-3 flex-1 overflow-hidden rounded-full bg-ink/50">
-              <div className="h-full rounded-full bg-accent" style={{ width: `${(count / lessons.length) * 100}%` }} />
-            </div>
-            <p className="font-semibold tabular-nums">{Math.round((count / lessons.length) * 100)}%</p>
-          </div>
-          <p className="mt-1">{count} of {lessons.length} lessons done</p>
-        </div>
-        {resume ? (
-          <button className="button h-auto min-h-14 border-white bg-white px-6 py-2 text-lg font-bold whitespace-normal text-ink" onClick={() => onOpen(resume.id)}>
-            {count ? `Carry on: ${resume.title}` : 'Start the course'}
-          </button>
-        ) : <p className="text-xl font-bold">✓ Course finished</p>}
-      </div>
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
-        {course.modules.map((m) => (
-          <div key={m.id} className="panel p-3 pt-5">
-            <div className="flex items-baseline justify-between gap-4 px-3">
-              <h3 className="text-xl font-bold">{m.number}. {m.title}</h3>
-              <span className="text-sm font-semibold whitespace-nowrap text-muted">{countDone(m.lessons, done)} of {m.lessons.length}</span>
-            </div>
-            <p className="mb-2 px-3 text-muted">{m.about}</p>
-            <Rows lessons={m.lessons} done={done} next={next} onOpen={onOpen} />
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 interface RowsProps {
   lessons: Lesson[]
   done: string[]
   /** The lesson being read */
   current?: string
-  /** The lesson to do next */
-  next?: string
   onOpen: (id: string) => void
   /** Shown under the lesson being read */
   children?: React.ReactNode
 }
 
-function Rows({ lessons, done, current, next, onOpen, children }: RowsProps) {
+function Rows({ lessons, done, current, onOpen, children }: RowsProps) {
   return (
     <ol className="space-y-0.5">
       {lessons.map((l, i) => {
@@ -162,13 +73,13 @@ function Rows({ lessons, done, current, next, onOpen, children }: RowsProps) {
           <li key={l.id}>
             <button
               aria-current={here ? 'true' : undefined} onClick={() => onOpen(l.id)}
-              className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left ${here ? 'bg-brand text-white' : l.id === next ? 'bg-brand-soft hover:bg-raised' : 'hover:bg-brand-soft'}`}
+              className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left ${here ? 'bg-linear-to-r from-[#6a33d6] to-[#9355f2] text-white' : 'hover:bg-brand-soft'}`}
             >
               <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${finished ? 'border-accent bg-accent text-ink' : 'border-current'}`}>
                 {finished ? '✓' : i + 1}
               </span>
               <span className="min-w-0 flex-1 leading-snug font-medium">{l.title}{finished && <span className="sr-only">, done</span>}</span>
-              {'minutes' in l && !current && <span className="text-sm whitespace-nowrap text-muted">{l.minutes} min</span>}
+              {here && <Icon name="next" className="size-5" />}
             </button>
             {here && children}
           </li>
@@ -178,7 +89,7 @@ function Rows({ lessons, done, current, next, onOpen, children }: RowsProps) {
   )
 }
 
-function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props, 'start'> & { lesson: Lesson; part?: Part }) {
+function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props, 'start' | 'onTune' | 'onChords'> & { lesson: Lesson; part?: Part }) {
   const [done, setDone] = useState(loadDone)
   const [burst, setBurst] = useState(0)
   const [listOpen, setListOpen] = useState(false) // on narrow screens, where the list folds away
@@ -187,7 +98,7 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
   const parts = partsOf(lesson)
   const checks = inCourse ? (lesson.check ?? []).map(checkId) : []
   const practices = inCourse ? lesson.tasks.map((t) => t.id) : []
-  const needed = inCourse ? [...practices, ...checks, QUIZ] : []
+  const needed = inCourse ? [...practices, ...checks, ...(lesson.quiz.length ? [QUIZ] : [])] : []
   const [tasks, setTasks] = useState(() => (loadTasks()[lesson.id] ?? []).filter((id) => needed.includes(id)))
   const latest = useRef(tasks)
 
@@ -227,6 +138,8 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
   // What to do after this page: the parts in order, then the next lesson
   const todo = parts.find((p) => p.id !== part && !partDone[p.id])
   const onwards = inCourse && !finished ? todo : undefined
+  // The main button is the way on once this page is done, and before that the one to tick the lesson off
+  const ahead = !!onwards && (!part || partDone[part])
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
@@ -237,19 +150,24 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
             {listOpen ? 'Hide this module' : 'Show this module'}
           </button>
         </div>
-        <div className={`panel p-2 pt-4 ${listOpen ? '' : 'max-lg:hidden'}`}>
-          <h2 className="px-3 text-lg leading-snug font-bold">{group.title}</h2>
-          <p className="mb-2 px-3 text-sm text-muted">{countDone(group.lessons, done)} of {group.lessons.length} done</p>
+        <div className={`glow rounded-3xl border border-line p-2 pt-4 ${listOpen ? '' : 'max-lg:hidden'}`}>
+          <div className="mx-3 mb-3 flex gap-3.5 border-b border-stage-line pb-3">
+            <Icon name="songs" className="mt-0.5 size-7 text-accent" />
+            <div>
+              <h2 className="text-lg leading-snug font-bold">{group.title}</h2>
+              <p className="mt-1 text-sm text-muted">{countDone(group.lessons, done)} of {group.lessons.length} done</p>
+            </div>
+          </div>
           <Rows lessons={group.lessons} done={done} current={lesson.id} onOpen={onOpen}>
             {inCourse && (
-              <ol aria-label={`Parts of ${lesson.title}`} className="my-1 ml-6.5 space-y-0.5 border-l-2 border-line pl-3">
-                {parts.map((p, i) => (
+              <ol aria-label={`Parts of ${lesson.title}`} className="my-1.5 ml-6.5 space-y-0.5 rounded-r-2xl border-l-2 border-brand bg-brand-soft/50 p-1">
+                {parts.map((p) => (
                   <li key={p.id}>
                     <button
                       aria-current={p.id === part ? 'page' : undefined} onClick={() => openPart(p.id)}
                       className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left font-medium ${p.id === part ? 'bg-raised text-white' : 'hover:bg-brand-soft'}`}
                     >
-                      <span className={`w-5 text-center font-bold ${partDone[p.id] ? 'text-accent' : 'text-muted'}`}>{partDone[p.id] ? '✓' : ['i', 'ii', 'iii'][i]}</span>
+                      <Icon name={partDone[p.id] ? 'check' : PART_ICONS[p.id]} className={`size-5 text-accent ${!partDone[p.id] && p.id !== 'quiz' ? 'fill-current' : ''}`} />
                       {p.name}{partDone[p.id] && <span className="sr-only">, done</span>}
                     </button>
                   </li>
@@ -258,20 +176,26 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
             )}
           </Rows>
         </div>
+        <div aria-hidden className="glow flex items-center gap-2 rounded-3xl border border-line p-3 max-lg:hidden [@media(max-height:46rem)]:hidden">
+          <Mascot className="size-28 shrink-0" />
+          <p className="flex-1 text-center"><strong className="block text-lg">{finished ? 'Well done!' : 'Keep going!'}</strong><span className="text-sm text-accent">You’re doing great! ♫</span></p>
+        </div>
       </nav>
 
       <main className="space-y-5">
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1 basis-72">
-            <p className="text-muted">
-              {course >= 0 && 'number' in group && `Course ${course + 1} · Module ${group.number} · `}{group.title}{inCourse && ` · ${lesson.kind} · ${lesson.minutes} min`}
+            <p className="mb-1 flex flex-wrap items-center gap-x-2 text-muted">
+              {[course >= 0 && `Course ${course + 1}`, 'number' in group ? `Module ${group.number} - ${group.title}` : group.title, inCourse && `${lesson.kind} - ${lesson.minutes} min`].filter(Boolean).map((words, i) => (
+                <span key={i} className="flex items-center gap-2">{i > 0 && <Icon name="next" className="size-4 text-accent" />}{words}</span>
+              ))}
             </p>
-            <h1 className="text-3xl font-bold sm:text-4xl">{lesson.title}</h1>
+            <h1 className="text-3xl font-bold sm:text-5xl">{lesson.title}</h1>
             <p className="mt-1 text-lg">Goal: {lesson.goal}</p>
           </div>
           {inCourse && (
-            <button className="button h-12 gap-2 px-6 text-base font-semibold" aria-haspopup="dialog" onClick={() => setNotes(true)}>
-              <Icon name="list" className="size-5" />Notes
+            <button className="button h-13 gap-2.5 px-7 text-lg font-semibold" aria-haspopup="dialog" onClick={() => setNotes(true)}>
+              <Icon name="list" className="size-6 text-accent" />Notes
             </button>
           )}
         </header>
@@ -320,9 +244,9 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
           )}
           {onwards && (
             <button
-              className={`button h-12 px-6 text-base ${!part || partDone[part] ? 'button-primary' : ''}`} onClick={() => openPart(onwards.id)}
+              className={`button h-13 gap-2.5 px-7 text-base ${ahead ? 'button-primary' : 'border-mauve bg-transparent'}`} onClick={() => openPart(onwards.id)}
             >
-              Go to {onwards.name.toLowerCase()}
+              Go to {onwards.name.toLowerCase()}<Icon name="arrow" className="size-5" />
             </button>
           )}
           {!onwards && (next ? (
@@ -332,12 +256,12 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
           ) : (
             <button className="button h-12 px-6 text-base" onClick={onUpload}>Play your own song</button>
           ))}
-          <button className={`button h-12 px-6 text-base ${!inCourse && !finished ? 'button-primary' : ''}`} onClick={() => mark(!finished)}>
-            {finished ? 'Mark as not done' : !inCourse ? 'I can play this' : needed.length === tasks.length ? 'Mark as completed' : 'I can already do this'}
-          </button>
+          {(!isTest(lesson) || finished || needed.length === tasks.length) && <button className={`button h-13 gap-2.5 px-7 text-base ${!finished && !ahead ? 'button-primary' : ''}`} onClick={() => mark(!finished)}>
+            {!finished && <Icon name="check" className="size-5" />}{finished ? 'Mark as not done' : !inCourse ? 'I can play this' : needed.length === tasks.length ? 'Mark as completed' : 'I can already do this'}
+          </button>}
           {inCourse && (
             <p role="status" className="text-muted">
-              {finished ? '✓ Lesson finished' : `Finish the ${parts.map((p) => p.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')} to tick off this lesson and earn ${LESSON_COINS} coins.`}
+              {finished ? '✓ Lesson finished' : isTest(lesson) ? `Pass the test to earn ${LESSON_COINS} coins and the ${'badge' in group ? group.badge : ''} badge.` : `Finish the ${parts.map((p) => p.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')} to tick off this lesson and earn ${LESSON_COINS} coins.`}
             </p>
           )}
         </div>

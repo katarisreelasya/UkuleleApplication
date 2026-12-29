@@ -90,7 +90,7 @@ function stringSound(ctx: AudioContext, midi: number, { soft, keep }: Voice) {
   return { buffer, hertz: ctx.sampleRate / (period + 0.5) }
 }
 
-export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice = current, slide?: number | null) {
+export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice = current, slide?: number | null, rings?: number) {
   const ctx = audioContext()
   const midi = OPEN_MIDI[string] + fret
   const { buffer, hertz } = soundOf(ctx, midi, voice)
@@ -107,6 +107,13 @@ export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice 
     source.playbackRate.exponentialRampToValueAtTime(rate * 2 ** ((slide - fret) / 12), start + 0.4)
   }
   source.start(start)
+  if (rings) gain.gain.setTargetAtTime(0, start, rings)
+}
+
+/** A strum with a hand lying on the strings: a short, dry sound */
+export function chuck(frets: number[], at = 0, volume = 0.45) {
+  const start = Math.max(audioContext().currentTime, at)
+  frets.forEach((fret, string) => pluck(string, fret, start + string * 0.008, volume, current, null, 0.018))
 }
 
 export function strum(frets: number[], at = 0, direction: 'D' | 'U' = 'D', volume = 0.35, voice = current) {

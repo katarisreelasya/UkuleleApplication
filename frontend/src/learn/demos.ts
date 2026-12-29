@@ -1,6 +1,7 @@
 import type { Backing } from '../band'
 import demos from './demos.json'
 import type { Meter } from './meter'
+import type { ScaleId } from './scales'
 
 /** The parts of a ukulele: where the pin stands in the picture, and what it points at */
 export const PARTS = {
@@ -24,12 +25,14 @@ export type Picture =
   | { kind: 'strum' }
   /** `fingers` are those already down. Left out, it is the whole chord. `string` rings to show which one it is. */
   | { kind: 'chord'; chord: string; fingers?: number[]; string?: number }
+  /** The notes of a scale on the neck */
+  | { kind: 'scale'; scale: ScaleId }
 
 export interface Shot {
   say: string
   show: Picture
   /** Played once the words are over. One bar of each chord, with an audible beat. */
-  play?: { chords: string[]; pattern: string; bpm: number; meter?: Meter; swing?: boolean; backing?: Backing; /** Plucked with this picking pattern instead */ pick?: string }
+  play?: { chords: string[]; pattern: string; bpm: number; meter?: Meter; swing?: boolean; backing?: Backing; /** Plucked with this picking pattern instead */ pick?: string; /** A melody instead, one note on each beat */ tune?: ([number, number] | null)[] }
   /** A string to pluck out of tune, and again once it is right */
   pluck?: number
   /** Extra seconds before the next shot */

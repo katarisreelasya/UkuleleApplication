@@ -1,6 +1,8 @@
 import { audioContext } from '../sound'
+import { loudness } from './hear'
 
-const KEEP = 12 // seconds of sound to hold on to
+const PATIENCE = 8 // seconds to let ringing strings die away
+const NOISY = 0.03 // loudness of a room too noisy to judge in
 
 const COLLECTOR = `registerProcessor('collector', class extends AudioWorkletProcessor {
   constructor() { super(); this.block = new Float32Array(1024); this.filled = 0 }
@@ -23,8 +25,8 @@ export interface Microphone {
   close: () => void
 }
 
-/** Rejects as getUserMedia does. micProblem in useTuner puts that into words. */
-export async function openMicrophone(): Promise<Microphone> {
+/** Keeps the last `keep` seconds. Rejects as getUserMedia does. micProblem in useTuner puts that into words. */
+export async function openMicrophone(keep = 12): Promise<Microphone> {
   const ctx = audioContext()
   // The usual call-quality clean-up mangles a ringing string
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
@@ -35,7 +37,7 @@ export async function openMicrophone(): Promise<Microphone> {
     URL.revokeObjectURL(url)
     ready.add(ctx)
   }
-  const size = KEEP * ctx.sampleRate
+  const size = Math.ceil(keep * ctx.sampleRate)
   const ring = new Float32Array(size)
   let count = 0
   const source = ctx.createMediaStreamSource(stream)
@@ -61,4 +63,25 @@ export async function openMicrophone(): Promise<Microphone> {
       stream.getTracks().forEach((track) => track.stop())
     },
   }
+}
+
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** Waits for quiet. Gives the loudness of the room, a problem in words, or null once `over` says to stop. */
+export async function listenToRoom({ rate, now, between }: Microphone, over: () => boolean): Promise<number | string | null> {
+  const opened = now()
+  const from = performance.now()
+  while (now() < opened + 0.8 * rate) {
+    await pause(40)
+    if (over()) return null
+    if (performance.now() - from > 5000) return 'No sound is arriving from the microphone. Check that it is switched on and chosen in the browser.'
+  }
+  // The quietest tenth of a second, so that a cough does not count as the room
+  const quietest = () => Math.min(...[1, 2, 3, 4, 5, 6].map((i) => loudness(between(Math.round(now() - (rate * i) / 10), Math.round(now() - (rate * (i - 1)) / 10)))))
+  let floor = quietest()
+  for (const until = now() + PATIENCE * rate; floor > NOISY && now() < until; floor = quietest()) {
+    await pause(40)
+    if (over()) return null
+  }
+  return floor > NOISY ? 'There is too much noise to hear you clearly. Try again somewhere quieter, with music and fans off.' : floor
 }

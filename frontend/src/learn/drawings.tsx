@@ -172,7 +172,7 @@ export function HoldPicture({ focus, wrong = false, tick, cross }: { focus?: Hol
  * The strumming hand. It swings down on each number and up on each "and", and lifts away from the strings
  * where the pattern rests, so the swing never stops.
  */
-export function StrumHand({ position, stroke, next, seconds }: { position: number; stroke: Stroke | null; next?: Stroke | null; seconds: number }) {
+export function StrumHand({ position, stroke, muted = false, next, seconds }: { position: number; stroke: Stroke | null; muted?: boolean; next?: Stroke | null; seconds: number }) {
   // Just before a stroke, the hand swings to the side it starts from
   const down = position >= 0 && (stroke ? stroke === 'D' : next ? next === 'U' : position % 2 === 0)
   const away = position >= 0 && !stroke
@@ -185,7 +185,7 @@ export function StrumHand({ position, stroke, next, seconds }: { position: numbe
         const y = 92 + i * 42
         return (
           <g key={name}>
-            <line key={stroke ? position : 'still'} className={stroke ? 'ringing' : undefined} x1={0} x2={600} y1={y} y2={y} stroke={stroke ? '#f7d9ef' : '#fff4ea'} strokeWidth={[4, 6, 5, 3.5][i]} />
+            <line key={stroke ? position : 'still'} className={stroke && !muted ? 'ringing' : undefined} x1={0} x2={600} y1={y} y2={y} stroke={stroke ? '#f7d9ef' : '#fff4ea'} strokeWidth={[4, 6, 5, 3.5][i]} />
             <circle cx={36} cy={y} r={18} fill={INK} />
             <text x={36} y={y} dy="0.36em" textAnchor="middle" fontSize={22} fontWeight={700} fill="#fff">{name}</text>
           </g>
@@ -208,7 +208,7 @@ export function StrumHand({ position, stroke, next, seconds }: { position: numbe
       </motion.g>
       {stroke && (
         <text key={position} x={540} y={175} textAnchor="middle" fontSize={110} fontWeight={800} fill="#fff" stroke={INK} strokeWidth={10} paintOrder="stroke">
-          {stroke === 'D' ? '↓' : '↑'}
+          {muted ? '×' : stroke === 'D' ? '↓' : '↑'}
         </text>
       )}
     </svg>

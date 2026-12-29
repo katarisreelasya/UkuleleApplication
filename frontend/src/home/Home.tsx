@@ -1,3 +1,4 @@
+import { Banner } from '../components/Banner'
 import { DrillCard } from '../components/Card'
 import { Cover } from '../components/Cover'
 import { HeaderStrings } from '../components/HeaderStrings'
@@ -37,15 +38,16 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
 
   return (
     <main className="space-y-10">
+      <Banner icon="home" title={rewards.name ? `Hello, ${rewards.name}!` : 'Welcome!'}>Small instrument. Big possibilities.</Banner>
       <NextLesson lesson={lesson} following={waiting.slice(1, 5)} onLesson={onLesson} onSong={() => onSong()} />
 
-      <section aria-label="Your progress" className="panel flex gap-1 overflow-x-auto p-4">
+      <section aria-label="Your progress" className="panel flex gap-1 overflow-x-auto p-4 [scrollbar-color:var(--color-stage-line)_transparent] [scrollbar-width:thin]">
         {COURSES.flatMap((course) => course.modules).map((c, i) => {
           const finished = c.lessons.map((l) => l.id).filter((id) => done.includes(id)).length
           return (
             <button
               key={c.title} onClick={() => onLesson((c.lessons.map((l) => l.id).find((id) => !done.includes(id)) ?? c.lessons[0].id))}
-              className="grid w-28 grow shrink-0 cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft"
+              className="grid w-28 grow shrink-0 cursor-pointer grid-rows-[auto_1fr_auto] justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft"
             >
               <Ring part={finished / c.lessons.length} colour={RINGS[i % RINGS.length]} />
               <span className="grid min-h-10 place-content-center text-center leading-tight font-semibold">{c.title}</span>

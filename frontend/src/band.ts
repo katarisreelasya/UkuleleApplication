@@ -12,6 +12,7 @@ const GROOVES = {
   island: { kick: [0, 3, 4], snare: [2, 6], hat: [1, 3, 5, 7], bass: [0, 3], fifth: [6] },
   swing: { kick: [0, 4], snare: [2, 6], hat: [0, 2, 3, 4, 6, 7], bass: [0, 4], fifth: [2, 6] },
   rock: { kick: [0, 4, 5], snare: [2, 6], hat: [0, 1, 2, 3, 4, 5, 6, 7], bass: [0, 1, 2, 3, 4, 5, 6, 7], fifth: [], loud: 1.3 },
+  triplets: { kick: [0, 6], snare: [3, 9], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], bass: [0], fifth: [6] },
   strings: { kick: [0], snare: [], hat: [4], bass: [0], fifth: [] },
 } satisfies Record<string, Groove>
 export type Backing = keyof typeof GROOVES

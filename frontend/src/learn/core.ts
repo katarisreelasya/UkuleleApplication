@@ -6,7 +6,7 @@ const ISLAND = 'D-DU-UDU'
 const ROCK = 'D-DUDUD-'
 
 export const CORE_SKILLS: Course = {
-  title: 'Core Skills', level: 'Beginner to intermediate',
+  title: 'Core Skills', level: 'Beginner to intermediate', songs: 'beginner',
   about: 'Upstrokes, new chords, counting in 3 and 6, the island, swing and rock strums, and your first fingerpicking.',
   modules: [
     {

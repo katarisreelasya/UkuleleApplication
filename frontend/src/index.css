@@ -55,11 +55,31 @@ body {
   }
   .button[aria-pressed='true'],
   .button-primary {
-    @apply border-brand bg-brand font-semibold text-white hover:border-snow;
+    @apply border-brand font-semibold text-white hover:border-snow;
+    background: linear-gradient(100deg, #7a3fe4, #9355f2);
   }
   .stage {
     @apply rounded-3xl border border-line text-stage-text;
     background: linear-gradient(150deg, #1a2150, #10153a);
+  }
+  /* Cards that catch a little violet light from one side */
+  .glow {
+    background: linear-gradient(100deg, #12163f, #1b1a56 55%, #15174a);
+  }
+  /* The menu down the side */
+  .side {
+    background: linear-gradient(180deg, #10123c, #0c0e35 45%, #2a1a78);
+  }
+  .script {
+    font-family: 'Segoe Script', 'Bradley Hand', 'Comic Sans MS', cursive;
+  }
+  /* A switch among the practice controls: filled with lavender while on */
+  .toggle[aria-pressed='true'] {
+    @apply border-mauve font-semibold text-ink hover:border-snow;
+    background: #cfa4ff;
+  }
+  .toggle[aria-pressed='false'] {
+    @apply border-mauve bg-transparent;
   }
   .hero {
     background: linear-gradient(105deg, #2b2473 5%, #4038a3 50%, #4a62c6 105%);
