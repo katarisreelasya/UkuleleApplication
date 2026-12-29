@@ -37,9 +37,10 @@ export function Tuner() {
           <h2 className={`text-4xl font-bold ${verdict === 'in-tune' || finished ? 'text-accent' : ''}`}>{title}</h2>
           <p className="mt-1 text-lg text-stage-muted">{advice}</p>
         </div>
+        {/* Whole numbers only. In tune shows the target itself, so a fraction never looks like a miss. */}
         <p className="mb-4 text-stage-muted tabular-nums">
-          {reading ? <><strong className="text-stage-text">{reading.hertz.toFixed(1)} Hz</strong> now, aim for </> : `${name} is `}
-          {hertz.toFixed(1)} Hz
+          {reading ? <><strong className="text-stage-text">{Math.round(verdict === 'in-tune' ? hertz : reading.hertz)} Hz</strong> now, aim for </> : `${name} is `}
+          {Math.round(hertz)} Hz
         </p>
         {error && <p role="alert" className="mb-4 rounded-2xl bg-alert px-4 py-2 text-white">{error}</p>}
         <div className="flex flex-wrap justify-center gap-2">
@@ -135,14 +136,14 @@ function Headstock({ string, tuned, leftHanded, onChoose }: HeadstockProps) {
   const flip = (x: number) => (leftHanded ? 500 - x : x)
   return (
     <svg viewBox="0 0 500 330" className="mx-auto my-4 block w-full max-w-lg" aria-hidden>
-      <path d="M205 232H295V330H205Z" fill="#27425d" stroke="#0e1f2f" strokeWidth={5} />
-      <path d="M205 268H295M205 306H295" stroke="#87a7d0" strokeWidth={4} />
+      <path d="M205 232H295V330H205Z" fill="var(--uke-board)" stroke="#0e1f2f" strokeWidth={5} />
+      <path d="M205 268H295M205 306H295" stroke="var(--uke-fret)" strokeWidth={4} />
       <path
         d="M205 236L168 196L156 48Q206 58 250 22Q294 58 344 48L332 196L295 236Z"
-        fill="#3b5f84" stroke="#0e1f2f" strokeWidth={6} strokeLinejoin="round"
+        fill="var(--uke-head)" stroke="#0e1f2f" strokeWidth={6} strokeLinejoin="round"
       />
-      <path d="M180 74Q216 74 250 48" fill="none" stroke="#87a7d0" strokeWidth={6} strokeLinecap="round" />
-      <rect x={200} y={229} width={100} height={12} rx={4} fill="#e2cad8" />
+      <path d="M180 74Q216 74 250 48" fill="none" stroke="var(--uke-shine)" strokeWidth={6} strokeLinecap="round" />
+      <rect x={200} y={229} width={100} height={12} rx={4} fill="var(--uke-nut)" />
       {PEGS.map((peg, i) => {
         const active = i === string
         const left = flip(peg.x) < 250

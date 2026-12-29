@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 import { ChordLibrary } from './components/ChordLibrary'
 import { Icon } from './components/Icon'
+import { Mascot } from './components/Mascot'
 import { LessonView } from './components/LessonView'
 import { SongList } from './components/SongList'
 import { SoundHole } from './components/SoundHole'
@@ -10,6 +11,9 @@ import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
 import { PracticePage } from './practice/PracticePage'
 import { RewardBar, RewardMessage } from './rewards/RewardBar'
+import { RewardsPage } from './rewards/RewardsPage'
+import { FINISHES } from './rewards/shop'
+import { useRewards } from './rewards/store'
 import { setLeftHanded, usePlayer } from './store'
 import { Tuner } from './tuner/Tuner'
 import type { Chord, PickingPattern, Song } from './types'
@@ -23,7 +27,8 @@ const VIEWS = [
   { id: 'chords', name: 'Chords' },
 ] as const
 
-type View = (typeof VIEWS)[number]['id']
+// Rewards opens from the coins in the header and from Home, so the menu stays short enough for a phone
+type View = (typeof VIEWS)[number]['id'] | 'rewards'
 
 /** The page, and the lesson or chord open on it, are kept in the address: #learn/add-f. So Back and reload work. */
 function readAddress(): { view: View; open?: string } {
@@ -34,7 +39,7 @@ function readAddress(): { view: View; open?: string } {
   } catch {
     // A mistyped address: open the page without the item
   }
-  return { view: VIEWS.find((v) => v.id === page)?.id ?? 'home', open }
+  return { view: page === 'rewards' ? page : (VIEWS.find((v) => v.id === page)?.id ?? 'home'), open }
 }
 
 const isWorking = (song: Song) => song.job.status === 'queued' || song.job.status === 'running'
@@ -47,6 +52,7 @@ export function App() {
   const [selected, setSelected] = useState<string | null>(null)
   const [{ view, open }, setAddress] = useState(readAddress)
   const leftHanded = usePlayer((s) => s.leftHanded)
+  const finish = useRewards((s) => s.rewards.using.finish)
   const wide = useWide()
 
   useEffect(() => {
@@ -102,7 +108,7 @@ export function App() {
       {VIEWS.map((v) => (
         <button
           key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => go(v.id)}
-          className={`relative flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-3 font-semibold xl:px-4 max-lg:flex-1 max-lg:flex-col max-lg:gap-0.5 max-lg:px-1 max-lg:py-2 max-lg:text-xs ${
+          className={`relative flex min-h-11 cursor-pointer items-center gap-1.5 rounded-2xl px-2.5 font-semibold xl:gap-2 xl:px-4 max-lg:flex-1 max-lg:flex-col max-lg:gap-0.5 max-lg:px-1 max-lg:py-2 max-lg:text-xs ${
             view === v.id ? 'text-white' : 'hover:bg-brand-soft'
           }`}
         >
@@ -117,17 +123,17 @@ export function App() {
   )
 
   return (
-    <div className="flex min-h-dvh flex-col max-lg:pb-20">
+    <div className="flex min-h-dvh flex-col max-lg:pb-20" style={FINISHES[finish]}>
       <header className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
         <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 xl:gap-6 sm:px-6">
           <h1 className="shrink-0">
             <button className="flex cursor-pointer items-center gap-2 text-2xl font-bold" onClick={() => go('home')}>
-              <img src="/ukulele.svg" alt="" className="size-14" />
+              <Mascot className="size-14" />
               UkeSync
             </button>
           </h1>
           {wide && <nav aria-label="Main" className="flex gap-1">{links}</nav>}
-          <RewardBar />
+          <RewardBar onRewards={() => go('rewards')} />
         </div>
       </header>
       {!wide && (
@@ -143,7 +149,7 @@ export function App() {
         )}
         {view === 'home' && (
           <Home
-            songs={songs} chords={chords} onTune={() => go('tuner')} onPractice={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
+            songs={songs} chords={chords} onTune={() => go('tuner')} onRewards={() => go('rewards')} onPractice={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
             onChord={(name) => go('chords', name)}
             onSong={(id) => {
               if (id) setSelected(id)
@@ -155,6 +161,7 @@ export function App() {
         {view === 'practice' && (
           <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
         )}
+        {view === 'rewards' && <RewardsPage />}
         {view === 'tuner' && <Tuner />}
         {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} />}
         {view === 'songs' && (
@@ -227,7 +234,7 @@ function Notice({ label = '', mascot, title, busy, children }: NoticeProps) {
         animate={busy ? { rotate: 360 } : { rotate: 0 }}
         transition={busy ? { duration: 9, repeat: Infinity, ease: 'linear' } : { duration: 0 }}
       >
-        {mascot ? <img src="/ukulele.svg" alt="" className="mx-auto w-full max-w-52" />
+        {mascot ? <Mascot className="mx-auto w-full max-w-52" />
           : <SoundHole label={label} progress={busy ? 0.25 : 0} beat={-1} chordKey={0} />}
       </motion.div>
       <div role="status">

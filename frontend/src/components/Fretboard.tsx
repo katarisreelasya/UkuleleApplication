@@ -49,23 +49,23 @@ export function Fretboard({
 
   return (
     <svg viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={description} className="block w-full select-none">
-      <rect x={leftHanded ? 0 : NUT} y={6} width={width - NUT} height={HEIGHT - 12} fill="#27425d" />
+      <rect x={leftHanded ? 0 : NUT} y={6} width={width - NUT} height={HEIGHT - 12} fill="var(--uke-board)" />
       {/* Grain */}
       {[24, 63, 88, 117, 149, 181].map((y, i) => (
         <path
           key={y} d={`M${leftHanded ? 0 : NUT} ${y} q ${width / 4} ${i % 2 ? 7 : -7} ${width / 2} 0 t ${width / 2 - NUT} 0`}
-          fill="none" stroke="#3a5a7a" strokeWidth={1.5} opacity={0.7}
+          fill="none" stroke="var(--uke-grain)" strokeWidth={1.5} opacity={0.7}
         />
       ))}
       {INLAYS.filter((f) => f <= fretCount).map((fret) =>
         (fret === 12 ? [TOP + GAP / 2, TOP + 2.5 * GAP] : [TOP + 1.5 * GAP]).map((y) => (
-          <circle key={`${fret}-${y}`} cx={fretX(fret)} cy={y} r={7} fill="#e2cad8" opacity={0.6} />
+          <circle key={`${fret}-${y}`} cx={fretX(fret)} cy={y} r={7} fill="var(--uke-nut)" opacity={0.6} />
         )),
       )}
       {Array.from({ length: fretCount }, (_, i) => (
-        <rect key={i} x={across(wire(i + 1)) - 1.5} y={6} width={3} height={HEIGHT - 12} fill="#87a7d0" />
+        <rect key={i} x={across(wire(i + 1)) - 1.5} y={6} width={3} height={HEIGHT - 12} fill="var(--uke-fret)" />
       ))}
-      <rect x={across(NUT) - 4} y={3} width={8} height={HEIGHT - 6} rx={2} fill="#e2cad8" />
+      <rect x={across(NUT) - 4} y={3} width={8} height={HEIGHT - 6} rx={2} fill="var(--uke-nut)" />
       {STRINGS.map((name, string) => (
         <g key={name}>
           <line

@@ -1,10 +1,13 @@
 import { DrillCard } from '../components/Card'
 import { HeaderStrings } from '../components/HeaderStrings'
 import { Icon } from '../components/Icon'
+import { Mascot } from '../components/Mascot'
 import { ALL_LESSONS, CLASSES } from '../learn/classes'
 import { loadDone } from '../learn/progress'
 import { dailySet } from '../practice/exercises'
 import { dayOf, practisedToday } from '../rewards/rules'
+import { BADGES, hasBadge } from '../rewards/badges'
+import { LevelBar } from '../rewards/RewardsPage'
 import { useRewards } from '../rewards/store'
 import type { Chord, Song } from '../types'
 
@@ -12,13 +15,14 @@ interface Props {
   songs: Song[]
   chords: Chord[]
   onTune: () => void
+  onRewards: () => void
   onPractice: (id?: string) => void
   onLesson: (id: string) => void
   onChord: (name: string) => void
   onSong: (id?: string) => void
 }
 
-export function Home({ songs, chords, onTune, onPractice, onLesson, onChord, onSong }: Props) {
+export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, onChord, onSong }: Props) {
   const done = loadDone()
   const waiting = ALL_LESSONS.filter((l) => !done.includes(l.id))
   const lesson = waiting[0]
@@ -67,6 +71,14 @@ export function Home({ songs, chords, onTune, onPractice, onLesson, onChord, onS
           <button className="button h-12 gap-2 text-base" onClick={() => onChord(chord?.name ?? 'C')}>
             <Icon name="chords" className="size-5" />Chord of the day: {chord?.label ?? '…'}
           </button>
+        </div>
+      </section>
+
+      <section aria-label="Your level" className="panel flex flex-wrap items-center gap-x-8 gap-y-4 p-5 sm:p-6">
+        <div className="min-w-0 flex-1 basis-64"><LevelBar earned={rewards.earned} /></div>
+        <div>
+          <p className="mb-2 text-muted">{BADGES.filter((b) => hasBadge(rewards, b)).length} of {BADGES.length} badges earned</p>
+          <button className="button button-primary h-12 px-6 text-base" onClick={onRewards}>Badges and shop</button>
         </div>
       </section>
 
@@ -131,7 +143,7 @@ function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
               {lesson ? 'Start lesson' : 'Go to songs'}
             </span>
           </span>
-          <img src="/ukulele.svg" alt="" className="w-28 shrink-0 sm:w-36" />
+          <Mascot className="w-28 shrink-0 sm:w-36" />
         </button>
         {following.map((l) => (
           <span key={l.id} className="flex shrink-0 items-center">

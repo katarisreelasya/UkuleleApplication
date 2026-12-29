@@ -134,12 +134,12 @@ function Progress({ done, count }: { done: string[]; count: number }) {
   return (
     <div>
       <p className="mb-2 font-semibold">{count} of {ALL_LESSONS.length} lessons done</p>
-      <div className="relative flex h-12 overflow-hidden rounded-lg border-l-6 border-[#e2cad8] bg-[#27425d]" aria-hidden>
+      <div className="relative flex h-12 overflow-hidden rounded-lg border-l-6 border-[var(--uke-nut)] bg-[var(--uke-board)]" aria-hidden>
         {[20, 40, 60, 80].map((y) => (
           <span key={y} className="absolute inset-x-0 h-px bg-[#faf6fa]/70" style={{ top: `${y}%` }} />
         ))}
         {ALL_LESSONS.map((l, i) => (
-          <span key={l.id} className="relative flex-1 border-r-2 border-[#87a7d0]">
+          <span key={l.id} className="relative flex-1 border-r-2 border-[var(--uke-fret)]">
             {done.includes(l.id) && (
               <span
                 className="absolute left-1/2 size-3 -translate-1/2 rounded-full bg-accent"

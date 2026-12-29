@@ -1,18 +1,20 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { currentStreak, dayOf, doneToday, lastWeek, LESSON_COINS, PRACTICE_COINS, practisedToday, streakBonus, TUNING_COINS } from './rules'
+import { Icon } from '../components/Icon'
+import { currentStreak, dayOf, doneToday, lastWeek, LESSON_COINS, levelOf, PRACTICE_COINS, practisedToday, streakBonus, TUNING_COINS } from './rules'
 import { dismissLatest, useRewards } from './store'
 
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
 /** Streak and coins in the header. Opens a panel with the week and how to earn more. */
-export function RewardBar() {
+export function RewardBar({ onRewards }: { onRewards: () => void }) {
   const { rewards, latest } = useRewards()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const today = dayOf(new Date())
   const streak = currentStreak(rewards, today)
   const safe = doneToday(rewards, today)
+  const { level } = levelOf(rewards.earned)
 
   useEffect(() => {
     if (!open) return
@@ -33,7 +35,7 @@ export function RewardBar() {
   return (
     <div ref={box} className="ml-auto">
       <button
-        aria-expanded={open} aria-label={`${days(streak)} streak, ${rewards.coins} coins`} onClick={() => setOpen(!open)}
+        aria-expanded={open} aria-label={`${days(streak)} streak, ${rewards.coins} coins, level ${level}`} onClick={() => setOpen(!open)}
         className="flex min-h-10 cursor-pointer items-center gap-4 rounded-full border border-line bg-panel px-4 font-bold tabular-nums hover:border-brand"
       >
         <span className="flex items-center gap-1.5"><Flame lit={safe} />{streak}</span>
@@ -43,6 +45,7 @@ export function RewardBar() {
         >
           <Coin />{rewards.coins}
         </motion.span>
+        <span className="hidden rounded-full bg-brand px-2.5 py-0.5 text-sm text-white sm:max-lg:inline xl:inline">Level {level}</span>
       </button>
 
       {open && (
@@ -78,6 +81,12 @@ export function RewardBar() {
               )
             })}
           </ol>
+          <button
+            className="button button-primary mb-4 h-12 w-full text-base"
+            onClick={() => { setOpen(false); onRewards() }}
+          >
+            Level {level}: badges and shop
+          </button>
           <h3 className="mb-1 font-bold">Earn coins</h3>
           <ul className="space-y-1">
             <Way coins={LESSON_COINS}>Finish a new lesson</Way>
@@ -111,7 +120,7 @@ export function RewardMessage() {
   const latest = useRewards((s) => s.latest)
   useEffect(() => {
     if (!latest) return
-    const timer = setTimeout(dismissLatest, 5000)
+    const timer = setTimeout(dismissLatest, latest.badges.length || latest.level ? 8000 : 5000)
     return () => clearTimeout(timer)
   }, [latest])
 
@@ -127,8 +136,14 @@ export function RewardMessage() {
               <Coin size={44} />
             </motion.span>
             <div>
-              <p className="text-2xl font-bold text-accent">+{latest.gains.reduce((sum, g) => sum + g.coins, 0)} coins</p>
+              {latest.level && <p className="text-2xl font-bold">Level {latest.level}!</p>}
+              {latest.gains.length > 0 && (
+                <p className="text-2xl font-bold text-accent">+{latest.gains.reduce((sum, g) => sum + g.coins, 0)} coins</p>
+              )}
               {latest.gains.map((g) => <p key={g.reason}>{g.reason}: {g.coins}</p>)}
+              {latest.badges.map((b) => (
+                <p key={b.id} className="flex items-center gap-2 font-semibold"><Icon name={b.icon} className="size-5" />New badge: {b.name}</p>
+              ))}
             </div>
           </motion.div>
         )}
@@ -146,7 +161,7 @@ function Flame({ lit }: { lit: boolean }) {
   )
 }
 
-function Coin({ size = 22 }: { size?: number }) {
+export function Coin({ size = 22 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} className="shrink-0" aria-hidden>
       <circle cx={12} cy={12} r={11} fill="#c98309" />

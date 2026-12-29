@@ -1,4 +1,5 @@
 /** What earns coins, and what keeps a streak going. */
+import { DEFAULTS, ITEMS, type Slot, type Using } from './shop'
 
 export const LESSON_COINS = 20 // the first time each lesson is finished
 export const TUNING_COINS = 5 // once a day
@@ -10,7 +11,10 @@ const STREAK_FULL = 7 // days until that bonus stops growing
 export const streakBonus = (streak: number) => STREAK_STEP * Math.min(streak, STREAK_FULL)
 
 export interface Rewards {
+  /** Coins left to spend */
   coins: number
+  /** Coins ever earned. Sets the level, so spending does not lower it. */
+  earned: number
   streak: number
   best: number
   /** Last day with an activity, as YYYY-MM-DD in local time */
@@ -22,10 +26,26 @@ export interface Rewards {
   /** Last day with a finished exercise, and the exercises finished that day */
   practisedOn: string | null
   practised: string[]
+  /** Totals that badges are given for */
+  exercises: number
+  sets: number
+  tunings: number
+  /** Items unlocked in the shop, and the one in use for each slot */
+  owned: string[]
+  using: Using
 }
 
 export const NOTHING_YET: Rewards = {
-  coins: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, lessons: [], practisedOn: null, practised: [],
+  coins: 0, earned: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, lessons: [], practisedOn: null, practised: [],
+  exercises: 0, sets: 0, tunings: 0, owned: [], using: DEFAULTS,
+}
+
+/** Each level takes 50 coins more than the one before: level 2 at 50, 3 at 150, 4 at 300. */
+export function levelOf(earned: number) {
+  const start = (level: number) => 25 * level * (level - 1)
+  let level = 1
+  while (earned >= start(level + 1)) level++
+  return { level, into: earned - start(level), span: 50 * level }
 }
 
 export type Activity = { kind: 'lesson'; id: string } | { kind: 'tuning' } | { kind: 'practice'; id: string; setSize: number }
@@ -68,11 +88,16 @@ export function earn(r: Rewards, activity: Activity, today: string): { rewards: 
     next.practised = [...before, activity.id]
     // If the computer clock went back, keep the later day, or the same exercises could be paid for twice
     if (!before.length) next.practisedOn = today
+    next.exercises++
     gains.push({ reason: 'Exercise finished', coins: PRACTICE_COINS })
-    if (next.practised.length === activity.setSize) gains.push({ reason: 'All of today’s practice', coins: SET_COINS })
+    if (next.practised.length === activity.setSize) {
+      next.sets++
+      gains.push({ reason: 'All of today’s practice', coins: SET_COINS })
+    }
   } else {
     if (r.tunedOn && daysBetween(r.tunedOn, today) <= 0) return { rewards: r, gains }
     next.tunedOn = today
+    next.tunings++
     gains.push({ reason: 'Ukulele tuned', coins: TUNING_COINS })
   }
   if (!doneToday(r, today)) {
@@ -81,7 +106,9 @@ export function earn(r: Rewards, activity: Activity, today: string): { rewards: 
     next.lastDay = today
     gains.push({ reason: `Day ${next.streak} of your streak`, coins: streakBonus(next.streak) })
   }
-  next.coins += gains.reduce((sum, g) => sum + g.coins, 0)
+  const total = gains.reduce((sum, g) => sum + g.coins, 0)
+  next.coins += total
+  next.earned += total
   return { rewards: next, gains }
 }
 
@@ -102,8 +129,12 @@ export function parseRewards(text: string | null): Rewards {
     const count = (n: unknown) => (Number.isSafeInteger(n) && (n as number) > 0 ? (n as number) : 0)
     const names = (list: unknown) => (Array.isArray(list) ? list.filter((l): l is string => typeof l === 'string') : [])
     const day = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : null)
+    const owned = names(saved.owned)
+    const inUse = (slot: Slot) =>
+      ITEMS.find((i) => i.slot === slot && i.id === saved.using?.[slot] && (i.price === 0 || owned.includes(i.id)))?.id ?? DEFAULTS[slot]
     return {
       coins: count(saved.coins),
+      earned: Math.max(count(saved.earned), count(saved.coins)), // saved before levels existed: all of it counts
       streak: count(saved.streak),
       best: count(saved.best),
       lastDay: day(saved.lastDay),
@@ -111,6 +142,11 @@ export function parseRewards(text: string | null): Rewards {
       lessons: names(saved.lessons),
       practisedOn: day(saved.practisedOn),
       practised: names(saved.practised),
+      exercises: count(saved.exercises),
+      sets: count(saved.sets),
+      tunings: count(saved.tunings),
+      owned,
+      using: { finish: inUse('finish'), sound: inUse('sound'), outfit: inUse('outfit') },
     }
   } catch {
     return NOTHING_YET
