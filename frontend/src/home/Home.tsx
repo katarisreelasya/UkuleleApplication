@@ -5,6 +5,8 @@ import { HeaderStrings } from '../components/HeaderStrings'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { COURSES, EVERY_LESSON, GROUPS } from '../learn/course'
+import { lockOf, nextOpen } from '../learn/locks'
+import { useOwned } from '../premium/store'
 import { loadDone } from '../learn/progress'
 import { dailySet } from '../practice/exercises'
 import { dayOf, practisedToday } from '../rewards/rules'
@@ -27,9 +29,10 @@ interface Props {
 export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, onChord, onSong }: Props) {
   const done = loadDone()
   const waiting = EVERY_LESSON.filter((l) => !done.includes(l.id))
-  const lesson = waiting[0]
   const today = dayOf(new Date())
   const rewards = useRewards((s) => s.rewards)
+  const owned = useOwned()
+  const lesson = nextOpen(done, owned)
   const tuned = rewards.tunedOn === today
   const set = dailySet(today)
   const practised = practisedToday(rewards, today)
@@ -39,7 +42,7 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
   return (
     <main className="space-y-10">
       <Banner icon="home" title={rewards.name ? `Hello, ${rewards.name}!` : 'Welcome!'}>Small instrument. Big possibilities.</Banner>
-      <NextLesson lesson={lesson} following={waiting.slice(1, 5)} onLesson={onLesson} onSong={() => onSong()} />
+      <NextLesson lesson={lesson} owned={owned} done={done} following={lesson ? waiting.slice(waiting.indexOf(lesson) + 1).slice(0, 4) : []} onLesson={onLesson} onSong={() => onSong()} />
 
       <section aria-label="Your progress" className="panel flex gap-1 overflow-x-auto p-4 [scrollbar-color:var(--color-stage-line)_transparent] [scrollbar-width:thin]">
         {COURSES.flatMap((course) => course.modules).map((c, i) => {
@@ -121,12 +124,14 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
 interface NextLessonProps {
   lesson?: (typeof EVERY_LESSON)[number]
   following: typeof EVERY_LESSON
+  done: string[]
+  owned: string[]
   onLesson: (id: string) => void
   onSong: () => void
 }
 
 /** The lesson to play now, with the ones after it strung along a line */
-function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
+function NextLesson({ lesson, following, done, owned, onLesson, onSong }: NextLessonProps) {
   const parent = GROUPS.find((c) => c.lessons.some((l) => l.id === lesson?.id))
   return (
     <section className="hero overflow-hidden rounded-3xl text-white">
@@ -152,10 +157,10 @@ function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
           <span key={l.id} className="flex shrink-0 items-center">
             <span className="h-1.5 w-8 bg-accent/60" />
             <button
-              onClick={() => onLesson(l.id)}
-              className="grid h-28 w-32 cursor-pointer content-center gap-1 rounded-2xl border-4 border-accent/60 bg-panel p-2 text-center text-sm leading-tight font-semibold text-snow transition-transform hover:-translate-y-1"
+              onClick={() => onLesson(l.id)} disabled={!!lockOf(l.id, done, owned)}
+              className="grid h-28 w-32 cursor-pointer content-center gap-1 rounded-2xl border-4 border-accent/60 bg-panel p-2 text-center text-sm leading-tight font-semibold text-snow transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed disabled:text-muted"
             >
-              <Icon name="learn" className="mx-auto size-6 text-accent" />
+              <Icon name={lockOf(l.id, done, owned) ? 'lock' : 'learn'} className="mx-auto size-6 text-accent" />
               {l.title}
             </button>
           </span>

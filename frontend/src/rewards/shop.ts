@@ -1,4 +1,4 @@
-/** What coins can unlock. All of it is for fun: nothing here changes what can be learned. */
+/** What coins can unlock: things for fun, and the later courses */
 import type { Rewards } from './rules'
 
 export type Slot = 'finish' | 'sound' | 'outfit'
@@ -59,3 +59,15 @@ export function buy(r: Rewards, item: Item): Rewards {
 
 export const use = (r: Rewards, item: Item): Rewards =>
   owns(r, item) ? { ...r, using: { ...r.using, [item.slot]: item.id } } : r
+
+/** For each course after the ones that follow on from each other */
+export const COURSE_PRICE = 300
+/** How a course is listed among the things owned. Courses count from 0 here, and from 1 on screen. */
+export const courseItem = (course: number) => `course-${course + 1}`
+export const isCourse = (item: string) => item.startsWith('course-')
+
+/** Changes nothing if it is owned already or costs too much */
+export function buyCourse(r: Rewards, course: number): Rewards {
+  if (r.owned.includes(courseItem(course)) || r.coins < COURSE_PRICE) return r
+  return { ...r, coins: r.coins - COURSE_PRICE, owned: [...r.owned, courseItem(course)] }
+}

@@ -17,6 +17,8 @@ export interface Step {
   force?: 'strong' | 'soft'
   muted?: boolean
   notes: { string: number; fret: number }[]
+  /** The chord the band plays under a tune */
+  under?: Chord
 }
 
 const noFingers = { frets: [0, 0, 0, 0], fingers: [0, 0, 0, 0], tip: '', beginner: true, root: '', quality: '', in_songs: false }
@@ -41,11 +43,14 @@ export function toSteps(exercise: Exercise, chords: Chord[], patterns: PickingPa
   if (exercise.kind === 'strings') return []
   if (exercise.kind === 'tune') {
     let label = ''
-    const { sa } = exercise
-    return exercise.notes.flatMap((note) => {
+    const { sa, harmony } = exercise
+    const { slots } = METERS[exercise.meter ?? '4/4']
+    const under = harmony?.map((bar) => bar.split('/').map((name) => chordOf(name, chords)))
+    return exercise.notes.flatMap((note, i) => {
+      const inBar = under?.[Math.floor(i / slots)]
       if (note) label = sa !== undefined ? SWARA_NAMES[(OPEN[note[0]] + note[1] - sa + 12) % 12] : (exercise.scale && nameIn(exercise.scale, OPEN[note[0]] + note[1])) ?? noteName(...note)
       const played = note ? [{ string: note[0], fret: note[1] }] : []
-      const step: Step = { chord: null, label, stroke: null, notes: played }
+      const step: Step = { chord: null, label, stroke: null, notes: played, under: inBar?.[Math.floor(((i % slots) * inBar.length) / slots)] }
       return exercise.quick ? [step] : [step, { ...step, notes: [] }]
     })
   }

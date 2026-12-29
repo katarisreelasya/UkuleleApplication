@@ -1,11 +1,12 @@
 import json
+import re
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from audio_engine.rhythm import double_tempo, half_tempo, tempo_from_beats
 from ukulele_engine.lesson import Lesson, Level, build_lesson, song_level
@@ -14,8 +15,8 @@ from ukulele_engine.shapes import (
     BEGINNER_CHORDS, CHORD_NAMES, LIBRARY_NAMES, NO_CHORD, SHAPES, display_name, split_chord,
 )
 
-from .config import AUDIO_DIR, MAX_UPLOAD_BYTES
-from .db import Job, Progress, Session, Song, StoredLesson, _new_id
+from .config import AUDIO_DIR, FREE_UPLOADS, MAX_UPLOAD_BYTES
+from .db import Job, Premium, Progress, Session, Song, StoredLesson, _new_id
 from .media import MEDIA_TYPES, MediaError, check_audio
 from .tasks import analyze_song
 
@@ -51,6 +52,16 @@ class ChordOut(BaseModel):
 
 class NewTitle(BaseModel):
     title: str
+
+
+class PremiumOut(BaseModel):
+    active: bool
+    waiting: str | None  # the payment that is still to be checked
+    free_uploads: int
+
+
+class Payment(BaseModel):
+    reference: str
 
 
 class Correction(BaseModel):
@@ -122,6 +133,40 @@ def picking_patterns() -> list[PickingPattern]:
     return PATTERNS
 
 
+def _has_premium(db) -> bool:
+    return db.scalar(select(Premium).where(Premium.approved).limit(1)) is not None
+
+
+def _premium_out(db) -> PremiumOut:
+    latest = select(Premium.reference).where(~Premium.approved).order_by(Premium.asked_at.desc()).limit(1)
+    return PremiumOut(active=_has_premium(db), waiting=db.scalar(latest), free_uploads=FREE_UPLOADS)
+
+
+@app.get("/api/premium")
+def premium() -> PremiumOut:
+    with Session() as db:
+        return _premium_out(db)
+
+
+@app.post("/api/premium", status_code=202)
+def ask_for_premium(payment: Payment) -> PremiumOut:
+    """Notes the payment. It opens nothing by itself, as anyone can type twelve digits."""
+    if not re.fullmatch(r"[0-9]{12}", payment.reference):
+        raise HTTPException(422, "The payment number has 12 digits.")
+    with Session() as db:
+        if db.get(Premium, payment.reference) is None:
+            db.add(Premium(reference=payment.reference))
+            db.commit()
+        return _premium_out(db)
+
+
+def _check_room(db) -> None:
+    """The practice songs of scripts/make_demo.py do not count."""
+    kept = db.scalar(select(func.count()).select_from(Song).where(Song.title.not_in(["demo-in-c", "demo-picked"])))
+    if kept >= FREE_UPLOADS and not _has_premium(db):
+        raise HTTPException(403, f"The free version keeps {FREE_UPLOADS} songs. Delete one, or get Premium for more.")
+
+
 @app.get("/api/songs")
 def list_songs() -> list[SongOut]:
     with Session() as db:
@@ -134,6 +179,8 @@ def upload_song(file: UploadFile) -> SongOut:
     extension = original.suffix.lower()
     if extension not in MEDIA_TYPES:
         raise HTTPException(415, "Choose an MP3, WAV, FLAC or M4A file.")
+    with Session() as db:
+        _check_room(db)
 
     # The stored name is ours, so nothing in the uploaded name reaches the disk.
     song_id = _new_id()

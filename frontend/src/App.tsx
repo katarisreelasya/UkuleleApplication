@@ -12,6 +12,11 @@ import { Switch } from './components/Switch'
 import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
 import { FAVOURITES_DRILL } from './practice/exercises'
+import { builtInSong, SongPage } from './practice/SongPage'
+import { useCanPlay } from './premium/access'
+import { PremiumGate } from './premium/parts'
+import { PremiumPage } from './premium/PremiumPage'
+import { loadPremium } from './premium/store'
 import { PracticePage } from './practice/PracticePage'
 import { Profile } from './rewards/Profile'
 import { countActiveTime } from './rewards/activeTime'
@@ -34,7 +39,7 @@ const VIEWS = [
 ] as const
 
 // Profile opens from the header, and Rewards from there and from Home, so the menu stays short enough for a phone
-type View = (typeof VIEWS)[number]['id'] | 'rewards' | 'profile'
+type View = (typeof VIEWS)[number]['id'] | 'rewards' | 'profile' | 'premium'
 
 /** The page, and the lesson or chord open on it, are kept in the address: #learn/add-f. So Back and reload work. */
 function readAddress(): { view: View; open?: string } {
@@ -45,7 +50,7 @@ function readAddress(): { view: View; open?: string } {
   } catch {
     // A mistyped address: open the page without the item
   }
-  return { view: page === 'rewards' || page === 'profile' ? page : (VIEWS.find((v) => v.id === page)?.id ?? 'home'), open }
+  return { view: page === 'rewards' || page === 'profile' || page === 'premium' ? page : (VIEWS.find((v) => v.id === page)?.id ?? 'home'), open }
 }
 
 const isWorking = (song: Song) => song.job.status === 'queued' || song.job.status === 'running'
@@ -94,6 +99,7 @@ export function App() {
           setPatterns(loadedPatterns)
           setConnected(true)
           void syncRewards()
+          void loadPremium()
         },
         () => setConnected(false),
       )
@@ -119,6 +125,8 @@ export function App() {
   }, [working])
 
   const song = songs.find((s) => view === 'songs' && s.id === open)
+  const canPlay = useCanPlay()
+  const builtIn = view === 'songs' && !song ? builtInSong(open) : undefined
 
   const links = (
     <>
@@ -184,6 +192,7 @@ export function App() {
           />
         )}
         {view === 'profile' && <Profile start={open} onRewards={() => go('rewards')} onSongs={() => go('songs')} />}
+        {view === 'premium' && <PremiumPage />}
         {view === 'rewards' && <RewardsPage />}
         {view === 'tuner' && <Tuner />}
         {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} onPractise={() => go('practice', FAVOURITES_DRILL)} />}
@@ -191,9 +200,15 @@ export function App() {
           <>
             <Banner icon="songs" title="Songs">Play along with your favorite songs <Icon name="heart" className="ml-1.5 inline size-5.5 align-[-0.2em] text-accent" /></Banner>
             <SongFinder
-              key={visit} songs={songs} listing={!song} onChange={setSongs}
-              onList={() => go('songs')} onSong={(id) => go('songs', id)} onTune={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
+              key={visit} songs={songs} listing={!song && !builtIn} onChange={setSongs}
+              onList={() => go('songs')} onSong={(id) => go('songs', id)}
             />
+            {builtIn && !canPlay(builtIn.id) && <PremiumGate title={builtIn.title} back="All songs" onBack={() => go('songs')} />}
+            {builtIn && canPlay(builtIn.id) && (
+              <SongPage key={builtIn.id} song={builtIn} chords={chords} patterns={patterns} songs={songs} onBack={() => go('songs')}
+                onAdded={(added) => setSongs((all) => [added, ...all])} onSong={(id) => go('songs', id)}
+              />
+            )}
             {song && <main>
               {song.job.status === 'completed' ? (
                 <LessonView
@@ -258,6 +273,9 @@ function SideMenu({ view, onGo, onStreak }: SideProps) {
           <li className="space-y-2 border-t border-line pt-3 [@media(max-height:52rem)]:space-y-1 [@media(max-height:52rem)]:pt-1">
             <button aria-current={view === 'profile' ? 'page' : undefined} onClick={() => onGo('profile')} className={`${item} ${look(view === 'profile')}`}>
               <Mascot className="size-7" />Profile
+            </button>
+            <button aria-current={view === 'premium' ? 'page' : undefined} onClick={() => onGo('premium')} className={`${item} ${look(view === 'premium')}`}>
+              <Icon name="gem" className="size-6 text-accent" />Premium
             </button>
             <Counters stacked onStreak={onStreak} onCoins={() => onGo('rewards')} />
           </li>

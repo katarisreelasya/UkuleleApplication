@@ -1,3 +1,4 @@
+import { isCourse } from './shop'
 import type { IconName } from '../components/Icon'
 import { ALL_LESSONS, CLASSES } from '../learn/classes'
 import { COURSES, EVERY_LESSON } from '../learn/course'
@@ -33,7 +34,7 @@ export const BADGES: Badge[] = [
   { id: 'streak-3', name: 'On a roll', how: 'Reach a 3-day streak', icon: 'flame', need: 3, have: (r) => r.best },
   { id: 'streak-7', name: 'One whole week', how: 'Reach a 7-day streak', icon: 'flame', need: 7, have: (r) => r.best },
   { id: 'streak-30', name: 'Unstoppable', how: 'Reach a 30-day streak', icon: 'flame', need: 30, have: (r) => r.best },
-  { id: 'collector', name: 'Collector', how: 'Unlock 5 things in the shop', icon: 'songs', need: 5, have: (r) => r.owned.length },
+  { id: 'collector', name: 'Collector', how: 'Unlock 5 things in the shop', icon: 'songs', need: 5, have: (r) => r.owned.filter((id) => !isCourse(id)).length },
 ]
 
 export const hasBadge = (r: Rewards, badge: Badge) => badge.have(r) >= badge.need

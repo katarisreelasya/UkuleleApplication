@@ -3,7 +3,7 @@ import { audioContext, mixer, OPEN_MIDI } from './sound'
 import type { Chord } from './types'
 
 /** Slots of the bar at which each plays. The bass plays the root, or the fifth above it where `fifth` has the slot. */
-interface Groove { kick: number[]; snare: number[]; hat: number[]; bass: number[]; fifth: number[]; loud?: number; /** The stroke of the tabla in each slot */ tabla?: Bol[]; /** The tanpura's drone, under tunes without chords */ drone?: boolean }
+interface Groove { kick: number[]; snare: number[]; hat: number[]; bass: number[]; fifth: number[]; loud?: number; /** The stroke of the tabla in each slot */ tabla?: Bol[]; /** The tanpura's drone, under tunes without chords */ drone?: boolean; /** Where the chord is picked out softly, in place of the pad */ comp?: number[] }
 
 /** Strokes of the tabla. Na, Tin, Ti and Ka are played by one hand or the other alone; Dha is Na with the low Ge, and Dhin is Tin with it. */
 type Bol = 'Dha' | 'Dhin' | 'Na' | 'Tin' | 'Ti' | 'Ge' | 'Ka' | ''
@@ -27,6 +27,9 @@ const GROOVES = {
   rupakam: { ...none, tabla: bols('Dha - Dhin Na Tin Na'), drone: true },
   /** For film songs: tabla, a shaker and a moving bass */
   filmi: { ...none, tabla: KEHERWA, hat: [1, 3, 5, 7], bass: [0, 3], fifth: [6] },
+  /** Under a melody with chords of its own: low note, then chord */
+  song: { ...none, bass: [0, 4], comp: [2, 6], hat: [2, 6] },
+  songWaltz: { ...none, bass: [0], comp: [2, 4], hat: [2, 4] },
 } satisfies Record<string, Groove>
 export type Backing = keyof typeof GROOVES
 
@@ -116,7 +119,9 @@ export function startBand(style: Backing, key = 0) {
       const low = root < 40 ? root + 12 : root
       if (groove.bass.includes(slot)) tone('triangle', low, at, 0.42, Math.min(1.3, barSeconds / 2), 0.012)
       if (groove.fifth.includes(slot)) tone('triangle', low + 7 > 52 ? low - 5 : low + 7, at, 0.34, Math.min(1.3, barSeconds / 2), 0.012)
-      if (slot === 0) chord.frets.forEach((fret, s) => tone('sine', OPEN_MIDI[s] + fret - 12, at, 0.06, barSeconds * 1.25, barSeconds / 4))
+      if (groove.comp) {
+        if (groove.comp.includes(slot)) chord.frets.forEach((fret, s) => tone('triangle', OPEN_MIDI[s] + fret - 12, at + s * 0.012, 0.1, 0.7, 0.01))
+      } else if (slot === 0) chord.frets.forEach((fret, s) => tone('sine', OPEN_MIDI[s] + fret - 12, at, 0.06, barSeconds * 1.25, barSeconds / 4))
     },
     stop() {
       out.gain.setTargetAtTime(0, ctx.currentTime, 0.04)

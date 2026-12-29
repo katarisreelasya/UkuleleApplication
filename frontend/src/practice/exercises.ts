@@ -34,15 +34,6 @@ const picking = (id: string, title: string, bpm: number, chords: string[], patte
   id, title, skill: 'picking', exercise: { kind: 'pick', bpm, chords, pattern },
 })
 
-/** Where each note of a simple tune lies, as [string, fret] with strings 0-3 = G C E A */
-const NOTES: Record<string, [number, number]> = { C: [1, 0], D: [1, 2], E: [2, 0], F: [2, 1], G: [2, 3], A: [3, 0] }
-
-/** One letter per beat; a dash lets the last note ring */
-const tune = (id: string, title: string, letters: string): Drill => ({
-  id, title, skill: 'tune',
-  exercise: { kind: 'tune', bpm: 70, notes: letters.split(' ').map((l) => (l === '-' ? null : NOTES[l])) },
-})
-
 /** Pairs of chords to change between */
 export const SWITCHES: [string, string][] = [
   ['C', 'Am'], ['A', 'F'], ['Am', 'F'], ['C', 'G'], ['F', 'G'], ['Am', 'G'], ['C', 'Em'], ['Em', 'Am'], ['A', 'D'], ['D', 'Em'], ['A', 'Em'], ['C', 'Dm'], ['Dm', 'G'], ['F', 'Gm'], ['Am', 'Dm'],
@@ -74,11 +65,6 @@ export const DRILLS: Drill[] = [
   picking('wave', 'Up and back', 55, ['C', 'Am', 'F', 'G7'], 'wave'),
   picking('pinch', 'Pinch and fill', 55, ['C', 'Am', 'F', 'G7'], 'pinch'),
   picking('thumb', 'The alternating thumb', 50, ['F', 'C', 'G7', 'C'], 'thumb'),
-
-  tune('ode', 'Ode to Joy', 'E E F G G F E D C C D E E D D -'),
-  tune('mary', 'Mary Had a Little Lamb', 'E D C D E E E - D D D - E G G -'),
-  tune('frere', 'Frère Jacques', 'C D E C C D E C E F G - E F G -'),
-  tune('twinkle', 'Twinkle, Twinkle, Little Star', 'C C G G A A G - F F E E D D C -'),
 ]
 
 export const FAVOURITES_DRILL = 'favourites'

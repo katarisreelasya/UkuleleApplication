@@ -1,5 +1,5 @@
 /** What earns coins, and what keeps a streak going. */
-import { DEFAULTS, ITEMS, type Slot, type Using } from './shop'
+import { COURSE_PRICE, DEFAULTS, isCourse, ITEMS, type Slot, type Using } from './shop'
 
 export const LESSON_COINS = 20 // the first time each lesson is finished
 export const TUNING_COINS = 5 // once a day
@@ -221,7 +221,7 @@ export function merge(a: Rewards, b: Rewards): Rewards {
   const most = (key: 'earned' | 'best' | 'exercises' | 'changes' | 'songMinutes' | 'sets' | 'tunings') => Math.max(a[key], b[key])
   const owned = union(a.owned, b.owned)
   const earned = most('earned')
-  const spent = ITEMS.filter((i) => owned.includes(i.id)).reduce((sum, i) => sum + i.price, 0)
+  const spent = ITEMS.filter((i) => owned.includes(i.id)).reduce((sum, i) => sum + i.price, 0) + owned.filter(isCourse).length * COURSE_PRICE
   const practisedOn = later(a.practisedOn, b.practisedOn)
   const timeOn = later(a.timeOn, b.timeOn)
   return settle({

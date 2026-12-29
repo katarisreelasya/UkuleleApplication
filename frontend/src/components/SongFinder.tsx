@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { COURSE_SONGS } from '../learn/course'
-import { DRILLS } from '../practice/exercises'
+import { BASIC_SONGS } from '../practice/basicSongs'
 import { INDIAN_SONGS, LANGUAGES } from '../practice/indianSongs'
+import { useCanPlay } from '../premium/access'
+import { openFirst } from '../premium/free'
+import { PremiumStrip, Tag } from '../premium/parts'
 import { useRewards } from '../rewards/store'
 import type { Song } from '../types'
 import { AddSong } from './AddSong'
@@ -20,8 +23,8 @@ const FILTERS: { id: Filter; name: string; icon: IconName }[] = [
   { id: 'advanced', name: 'Advanced', icon: 'gem' },
 ]
 
-// The tunes of the Practice tab. One line of melody each, so they start out as beginner.
-const TUNES: Entry[] = DRILLS.filter((d) => d.skill === 'tune').map((d) => ({ id: d.id, title: d.title, level: 'beginner' }))
+// Whole tunes, one note at a time, so they start out as beginner
+const BASICS: Entry[] = BASIC_SONGS.map((d) => ({ id: d.id, title: d.title, level: 'beginner', also: 'basic english' }))
 
 const INDIAN = INDIAN_SONGS.map((s) => ({ ...s, also: `${s.from} ${s.language} indian` }))
 
@@ -31,15 +34,13 @@ interface Props {
   listing: boolean
   onList: () => void
   onSong: (id: string) => void
-  onTune: (id: string) => void
-  /** Opens part of a lesson */
-  onLesson: (id: string) => void
   onChange: (songs: Song[]) => void
 }
 
 /** Search and filters, and under them every song: your uploads, then the ones for practice */
-export function SongFinder({ songs, listing, onList, onSong, onTune, onLesson, onChange }: Props) {
+export function SongFinder({ songs, listing, onList, onSong, onChange }: Props) {
   const { favouriteSongs, songRatings } = useRewards((s) => s.rewards)
+  const canPlay = useCanPlay()
   const [words, setWords] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [error, setError] = useState('')
@@ -48,9 +49,9 @@ export function SongFinder({ songs, listing, onList, onSong, onTune, onLesson, o
   const uploads = songs.filter((s) => !isDemo(s))
   const uploaded = find(uploads)
   const demos = find(songs.filter(isDemo))
-  const tunes = find(TUNES)
-  const indian = find(INDIAN)
-  const lessonSongs = find(COURSE_SONGS)
+  const basics = find(BASICS)
+  const indian = openFirst(find(INDIAN), canPlay)
+  const lessonSongs = openFirst(find(COURSE_SONGS), canPlay)
   const narrowed = words.trim() !== '' || filter !== 'all'
   const nothing = filter === 'popular' && !words.trim() ? 'Press the heart on a song to keep it here.' : 'Nothing here matches.'
 
@@ -105,22 +106,23 @@ export function SongFinder({ songs, listing, onList, onSong, onTune, onLesson, o
           <Group title="Uploaded songs" count={uploaded.length} none={uploads.length || narrowed ? nothing : 'Add a recording to get its chords and tab.'}>
             {uploaded.map(songCard)}
           </Group>
-          {!narrowed && <AddSong onAdded={(song) => { onChange([song, ...songs]); onSong(song.id) }} />}
+          {!narrowed && <AddSong used={uploads.length} onAdded={(song) => { onChange([song, ...songs]); onSong(song.id) }} />}
+          {!narrowed && <PremiumStrip />}
+          <Group title="Basic songs" count={basics.length} none={nothing}>
+            {basics.map((s) => <Card key={s.id} entry={s} open={canPlay(s.id)} about={`${levelFor(s, songRatings)}, the whole tune`} onOpen={() => onSong(s.id)} />)}
+          </Group>
           {LANGUAGES.map((language) => {
             const list = indian.filter((s) => s.language === language)
             if (!list.length && narrowed) return
             return (
               <Group key={language} title={`${language} songs`} count={list.length} none={nothing}>
-                {list.map((s) => <Card key={s.id} entry={s} about={`${levelFor(s, songRatings)}, ${s.from}`} onOpen={() => onTune(s.id)} />)}
+                {list.map((s) => <Card key={s.id} entry={s} open={canPlay(s.id)} about={`${levelFor(s, songRatings)}, ${s.from}`} onOpen={() => onSong(s.id)} />)}
               </Group>
             )
           })}
-          <Group title="More practice songs" count={demos.length + tunes.length} none={nothing}>
-            {tunes.map((t) => <Card key={t.id} entry={t} about={`${levelFor(t, songRatings)}, plays in Practice`} onOpen={() => onTune(t.id)} />)}
-            {demos.map(songCard)}
-          </Group>
+          {demos.length > 0 && <Group title="More practice songs" count={demos.length} none={nothing}>{demos.map(songCard)}</Group>}
           <Group title="Course songs" count={lessonSongs.length} none={nothing}>
-            {lessonSongs.map((s) => <Card key={s.id} entry={s} about={`${levelFor(s, songRatings)}, ${s.about}`} onOpen={() => onLesson(`${s.id}/practice`)} />)}
+            {lessonSongs.map((s) => <Card key={s.id} entry={s} open={canPlay(s.id)} about={`${levelFor(s, songRatings)}, ${s.about}`} onOpen={() => onSong(s.id)} />)}
           </Group>
           <p className="text-muted">
             Stars set the level: 1 or 2 is Beginner, 3 is Intermediate, 4 or 5 is Advanced. Until you rate a song, its chords decide.
@@ -145,6 +147,8 @@ function Group({ title, count, none, children }: { title: string; count: number;
 interface CardProps {
   entry: Entry
   about: string
+  /** For the songs that come with UkeSync: whether it can be played without Premium */
+  open?: boolean
   failed?: boolean
   onOpen: () => void
   onDelete?: () => void
@@ -152,7 +156,7 @@ interface CardProps {
   onRenamed?: (song: Song) => void
 }
 
-function Card({ entry, about, failed, onOpen, onDelete, onRenamed }: CardProps) {
+function Card({ entry, about, open, failed, onOpen, onDelete, onRenamed }: CardProps) {
   const [renaming, setRenaming] = useState(false)
   if (renaming && onRenamed) {
     return <li className="panel p-3"><RenameSong id={entry.id} title={entry.title} onRenamed={onRenamed} onClose={() => setRenaming(false)} /></li>
@@ -170,6 +174,7 @@ function Card({ entry, about, failed, onOpen, onDelete, onRenamed }: CardProps) 
         <div className="mt-1.5 flex items-center justify-between">
           <SongStars id={entry.id} title={entry.title} />
           <span className="flex">
+          {open !== undefined && <Tag id={entry.id} open={open} />}
           {onRenamed && (
             <button className="min-h-9 cursor-pointer px-2 text-sm text-muted hover:text-snow" aria-label={`Rename ${entry.title}`} onClick={() => setRenaming(true)}>
               Rename

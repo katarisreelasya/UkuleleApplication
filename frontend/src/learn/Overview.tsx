@@ -2,8 +2,13 @@ import { useState } from 'react'
 import { BannerPhoto } from '../components/Banner'
 import { Icon, type IconName } from '../components/Icon'
 import { Metronome } from '../components/Metronome'
+import { openPremium } from '../premium/parts'
+import { useOwned } from '../premium/store'
+import { COURSE_PRICE } from '../rewards/shop'
+import { unlockCourse, useRewards } from '../rewards/store'
 import { CLASSES } from './classes'
 import { COURSES, EVERY_LESSON, GROUPS } from './course'
+import { courseBefore, courseState, IN_ORDER, lockOf, nextOpen, type CourseState } from './locks'
 import { loadDone } from './progress'
 
 type Group = (typeof GROUPS)[number]
@@ -31,7 +36,9 @@ interface Props {
 export function Overview({ onOpen, onTune, onChords }: Props) {
   const done = loadDone()
   const [metronome, setMetronome] = useState(false)
-  const next = EVERY_LESSON.find((l) => !done.includes(l.id))
+  const coins = useRewards((s) => s.rewards.coins)
+  const owned = useOwned()
+  const next = nextOpen(done, owned)
   return (
     <main className="space-y-7">
       <section className="glow relative overflow-hidden rounded-3xl border border-stage-line">
@@ -53,7 +60,7 @@ export function Overview({ onOpen, onTune, onChords }: Props) {
         </div>
         <div className="space-y-4">
           {COURSES.map((c, i) => (
-            <CourseCard key={c.title} name={`Course ${i + 1} – ${c.title}`} about={c.about} groups={c.modules} picture={`/pictures/course-${i + 1}.webp`} look={LOOKS[i]} done={done} onOpen={onOpen} />
+            <CourseCard key={c.title} name={`Course ${i + 1} – ${c.title}`} about={c.about} groups={c.modules} picture={`/pictures/course-${i + 1}.webp`} look={LOOKS[i]} state={courseState(i, done, owned)} coins={coins} index={i} done={done} onOpen={onOpen} />
           ))}
           <CourseCard name="Extra lessons" about="Short ones to play along with, whenever you like." groups={CLASSES} look={EXTRA} done={done} onOpen={onOpen} />
         </div>
@@ -89,6 +96,10 @@ interface CardProps {
   look: typeof EXTRA
   done: string[]
   onOpen: (id: string) => void
+  state?: CourseState
+  coins?: number
+  /** Which course it is, from 0 */
+  index?: number
 }
 
 /** Rounded to half an hour */
@@ -98,7 +109,8 @@ function time(groups: readonly Group[]) {
   return `~ ${hours} ${hours > 1 ? 'hrs' : 'hr'}`
 }
 
-function CourseCard({ name, about, groups, picture, look, done, onOpen }: CardProps) {
+function CourseCard({ name, about, groups, picture, look, done, onOpen, state = 'open', coins = 0, index = 0 }: CardProps) {
+  const owned = useOwned()
   const [all, setAll] = useState(false)
   const finished = (g: Group) => g.lessons.filter((l) => done.includes(l.id)).length
   const lessons = groups.flatMap((g) => [...g.lessons])
@@ -133,15 +145,16 @@ function CourseCard({ name, about, groups, picture, look, done, onOpen }: CardPr
               {shown.map((g) => {
                 const n = finished(g)
                 const whole = n === g.lessons.length
+                const closed = !!lockOf(resume(g.lessons), done, owned)
                 return (
                   <li key={g.title}>
-                    <button className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-1 text-left hover:bg-brand-soft" onClick={() => onOpen(resume(g.lessons))}>
+                    <button className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-1 text-left enabled:hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60" disabled={closed} onClick={() => onOpen(resume(g.lessons))}>
                       <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 text-ink" style={{ borderColor: look.tick, background: whole ? look.tick : undefined }}>
                         {whole && <Icon name="check" className="size-4" />}
                       </span>
                       <span className="min-w-0 flex-1 leading-snug font-medium">{g.title}</span>
                       <span className="text-sm whitespace-nowrap text-muted tabular-nums">{n}/{g.lessons.length}<span className="sr-only"> lessons done</span></span>
-                      <Icon name="next" className="size-4.5" />
+                      {closed && <span className="sr-only">Locked</span>}<Icon name={closed ? 'lock' : 'next'} className="size-4.5" />
                     </button>
                   </li>
                 )
@@ -153,9 +166,24 @@ function CourseCard({ name, about, groups, picture, look, done, onOpen }: CardPr
               </button>
             )}
           </div>
-          <button className="button button-primary h-12 shrink-0 gap-2 px-6 text-base sm:w-40" aria-label={`${count === lessons.length ? 'Review' : count ? 'Continue' : 'Start'} ${name}`} onClick={() => onOpen(resume(lessons))}>
+          {state !== 'open' && count === 0 ? (
+            <div className="shrink-0 text-center sm:w-40">
+              {state === 'for sale' ? (
+                <>
+                  <button className="button button-primary h-12 w-full gap-2 px-3 text-base" disabled={coins < COURSE_PRICE} aria-label={`Unlock ${name} for ${COURSE_PRICE} coins`} onClick={() => unlockCourse(index)}><Icon name="lock" className="size-5" />Unlock</button>
+                  <p className="mt-1.5 text-sm text-muted">{COURSE_PRICE} coins. {coins < COURSE_PRICE ? `You need ${COURSE_PRICE - coins} more.` : `You have ${coins}.`}</p>
+                  <button className="min-h-9 cursor-pointer text-sm font-semibold text-accent hover:underline" onClick={openPremium}>Or get Premium</button>
+                </>
+              ) : (
+                <>
+                  <p className="flex items-center justify-center gap-2 font-semibold"><Icon name="lock" className="size-5 text-accent" />Locked</p>
+                  <p className="mt-1 text-sm text-muted">Finish Course {courseBefore(index) + 1} first{index >= IN_ORDER ? `, then unlock it for ${COURSE_PRICE} coins` : ''}</p>
+                </>
+              )}
+            </div>
+          ) : <button className="button button-primary h-12 shrink-0 gap-2 px-6 text-base sm:w-40" aria-label={`${count === lessons.length ? 'Review' : count ? 'Continue' : 'Start'} ${name}`} onClick={() => onOpen(resume(lessons))}>
             {count === lessons.length ? 'Review' : count ? 'Continue' : isExtra ? 'Start' : 'Start Course'}<Icon name="arrow" className="size-5" />
-          </button>
+          </button>}
         </div>
         <div className="flex items-center gap-4">
           <div aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-stage-line">

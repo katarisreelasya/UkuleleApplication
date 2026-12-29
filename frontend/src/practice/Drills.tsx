@@ -4,6 +4,10 @@ import { Icon, type IconName } from '../components/Icon'
 import { MiniChord } from '../components/MiniChord'
 import { ARROWS } from '../components/Patterns'
 import { ChordCheck } from '../learn/ChordCheck'
+import { useCanPlay } from '../premium/access'
+import { FREE_FOCUS, FREE_MIXES } from '../premium/free'
+import { openPremium, Tag } from '../premium/parts'
+import { usePremium } from '../premium/store'
 import { chordOf } from '../learn/steps'
 import { usePlayer } from '../store'
 import type { Chord } from '../types'
@@ -82,6 +86,7 @@ export function AreaCards({ chords, onOpen }: { chords: Chord[]; onOpen: (id: st
 
 function DrillRows({ drills, label, onOpen, className = CARDS }: { className?: string; drills: Drill[]; label: (drill: Drill) => string; onOpen: (id: string) => void }) {
   const done = useMarks((s) => s.done)
+  const canPlay = useCanPlay()
   return (
     <ul className={className}>
       {drills.map((d) => (
@@ -91,6 +96,7 @@ function DrillRows({ drills, label, onOpen, className = CARDS }: { className?: s
             <span className="min-w-0 flex-1 self-center px-4 py-3">
               <span className="block text-sm text-muted">{label(d)}</span>
               <strong className="block text-lg leading-tight whitespace-pre-wrap">{d.title}</strong>
+              <span className="mt-1.5 flex"><Tag id={d.id} open={canPlay(d.id)} /></span>
             </span>
             {done.includes(d.id) && <span className="m-2 grid size-7 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white"><span aria-hidden>✓</span><span className="sr-only">Done</span></span>}
           </button>
@@ -142,6 +148,7 @@ export function DrillList({ id, chords, favourites, onOpen }: Props) {
 
 function ChordPage({ page, chords, favourites, onOpen }: { page: (typeof CHORD_PAGES)[number] } & Omit<Props, 'id'>) {
   const done = useMarks((s) => s.done)
+  const locked = usePremium((s) => s.known && !s.active)
   // Comes back to the pair whose exercise was open last
   const [pair, setPair] = useState(() => Math.max(0, Number(sessionStorage.getItem('ukesync-mix') ?? 0) || 0) % SWITCHES.length)
   return (
@@ -151,7 +158,12 @@ function ChordPage({ page, chords, favourites, onOpen }: { page: (typeof CHORD_P
         {CHORD_PAGES.map((p) => <button key={p.id} className="button h-12 px-6 text-base" aria-pressed={p.id === page.id} onClick={() => onOpen(p.id)}>{p.name}</button>)}
       </div>
       {page.id === 'chord-focus' && (chords.length
-        ? <ChordCheck names={FOCUS} chords={chords} done={done} onDone={markDone} times={4} />
+        ? (
+          <>
+            <ChordCheck names={locked ? FOCUS.slice(0, FREE_FOCUS) : FOCUS} chords={chords} done={done} onDone={markDone} times={4} />
+            {locked && <button className="button h-12 gap-2 px-6 text-base" onClick={openPremium}><Icon name="lock" className="size-5" />{FOCUS.length - FREE_FOCUS} more chords with Premium</button>}
+          </>
+        )
         : <p>Loading…</p>)}
       {page.id === 'chord-switching' && (
         <>
@@ -163,7 +175,7 @@ function ChordPage({ page, chords, favourites, onOpen }: { page: (typeof CHORD_P
         <>
           <div role="group" aria-label="Two chords to mix" className="flex flex-wrap gap-2">
             {SWITCHES.map(([a, b], i) => (
-              <button key={`${a} ${b}`} className="button px-4 text-base" aria-pressed={i === pair} onClick={() => { sessionStorage.setItem('ukesync-mix', String(i)); setPair(i) }}>{a} and {b}</button>
+              <button key={`${a} ${b}`} className="button gap-1.5 px-4 text-base" aria-pressed={i === pair} onClick={() => { sessionStorage.setItem('ukesync-mix', String(i)); setPair(i) }}>{locked && i >= FREE_MIXES && <Icon name="lock" className="size-4" />}{a} and {b}</button>
             ))}
           </div>
           <DrillRows drills={mixesOf(...SWITCHES[pair])} className="grid gap-4 sm:grid-cols-2" label={() => 'Chord Mix:'} onOpen={onOpen} />

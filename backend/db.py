@@ -66,4 +66,14 @@ class Progress(Base):
     data: Mapped[dict] = mapped_column(JSON)
 
 
+class Premium(Base):
+    """A payment someone says they made. scripts/premium.py approves it once it has been found in the bank."""
+
+    __tablename__ = "premium"
+
+    reference: Mapped[str] = mapped_column(primary_key=True)  # the 12 digits of a UPI payment
+    asked_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+    approved: Mapped[bool] = mapped_column(default=False)
+
+
 Base.metadata.create_all(engine)

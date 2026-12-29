@@ -56,8 +56,8 @@ export function playSteps(
       const slot = ((step % slots) + slots) % slots
       if (beats.includes(slot) && (step < 0 || click)) tick(at, strong.includes(slot))
       if (step >= 0) {
-        const { chord, stroke, force, muted, notes } = steps[step % steps.length]
-        band?.play(slot, chord, at, barSeconds(bpm, meter))
+        const { chord, stroke, force, muted, notes, under } = steps[step % steps.length]
+        band?.play(slot, chord ?? under ?? null, at, barSeconds(bpm, meter))
         if (sound) {
           if (stroke && chord) (muted ? chuck(chord.frets, at) : strum(chord.frets, at, stroke, force && FORCE[force]))
           notes.forEach((n) => pluck(n.string, n.fret, at, 0.6))

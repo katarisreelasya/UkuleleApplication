@@ -1,4 +1,4 @@
-import type { Chord, Job, Lesson, PickingPattern, Song } from './types'
+import type { Chord, Job, Lesson, PickingPattern, PremiumState, Song } from './types'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
@@ -26,6 +26,8 @@ export const api = {
   /** Streak, coins and the rest, kept by UkeSync so that every browser shows the same */
   progress: () => request<object>('/progress'),
   saveProgress: (progress: object) => request<void>('/progress', send('PUT', progress)),
+  premium: () => request<PremiumState>('/premium'),
+  payPremium: (reference: string) => request<PremiumState>('/premium', send('POST', { reference })),
   health: () => request<{ status: string }>('/health'),
   chords: () => request<Chord[]>('/chords'),
   picking: () => request<PickingPattern[]>('/picking'),

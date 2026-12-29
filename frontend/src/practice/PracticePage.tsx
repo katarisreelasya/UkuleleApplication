@@ -1,23 +1,24 @@
 import { useMemo, useRef, useState } from 'react'
 import { Banner } from '../components/Banner'
-import { AddSong } from '../components/AddSong'
 import { DrillCard } from '../components/Card'
 import { Icon } from '../components/Icon'
-import { isDemo } from '../components/songSearch'
 import { SongWords } from '../components/SongWords'
 import { Listen } from '../learn/Listen'
 import { Bars } from '../learn/MasterTest'
 import { Practice } from '../learn/Practice'
 import { currentStreak, dayOf, practisedToday, PRACTICE_COINS, SET_COINS } from '../rewards/rules'
+import { useCanPlay } from '../premium/access'
+import { openFirst } from '../premium/free'
+import { PremiumGate, PremiumStrip, Tag } from '../premium/parts'
 import { addPlayTime, reward, useRewards } from '../rewards/store'
-import { usePlayer } from '../store'
 import type { Chord, PickingPattern, Song } from '../types'
 import { AreaCards, DrillList, isList, listOf } from './Drills'
 import { dailySet, DRILLS, favouritesDrill, GOAL, MIXES, SKILLS, type Drill } from './exercises'
-import { INDIAN_SONGS, LANGUAGES, type IndianSong, type Language } from './indianSongs'
+import { INDIAN_SONGS, LANGUAGES, type Language } from './indianSongs'
+import { BASIC_SONGS } from './basicSongs'
 import { markDone, useMarks } from './marks'
+import { RealSong } from './SongPage'
 import { TAB_DRILLS } from './tabs'
-import { recordingOf, saveRecording, useWords } from '../words'
 
 interface Props {
   chords: Chord[]
@@ -40,6 +41,7 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
   const next = set.find((d) => !done.includes(d.id))
 
   // Held on to, because a new exercise object would start the practice loop's steps again
+  const canPlay = useCanPlay()
   const favourites = useMemo(() => favouritesDrill(rewards.favourites), [rewards.favourites])
   const drill = [...(favourites ? [favourites] : []), ...DRILLS, ...MIXES, ...TAB_DRILLS, ...INDIAN_SONGS].find((d) => d.id === open)
   const inSet = set.some((d) => d.id === drill?.id)
@@ -68,6 +70,7 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
   if (open && isList(open)) return <DrillList id={open} chords={chords} favourites={favourites} onOpen={onOpen} />
   if (drill) {
     const list = listOf(drill)
+    if (!canPlay(drill.id)) return <PremiumGate title={drill.title} back={(!indian && list?.name) || 'Practice'} onBack={() => onOpen(indian ? undefined : list?.id)} />
     return (
       <main className="space-y-4">
         <button className="button gap-1.5" onClick={() => onOpen(indian ? undefined : list?.id)}><Icon name="back" className="size-5" />{(!indian && list?.name) || 'Practice'}</button>
@@ -88,9 +91,9 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
             </div>
           )}
         </div>
+        {indian && <RealSong key={`real-${drill.id}`} song={indian} songs={songs} onAdded={onAdded} onSong={onSong} />}
         <Player key={drill.id} drill={drill} chords={chords} patterns={patterns} checks={!indian} onPlayed={addTime} onBar={setBar} />
         {indian && <SongWords key={`words-${drill.id}`} id={drill.id} title={drill.title} bar={bar} />}
-        {indian && indian.skill !== 'tune' && <FindTune key={`tune-${drill.id}`} practice={indian} songs={songs} onAdded={onAdded} onSong={onSong} />}
       </main>
     )
   }
@@ -122,6 +125,7 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
       </section>
 
       <AreaCards chords={chords} onOpen={onOpen} />
+      <PremiumStrip />
       <Songs onOpen={onOpen} />
     </main>
   )
@@ -164,66 +168,35 @@ function Player({ drill, chords, patterns, checks, onPlayed, onBar }: PlayerProp
   )
 }
 
-/** The melody of a film song comes from the player's own recording of it */
-function FindTune({ practice, songs, onAdded, onSong }: { practice: IndianSong; songs: Song[]; onAdded: (song: Song) => void; onSong: (id: string) => void }) {
-  const recordings = useWords((s) => s.recordings)
-  const uploads = songs.filter((s) => !isDemo(s))
-  const recording = recordingOf(practice, uploads, recordings)
-  function open(id: string) {
-    usePlayer.setState({ mode: 'tune' })
-    onSong(id)
-  }
-  return (
-    <section aria-label="Pick the tune" className="panel space-y-4 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="max-w-prose">
-          <h3 className="text-xl font-bold">Pick the tune</h3>
-          <p className="text-muted">
-            {recording ? `From your recording “${recording.title}”, with its own chords too.` : `Add your recording of ${practice.title}. UkeSync listens to it, and writes down the chords and the tune it hears.`}
-          </p>
-        </div>
-        {recording && <button className="button button-primary h-12 gap-2 px-7 text-base" onClick={() => open(recording.id)}><Icon name="songs" className="size-5" />Pick the tune</button>}
-      </div>
-      {!recording && <AddSong onAdded={(song) => { saveRecording(practice.id, song.id); onAdded(song); open(song.id) }} />}
-      {uploads.length > 0 && (
-        <label className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {recording ? 'Use another recording' : 'Or use one you have added'}
-          <select className="h-11 max-w-full rounded-full border border-line bg-stage px-4" value={recording?.id ?? ''} onChange={(e) => e.target.value && saveRecording(practice.id, e.target.value)}>
-            {!recording && <option value="">Choose…</option>}
-            {uploads.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-          </select>
-        </label>
-      )}
-    </section>
-  )
-}
-
 /** The songs of one language at a time */
 function Songs({ onOpen }: { onOpen: (id: string) => void }) {
-  const [language, setLanguage] = useState<Language>('Telugu')
+  const [language, setLanguage] = useState<Language | 'Basic'>('Basic')
+  const canPlay = useCanPlay()
+  const list = language === 'Basic' ? BASIC_SONGS : openFirst(INDIAN_SONGS.filter((s) => s.language === language), canPlay)
   return (
     <section aria-label="Songs">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h2 className="text-2xl font-bold sm:text-3xl">Songs</h2>
-          <p className="mt-1 text-lg text-muted">Film songs to strum and traditional tunes to pick, with tabla.</p>
+          <p className="mt-1 text-lg text-muted">Basic songs with a band, film songs to strum, and traditional tunes with tabla.</p>
         </div>
         <div role="group" aria-label="Language" className="flex flex-wrap gap-2">
-          {LANGUAGES.map((l) => <button key={l} className="button h-12 px-6 text-base" aria-pressed={l === language} onClick={() => setLanguage(l)}>{l}</button>)}
+          {(['Basic', ...LANGUAGES] as const).map((l) => <button key={l} className="button h-12 px-6 text-base" aria-pressed={l === language} onClick={() => setLanguage(l)}>{l}</button>)}
         </div>
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
-        {INDIAN_SONGS.filter((s) => s.language === language).map((s) => (
+        {list.map((s) => (
           <li key={s.id}>
             <button
               onClick={() => onOpen(s.id)}
               className="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border border-line bg-panel p-3 text-left hover:border-accent"
             >
               <span className="tile grid size-12 shrink-0 place-items-center rounded-xl"><Icon name={s.skill === 'tune' ? 'songs' : 'strum'} className="size-6" /></span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block truncate text-lg font-semibold">{s.title}</span>
-                <span className="block truncate text-sm text-muted">{s.from}, {s.skill === 'tune' ? 'pick the tune' : 'strum the chords'}</span>
+                <span className="block truncate text-sm text-muted">{'from' in s && `${s.from}, `}{s.skill === 'tune' ? 'pick the tune' : 'strum the chords'}</span>
               </span>
+              <Tag id={s.id} open={canPlay(s.id)} />
             </button>
           </li>
         ))}

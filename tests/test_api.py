@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from audio_engine.synth import render, render_line
 from backend import main
 from backend.config import AUDIO_DIR, FFMPEG
+from scripts import premium
 
 client = TestClient(main.app)
 
@@ -183,3 +184,24 @@ def test_delete_removes_the_audio(wav):
     assert not list(AUDIO_DIR.glob(f"{song['id']}*"))
     assert client.get(f"/api/songs/{song['id']}/lesson").status_code == 404
     assert client.get(f"/api/jobs/{song['job']['id']}").status_code == 404
+
+
+def test_free_uploads_run_out_until_a_payment_is_approved(wav, monkeypatch):
+    kept = len(client.get("/api/songs").json())
+    monkeypatch.setattr(main, "FREE_UPLOADS", kept)
+    monkeypatch.setattr(main, "analyze_song", lambda _: None)  # only the counting matters here
+    full = upload("One too many.wav", wav)
+    assert full.status_code == 403 and "Premium" in full.json()["detail"]
+    assert len(client.get("/api/songs").json()) == kept
+
+    assert client.post("/api/premium", json={"reference": "12345"}).status_code == 422
+    asked = client.post("/api/premium", json={"reference": "123456789012"})
+    assert asked.json() == {"active": False, "waiting": "123456789012", "free_uploads": kept}
+    assert upload("Not checked yet.wav", wav).status_code == 403
+
+    assert premium.main(["approve", "999999999999"]) == 1
+    assert premium.main(["approve", "123456789012"]) == 0
+    assert client.get("/api/premium").json()["active"] is True
+    assert upload("Room again.wav", wav).status_code == 201
+    premium.main(["remove", "123456789012"])
+    assert client.get("/api/premium").json() == {"active": False, "waiting": None, "free_uploads": kept}

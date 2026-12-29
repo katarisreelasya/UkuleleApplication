@@ -90,3 +90,11 @@ export interface Loop {
   start: number
   end: number
 }
+
+/** Whether Premium is on, from the server */
+export interface PremiumState {
+  active: boolean
+  /** The number of a payment still to be checked */
+  waiting: string | null
+  free_uploads: number
+}

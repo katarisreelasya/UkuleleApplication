@@ -1,4 +1,7 @@
 import { useRef, useState } from 'react'
+import { FREE_CHORDS, isFreeChord } from '../premium/free'
+import { openPremium } from '../premium/parts'
+import { usePremium } from '../premium/store'
 import { toggleFavourite, useRewards } from '../rewards/store'
 import { pluck, strum } from '../sound'
 import { usePlayer } from '../store'
@@ -35,6 +38,9 @@ interface Props {
 export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
   const favourites = useRewards((s) => s.rewards.favourites)
   const leftHanded = usePlayer((s) => s.leftHanded)
+  const limited = usePremium((s) => s.known && !s.active)
+  // One marked with a heart stays open
+  const isOpen = (c: Chord) => !limited || isFreeChord(c) || favourites.includes(c.name)
   const [selected, setSelected] = useState(start)
   const [group, setGroup] = useState<Group>()
   const [flat, setFlat] = useState(false)
@@ -50,8 +56,9 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
       : ORDER.flatMap((quality) => chords.find((c) => c.root === g && c.quality === quality) ?? [])
   const list = listIn(shown)
   const across = shown === FAVOURITES || shown === BEGINNER
-  const place = list.indexOf(chord)
-  const step = (by: number) => play(list[(place + by + list.length) % list.length])
+  const openOnes = list.filter(isOpen)
+  const place = openOnes.indexOf(chord)
+  const step = (by: number) => play(openOnes[(place + by + openOnes.length) % openOnes.length])
   const liked = favourites.includes(chord.name)
 
   function ring(strings: number[]) {
@@ -61,6 +68,7 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
   }
   function play(c: Chord) {
     setSelected(c.name)
+    if (!isOpen(c)) return
     strum(c.frets)
     ring([0, 1, 2, 3])
   }
@@ -129,15 +137,23 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
                     className="min-h-14 w-full cursor-pointer appearance-none rounded-2xl border-2 border-sky bg-raised px-12 text-center text-lg font-semibold"
                   >
                     {!list.includes(chord) && <option value="" disabled>Choose a chord</option>}
-                    {list.map((c) => <option key={c.name} value={c.name}>{c.label} ({KINDS[c.quality]})</option>)}
+                    {list.map((c) => <option key={c.name} value={c.name}>{c.label} ({KINDS[c.quality]}){isOpen(c) ? '' : ', Premium'}</option>)}
                   </select>
                   <Icon name="next" className="pointer-events-none absolute top-1/2 right-4 size-6 -translate-y-1/2 rotate-90" />
                 </span>
             </label>
+            {limited && <p className="mt-3 text-muted">Major, minor and seventh chords are free, {FREE_CHORDS} in all. The other kinds are part of Premium.</p>}
           </section>}
         </div>
 
-        <section aria-label="Selected chord" className="panel p-4 sm:p-6 md:sticky md:top-5">
+        {!isOpen(chord) ? (
+          <section aria-label="Selected chord" className="panel grid justify-items-center gap-4 p-6 py-12 text-center md:sticky md:top-5">
+            <span className="tile grid size-20 place-items-center rounded-3xl"><Icon name="lock" className="size-12" /></span>
+            <h3 className="text-4xl font-bold">{chord.label}</h3>
+            <p className="max-w-sm text-lg text-muted">This {KINDS[chord.quality]} chord is part of Premium, with every other chord in the library.</p>
+            <button className="button button-primary h-12 px-6 text-base" onClick={openPremium}>See Premium</button>
+          </section>
+        ) : <section aria-label="Selected chord" className="panel p-4 sm:p-6 md:sticky md:top-5">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-3">
@@ -162,10 +178,10 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
           <div className="my-4 flex flex-wrap items-center gap-1">
             <button className="button h-11" aria-pressed={!flat} onClick={() => setFlat(false)}>Diagram</button>
             <button className="button h-11" aria-pressed={flat} onClick={() => setFlat(true)}>On the neck</button>
-            {place >= 0 && list.length > 1 && (
+            {place >= 0 && openOnes.length > 1 && (
               <div className="ml-auto flex items-center gap-1">
                 <button className="button size-11 p-0" aria-label="Chord before" onClick={() => step(-1)}><Icon name="back" className="size-5" /></button>
-                <span className="min-w-14 text-center text-sm text-muted tabular-nums">{place + 1} of {list.length}</span>
+                <span className="min-w-14 text-center text-sm text-muted tabular-nums">{place + 1} of {openOnes.length}</span>
                 <button className="button size-11 p-0" aria-label="Next chord" onClick={() => step(1)}><Icon name="next" className="size-5" /></button>
               </div>
             )}
@@ -189,7 +205,7 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
 
           <div className="mt-4 text-muted"><FingerKey /></div>
           <p className="mt-4 text-lg">{chord.tip}</p>
-        </section>
+        </section>}
       </div>
     </main>
   )

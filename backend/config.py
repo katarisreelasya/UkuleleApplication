@@ -10,6 +10,7 @@ FFPROBE = os.environ.get("UKESYNC_FFPROBE", "ffprobe")
 
 MAX_UPLOAD_BYTES = 60 * 1024 * 1024
 MAX_SECONDS = 10 * 60
+FREE_UPLOADS = 10  # songs that can be kept without Premium
 
 # Tests set this to run jobs inside the request, without a worker
 JOBS_IMMEDIATE = os.environ.get("UKESYNC_JOBS_IMMEDIATE") == "1"

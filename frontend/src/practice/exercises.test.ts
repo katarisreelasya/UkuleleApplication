@@ -5,7 +5,9 @@ import { DAILY, dailySet, DRILLS, favouritesDrill, MIXES, SKILLS, SWITCHES } fro
 import { INDIAN_SONGS, LANGUAGES, placeOf, swaras, TRADITIONAL } from './indianSongs'
 import { LENGTH, makeQuiz } from './quiz'
 import { sameChord } from '../learn/master'
-import { frets, melody, TAB_DRILLS, TABS } from './tabs'
+import { basic, BASIC_SONGS } from './basicSongs'
+import { frets, melody } from './notes'
+import { TAB_DRILLS, TABS } from './tabs'
 
 // The beginner chords of ukulele_engine/shapes.py and the patterns of picking.py
 const CHORDS = ['C', 'Am', 'F', 'G', 'G7', 'Dm', 'Gm', 'A', 'D', 'Em', 'C7', 'A7', 'E7'].map(
@@ -62,9 +64,8 @@ describe('favouritesDrill', () => {
 })
 
 it('puts tune notes where they sound right', () => {
-  const ode = DRILLS.find((d) => d.id === 'ode')!.exercise
-  const heard = toSteps(ode, [], []).flatMap((s) => s.notes.map((n) => noteName(n.string, n.fret)))
-  expect(heard.join(' ')).toBe('E E F G G F E D C C D E E D D')
+  const heard = toSteps(basic('ode').exercise, [], []).slice(0, 64).flatMap((s) => s.notes.map((n) => noteName(n.string, n.fret)))
+  expect(heard.join(' ')).toBe('A A Bb C C Bb A G F F G A A G G A A Bb C C Bb A G F F G A G F F')
 })
 
 describe('dailySet', () => {
@@ -129,4 +130,11 @@ describe('the chord quiz', () => {
   it('keeps to the first chords when asked', () => {
     expect(makeQuiz('name', 'easy', chords).every((q) => q.chord.beginner)).toBe(true)
   })
+})
+
+it.each(BASIC_SONGS.map((s) => [s.id, s.exercise] as const))('%s has a chord we know under every bar', (_, exercise) => {
+  if (exercise.kind !== 'tune') throw new Error('Not a tune')
+  expect(exercise.harmony).toHaveLength(exercise.notes.length / (exercise.meter === '3/4' ? 6 : 8))
+  const known = [...CHORDS, ...['Gm', 'A#', 'D7'].map((name) => ({ ...CHORDS[0], name }))]
+  expect(toSteps(exercise, known, []).every((s) => s.under)).toBe(true)
 })

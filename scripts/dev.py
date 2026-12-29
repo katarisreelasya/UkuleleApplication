@@ -52,8 +52,10 @@ def main() -> int:
     if sys.platform == "win32":  # records only what is missing or reworded, and the app works without it
         subprocess.run([sys.executable, "scripts/make_voice.py"], cwd=ROOT)
 
+    # The API starts again by itself when its code changes, so that the web page never asks it for something it lacks
+    reload = ["--reload", *(part for folder in ("backend", "audio_engine", "ukulele_engine") for part in ("--reload-dir", folder))]
     commands = {
-        "api": [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", "8000"],
+        "api": [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", "8000", *reload],
         "worker": [sys.executable, "-m", "huey.bin.huey_consumer", "backend.tasks.huey"],
         "web": [npm, "--prefix", "frontend", "run", "dev"],
     }

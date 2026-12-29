@@ -21,22 +21,22 @@ export function SongWords({ id, title, bar }: Props) {
   if (draft !== null || !words) {
     const open = draft !== null
     return (
-      <section aria-label="Words" className="panel p-5">
+      <section aria-label="Lyrics" className="panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="max-w-prose">
-            <h3 className="text-xl font-bold">Words</h3>
-            <p className="text-muted">Paste the words in English letters, one line for each line you sing. They stay in this browser.</p>
+            <h3 className="text-xl font-bold">Lyrics</h3>
+            <p className="text-muted">Write or paste them in English letters, one line for each line you sing. They stay in this browser.</p>
           </div>
-          {!open && <button className="button h-12 gap-2 px-6 text-base" onClick={() => setDraft('')}><Icon name="add" className="size-5" />Add the words</button>}
+          {!open && <button className="button h-12 gap-2 px-6 text-base" onClick={() => setDraft('')}><Icon name="add" className="size-5" />Add the lyrics</button>}
         </div>
         {open && (
           <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); saveWords(id, { bars: words?.bars ?? 2, text: draft, times: draft === words?.text ? words.times : undefined }); setDraft(null) }}>
             <textarea
-              autoFocus aria-label={`Words of ${title}`} rows={8} maxLength={8000} value={draft} onChange={(e) => setDraft(e.target.value)}
+              autoFocus aria-label={`Lyrics of ${title}`} rows={8} placeholder="Write your lyrics" maxLength={8000} value={draft} onChange={(e) => setDraft(e.target.value)}
               className="w-full rounded-2xl border border-line bg-stage p-4 text-lg"
             />
             <div className="flex gap-3">
-              <button className="button button-primary h-12 px-7 text-base">Save the words</button>
+              <button className="button button-primary h-12 px-7 text-base">Save the lyrics</button>
               <button type="button" className="button h-12 px-6 text-base" onClick={() => setDraft(null)}>Cancel</button>
             </div>
           </form>
@@ -47,9 +47,9 @@ export function SongWords({ id, title, bar }: Props) {
 
   const lines = linesOf(words.text)
   return (
-    <section aria-label="Words" className="panel space-y-4 p-5">
+    <section aria-label="Lyrics" className="panel space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h3 className="text-xl font-bold">Words</h3>
+        <h3 className="text-xl font-bold">Lyrics</h3>
         <div className="flex flex-wrap items-center gap-2">
           {!recording && (
             <label className="flex items-center gap-2">
@@ -118,7 +118,7 @@ function Timed({ lines, times, onTimes }: { lines: string[]; times?: number[]; o
       <Lines lines={lines} now={playing ? now : -1} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button className="button h-11 px-5" disabled={!ready} onClick={begin}>{times ? 'Set the timing again' : 'Set the timing'}</button>
-        {!times && <p className="text-muted">Play the song once and press a button as each line starts. After that the words follow the singer.</p>}
+        {!times && <p className="text-muted">Play the song once and press a button as each line starts. After that the lyrics follow the singer.</p>}
       </div>
     </div>
   )

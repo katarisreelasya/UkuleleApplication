@@ -4,7 +4,7 @@ import { seedDone } from '../learn/progress'
 import { setVoice } from '../sound'
 import { newBadges, type Badge } from './badges'
 import { dayOf, earn, levelOf, merge, NAME_LENGTH, parseRewards, type Activity, type Gain, type Rewards } from './rules'
-import { buy, use, type Item } from './shop'
+import { buy, buyCourse, use, type Item } from './shop'
 
 const KEY = 'ukesync-rewards'
 const load = () => parseRewards(localStorage.getItem(KEY))
@@ -115,6 +115,11 @@ export function rateSong(id: string, stars: number) {
 export function buyItem(item: Item) {
   const before = load()
   save(before, buy(before, item), [])
+}
+
+export function unlockCourse(course: number) {
+  const before = load()
+  save(before, buyCourse(before, course), [])
 }
 
 export function useItem(item: Item) {
