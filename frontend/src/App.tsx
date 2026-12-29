@@ -23,8 +23,17 @@ const VIEWS = [
 
 type View = (typeof VIEWS)[number]['id']
 
-/** The page is kept in the address, so Back, reload and bookmarks work. */
-const viewInAddress = (): View => VIEWS.find((v) => location.hash === `#${v.id}`)?.id ?? 'home'
+/** The page, and the lesson or chord open on it, are kept in the address: #learn/add-f. So Back and reload work. */
+function readAddress(): { view: View; open?: string } {
+  const [page, item] = location.hash.slice(1).split('/')
+  let open: string | undefined
+  try {
+    open = item && decodeURIComponent(item)
+  } catch {
+    // A mistyped address: open the page without the item
+  }
+  return { view: VIEWS.find((v) => v.id === page)?.id ?? 'home', open }
+}
 
 const isWorking = (song: Song) => song.job.status === 'queued' || song.job.status === 'running'
 
@@ -34,23 +43,21 @@ export function App() {
   const [chords, setChords] = useState<Chord[]>([])
   const [patterns, setPatterns] = useState<PickingPattern[]>([])
   const [selected, setSelected] = useState<string | null>(null)
-  const [view, setView] = useState(viewInAddress)
+  const [{ view, open }, setAddress] = useState(readAddress)
   const leftHanded = usePlayer((s) => s.leftHanded)
   const wide = useWide()
-  const [start, setStart] = useState<string>() // the lesson or chord to open on the next page
 
   useEffect(() => {
     const follow = () => {
-      setView(viewInAddress())
+      setAddress(readAddress())
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', follow)
     return () => window.removeEventListener('hashchange', follow)
   }, [])
 
-  function go(to: View, open?: string) {
-    setStart(open)
-    location.hash = to
+  function go(to: View, item?: string) {
+    location.hash = item ? `${to}/${encodeURIComponent(item)}` : to
   }
 
   // Keep trying until the API answers, then load everything once.
@@ -142,9 +149,9 @@ export function App() {
             }}
           />
         )}
-        {view === 'learn' && <Learn chords={chords} patterns={patterns} start={start} onUpload={() => go('songs')} />}
+        {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onUpload={() => go('songs')} />}
         {view === 'tuner' && <Tuner />}
-        {view === 'chords' && <ChordLibrary chords={chords} start={start} />}
+        {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} />}
         {view === 'songs' && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
             <SongList songs={songs} selected={selected} onSelect={setSelected} onChange={setSongs} />

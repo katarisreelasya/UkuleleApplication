@@ -9,7 +9,7 @@ export function ChordLibrary({ chords, start = 'C' }: { chords: Chord[]; start?:
   const [selected, setSelected] = useState(start)
   const [plucked, setPlucked] = useState<{ strings: number[]; at: number }>()
   const leftHanded = usePlayer((s) => s.leftHanded)
-  const chord = chords.find((c) => c.name === selected)
+  const chord = chords.find((c) => c.name === selected) ?? chords[0]
   if (!chord) return <p className="text-muted">Loading chords…</p>
 
   function play(c: Chord) {
@@ -23,7 +23,7 @@ export function ChordLibrary({ chords, start = 'C' }: { chords: Chord[]; start?:
       <h3 className="mb-2 text-lg font-bold">{title}</h3>
       <div className="flex flex-wrap gap-1.5">
         {chords.filter((c) => c.beginner === beginner).map((c) => (
-          <button key={c.name} className="button min-w-14 text-base" aria-pressed={c.name === selected} onClick={() => play(c)}>
+          <button key={c.name} className="button min-w-14 text-base" aria-pressed={c === chord} onClick={() => play(c)}>
             {c.label}
           </button>
         ))}

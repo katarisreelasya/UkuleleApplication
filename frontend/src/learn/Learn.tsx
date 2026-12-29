@@ -16,7 +16,9 @@ interface Props {
 
 export function Learn({ chords, patterns, onUpload, start }: Props) {
   const [done, setDone] = useState(loadDone)
-  const [open, setOpen] = useState(() => start ?? (ALL_LESSONS.find((l) => !done.includes(l.id)) ?? ALL_LESSONS[0]).id)
+  const [open, setOpen] = useState(
+    () => (ALL_LESSONS.find((l) => l.id === start) ?? ALL_LESSONS.find((l) => !done.includes(l.id)) ?? ALL_LESSONS[0]).id,
+  )
   const [burst, setBurst] = useState(0)
   const [listOpen, setListOpen] = useState(false) // on narrow screens, where the list folds away
   const top = useRef<HTMLElement>(null)
@@ -83,7 +85,7 @@ export function Learn({ chords, patterns, onUpload, start }: Props) {
         ))}
       </nav>
 
-      <main ref={top} className="scroll-mt-4 space-y-4">
+      <main ref={top} className="scroll-mt-22 space-y-4">
         <header>
           <p className="text-muted">{parent.title}</p>
           <h2 className="text-4xl font-bold">{lesson.title}</h2>

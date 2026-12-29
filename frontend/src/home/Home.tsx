@@ -38,7 +38,7 @@ export function Home({ songs, chords, onTune, onLesson, onChord, onSong }: Props
               className="grid w-32 shrink-0 cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-page"
             >
               <Ring part={finished / c.lessons.length} colour={RINGS[i % RINGS.length]} />
-              <span className="text-center leading-tight font-semibold">{c.title}</span>
+              <span className="grid min-h-10 place-content-center text-center leading-tight font-semibold">{c.title}</span>
               <span className="rounded-full bg-brand-soft px-3 py-0.5 text-sm font-semibold">
                 {finished} of {c.lessons.length}
               </span>
@@ -118,7 +118,7 @@ function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
         <h2 className="text-3xl font-bold sm:text-4xl">{parent?.title ?? 'You finished every class'}</h2>
         <p className="mt-1 text-lg">{parent?.about ?? 'Now put it to use on songs of your own.'}</p>
       </div>
-      <div className="flex items-center overflow-x-auto px-5 py-6 sm:px-8">
+      <div className="flex items-center overflow-x-auto px-5 py-6 [scrollbar-width:none] sm:px-8">
         <button
           onClick={() => (lesson ? onLesson(lesson.id) : onSong())}
           className="flex min-h-44 w-full max-w-md shrink-0 cursor-pointer items-center gap-2 rounded-3xl border-4 border-blush bg-panel py-4 pr-2 pl-5 text-left text-ink transition-transform hover:-translate-y-1"
@@ -210,7 +210,7 @@ const COVERS = [['#0e1b48', '#87a7d0'], ['#27425d', '#c18db4'], ['#0e1f2f', '#c1
 /** Cover art drawn from the title, so each song keeps its own look */
 function Cover({ title }: { title: string }) {
   const seed = [...title].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7)
-  const [from, to] = COVERS[seed % COVERS.length]
+  const [from, to] = COVERS[(seed >>> 7) % COVERS.length]
   const id = `cover-${seed}`
   return (
     <svg viewBox="0 0 200 150" className="block w-full rounded-2xl" aria-hidden>
