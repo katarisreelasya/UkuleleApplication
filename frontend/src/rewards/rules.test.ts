@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentStreak, dayOf, doneToday, earn, lastWeek, NOTHING_YET, parseRewards, type Rewards } from './rules'
+import { currentStreak, dayOf, doneToday, earn, lastWeek, NOTHING_YET, parseRewards, practisedToday, type Rewards } from './rules'
 
 const tune = (r: Rewards, day: string) => earn(r, { kind: 'tuning' }, day).rewards
 const lesson = (r: Rewards, id: string, day: string) => earn(r, { kind: 'lesson', id }, day).rewards
@@ -31,6 +31,30 @@ describe('coins', () => {
       return r.coins - before - 5
     })
     expect(paid).toEqual([5, 10, 15, 20, 25, 30, 35, 35, 35])
+  })
+})
+
+describe('practice', () => {
+  const finish = (r: Rewards, id: string, day: string) => earn(r, { kind: 'practice', id, setSize: 2 }, day)
+  const one = finish(NOTHING_YET, 'a', '2027-01-01').rewards
+  it('pays for each exercise, and extra for the whole set', () => {
+    expect(one).toMatchObject({ coins: 15, streak: 1 })
+    const both = finish(one, 'b', '2027-01-01')
+    expect(both.gains.map((g) => g.coins)).toEqual([10, 15])
+    expect(both.rewards.coins).toBe(40)
+  })
+  it('pays for an exercise once a day', () => {
+    expect(finish(one, 'a', '2027-01-01').rewards).toBe(one)
+    const tomorrow = finish(one, 'a', '2027-01-02').rewards
+    expect(tomorrow.coins).toBe(15 + 10 + 10)
+    expect(practisedToday(tomorrow, '2027-01-02')).toEqual(['a'])
+  })
+  it('does not pay twice if the computer clock goes back', () => {
+    expect(finish(one, 'a', '2026-12-30').rewards).toBe(one)
+  })
+  it('starts empty the next day', () => expect(practisedToday(one, '2027-01-02')).toEqual([]))
+  it('keeps coins saved before practice existed', () => {
+    expect(parseRewards('{"coins":45,"streak":3}')).toMatchObject({ coins: 45, streak: 3, practised: [] })
   })
 })
 

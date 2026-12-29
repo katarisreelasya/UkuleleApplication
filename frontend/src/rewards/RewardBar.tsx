@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { currentStreak, dayOf, doneToday, lastWeek, LESSON_COINS, streakBonus, TUNING_COINS } from './rules'
+import { currentStreak, dayOf, doneToday, lastWeek, LESSON_COINS, PRACTICE_COINS, practisedToday, streakBonus, TUNING_COINS } from './rules'
 import { dismissLatest, useRewards } from './store'
 
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
@@ -53,8 +53,8 @@ export function RewardBar() {
           <h2 className="text-2xl font-bold">{streak ? `${days(streak)} in a row` : 'Start a streak today'}</h2>
           <p className="text-muted">
             {safe ? 'Today is done. Come back tomorrow to keep it going.'
-              : streak ? 'Finish a lesson or tune up today to keep it.'
-              : 'Finish a lesson or tune your ukulele to begin.'}
+              : streak ? 'Practise, finish a lesson or tune up today to keep it.'
+              : 'Practise, finish a lesson or tune up to begin.'}
           </p>
           <ol className="my-4 flex justify-between">
             {lastWeek(rewards, today).map(({ day, done }) => {
@@ -81,7 +81,8 @@ export function RewardBar() {
           <h3 className="mb-1 font-bold">Earn coins</h3>
           <ul className="space-y-1">
             <Way coins={LESSON_COINS}>Finish a new lesson</Way>
-            <Way coins={TUNING_COINS} done={rewards.tunedOn === today}>Tune all four strings, once a day</Way>
+            <Way coins={PRACTICE_COINS} done={practisedToday(rewards, today).length >= 4}>Each of today’s 4 exercises</Way>
+            <Way coins={TUNING_COINS} done={rewards.tunedOn === today}>Tune up, once a day</Way>
             <Way coins={streakBonus(safe ? streak : streak + 1)} done={safe}>Streak bonus for today</Way>
           </ul>
           <p className="mt-3 text-sm text-muted">
@@ -115,7 +116,7 @@ export function RewardMessage() {
   }, [latest])
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-24 md:bottom-6 z-30 flex justify-center">
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-24 lg:bottom-6 z-30 flex justify-center">
       <AnimatePresence>
         {latest && (
           <motion.div

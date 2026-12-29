@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FingerKey, Fretboard } from '../components/Fretboard'
 import { PickingKey, PickPattern, StrumPattern } from '../components/Patterns'
@@ -58,10 +59,12 @@ interface Props {
   exercise: Exercise
   chords: Chord[]
   patterns: PickingPattern[]
+  /** Told how many more seconds have been played, not counting the count-in */
+  onPlayed?: (seconds: number) => void
 }
 
-export function Practice({ exercise, chords, patterns }: Props) {
-  return exercise.kind === 'strings' ? <OpenStrings /> : <PracticeLoop {...{ exercise, chords, patterns }} />
+export function Practice({ exercise, chords, patterns, onPlayed }: Props) {
+  return exercise.kind === 'strings' ? <OpenStrings /> : <PracticeLoop {...{ exercise, chords, patterns, onPlayed }} />
 }
 
 function OpenStrings() {
@@ -88,12 +91,20 @@ function OpenStrings() {
   )
 }
 
-function PracticeLoop({ exercise, chords, patterns }: Props) {
+function PracticeLoop({ exercise, chords, patterns, onPlayed }: Props) {
   const leftHanded = usePlayer((s) => s.leftHanded)
   const [bpm, setBpm] = useState(exercise.bpm)
   const [click, setClick] = useState(true)
   const steps = useMemo(() => toSteps(exercise, chords, patterns), [exercise, chords, patterns])
   const { position, start, stop } = usePracticeLoop(steps, bpm, click)
+  const counted = useRef(-1)
+  useEffect(() => {
+    if (position === null || position < 0) counted.current = -1
+    else if (position > counted.current) {
+      onPlayed?.(((position - counted.current) * 30) / bpm)
+      counted.current = position
+    }
+  }, [position])
   if (!steps.length) return <p>Loading…</p>
 
   const index = position === null || position < 0 ? 0 : position % steps.length
@@ -163,36 +174,52 @@ function PracticeLoop({ exercise, chords, patterns }: Props) {
   )
 }
 
+/** One line of tab at a time. It follows the music, and can be leafed through while stopped. */
 function TuneTab({ notes, beat }: { notes: ([number, number] | null)[]; beat: number }) {
-  const lines = Array.from({ length: Math.ceil(notes.length / 8) }, (_, i) => notes.slice(i * 8, i * 8 + 8))
-  const spoken = notes.map((n) => (n ? `${noteName(...n)}, ${['G', 'C', 'E', 'A'][n[0]]} string fret ${n[1]}` : 'hold')).join('; ')
+  const [chosen, setChosen] = useState(0)
+  const count = Math.ceil(notes.length / 8)
+  const playing = beat >= 0
+  const shown = playing ? Math.floor(beat / 8) : chosen
+  const line = notes.slice(shown * 8, shown * 8 + 8)
+  const spoken = line.map((n) => (n ? `${noteName(...n)}, ${['G', 'C', 'E', 'A'][n[0]]} string fret ${n[1]}` : 'hold')).join('; ')
   return (
-    <div role="img" aria-label={`Tab: ${spoken}`} className="space-y-4">
-      {lines.map((line, l) => (
-        <div key={l} className="grid max-w-lg grid-cols-[1.5rem_repeat(8,minmax(0,1fr))]">
-          {[3, 2, 1, 0].map((string) => (
-            <div key={string} className="contents">
-              <span className="self-center text-sm font-semibold text-stage-muted">{['G', 'C', 'E', 'A'][string]}</span>
-              {line.map((note, i) => (
-                <span
-                  key={i}
-                  className="relative grid h-7 place-items-center before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-stage-muted/60"
-                >
-                  {note?.[0] === string && (
-                    <span
-                      className={`relative grid size-6 place-items-center rounded-full font-bold ${
-                        l * 8 + i === beat ? 'bg-accent text-ink' : 'bg-stage text-stage-text'
-                      }`}
-                    >
-                      {note[1]}
-                    </span>
-                  )}
-                </span>
-              ))}
-            </div>
+    <div className="max-w-lg space-y-3">
+      <motion.div
+        key={shown} role="img" aria-label={`Tab, line ${shown + 1} of ${count}: ${spoken}`}
+        initial={{ opacity: 0.2 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}
+        className="grid grid-cols-[1.5rem_repeat(8,minmax(0,1fr))]"
+      >
+        {[3, 2, 1, 0].map((string) => (
+          <div key={string} className="contents">
+            <span className="self-center font-semibold text-stage-muted">{['G', 'C', 'E', 'A'][string]}</span>
+            {line.map((note, i) => (
+              <span
+                key={i}
+                className="relative grid h-11 place-items-center before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-stage-muted/60"
+              >
+                {note?.[0] === string && (
+                  <span
+                    className={`relative grid size-9 place-items-center rounded-full text-lg font-bold ${
+                      shown * 8 + i === beat ? 'bg-accent text-ink' : 'bg-stage text-stage-text'
+                    }`}
+                  >
+                    {note[1]}
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+        ))}
+      </motion.div>
+      {count > 1 && (
+        <div role="group" aria-label="Lines of the tune" className="flex gap-2 pl-6">
+          {Array.from({ length: count }, (_, i) => (
+            <button key={i} className="button" aria-pressed={i === shown} disabled={playing && i !== shown} onClick={() => setChosen(i)}>
+              Line {i + 1}
+            </button>
           ))}
         </div>
-      ))}
+      )}
     </div>
   )
 }

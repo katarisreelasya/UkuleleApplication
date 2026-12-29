@@ -2,6 +2,8 @@
 
 export const LESSON_COINS = 20 // the first time each lesson is finished
 export const TUNING_COINS = 5 // once a day
+export const PRACTICE_COINS = 10 // for each of the day's exercises
+export const SET_COINS = 15 // extra for finishing all of them
 const STREAK_STEP = 5 // coins per day of streak, paid on the first activity of the day
 const STREAK_FULL = 7 // days until that bonus stops growing
 
@@ -17,11 +19,16 @@ export interface Rewards {
   tunedOn: string | null
   /** Lessons already paid for, so unticking and ticking one again earns nothing */
   lessons: string[]
+  /** Last day with a finished exercise, and the exercises finished that day */
+  practisedOn: string | null
+  practised: string[]
 }
 
-export const NOTHING_YET: Rewards = { coins: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, lessons: [] }
+export const NOTHING_YET: Rewards = {
+  coins: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, lessons: [], practisedOn: null, practised: [],
+}
 
-export type Activity = { kind: 'lesson'; id: string } | { kind: 'tuning' }
+export type Activity = { kind: 'lesson'; id: string } | { kind: 'tuning' } | { kind: 'practice'; id: string; setSize: number }
 
 export interface Gain {
   reason: string
@@ -43,6 +50,10 @@ export const currentStreak = (r: Rewards, today: string) =>
 
 export const doneToday = (r: Rewards, today: string) => r.lastDay !== null && daysBetween(r.lastDay, today) <= 0
 
+/** Ids of the exercises already finished today */
+export const practisedToday = (r: Rewards, today: string) =>
+  r.practisedOn && daysBetween(r.practisedOn, today) <= 0 ? r.practised : []
+
 /** Work out what an activity earns. An activity already paid for earns nothing and changes nothing. */
 export function earn(r: Rewards, activity: Activity, today: string): { rewards: Rewards; gains: Gain[] } {
   const gains: Gain[] = []
@@ -51,6 +62,14 @@ export function earn(r: Rewards, activity: Activity, today: string): { rewards: 
     if (r.lessons.includes(activity.id)) return { rewards: r, gains }
     next.lessons = [...r.lessons, activity.id]
     gains.push({ reason: 'Lesson finished', coins: LESSON_COINS })
+  } else if (activity.kind === 'practice') {
+    const before = practisedToday(r, today)
+    if (before.includes(activity.id)) return { rewards: r, gains }
+    next.practised = [...before, activity.id]
+    // If the computer clock went back, keep the later day, or the same exercises could be paid for twice
+    if (!before.length) next.practisedOn = today
+    gains.push({ reason: 'Exercise finished', coins: PRACTICE_COINS })
+    if (next.practised.length === activity.setSize) gains.push({ reason: 'All of today’s practice', coins: SET_COINS })
   } else {
     if (r.tunedOn && daysBetween(r.tunedOn, today) <= 0) return { rewards: r, gains }
     next.tunedOn = today
@@ -81,6 +100,7 @@ export function parseRewards(text: string | null): Rewards {
   try {
     const saved = JSON.parse(text ?? '{}') ?? {}
     const count = (n: unknown) => (Number.isSafeInteger(n) && (n as number) > 0 ? (n as number) : 0)
+    const names = (list: unknown) => (Array.isArray(list) ? list.filter((l): l is string => typeof l === 'string') : [])
     const day = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : null)
     return {
       coins: count(saved.coins),
@@ -88,7 +108,9 @@ export function parseRewards(text: string | null): Rewards {
       best: count(saved.best),
       lastDay: day(saved.lastDay),
       tunedOn: day(saved.tunedOn),
-      lessons: Array.isArray(saved.lessons) ? saved.lessons.filter((l: unknown) => typeof l === 'string') : [],
+      lessons: names(saved.lessons),
+      practisedOn: day(saved.practisedOn),
+      practised: names(saved.practised),
     }
   } catch {
     return NOTHING_YET

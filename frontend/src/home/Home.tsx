@@ -1,8 +1,10 @@
+import { DrillCard } from '../components/Card'
 import { HeaderStrings } from '../components/HeaderStrings'
-import { Icon, type IconName } from '../components/Icon'
+import { Icon } from '../components/Icon'
 import { ALL_LESSONS, CLASSES } from '../learn/classes'
 import { loadDone } from '../learn/progress'
-import { dayOf } from '../rewards/rules'
+import { dailySet } from '../practice/exercises'
+import { dayOf, practisedToday } from '../rewards/rules'
 import { useRewards } from '../rewards/store'
 import type { Chord, Song } from '../types'
 
@@ -10,18 +12,21 @@ interface Props {
   songs: Song[]
   chords: Chord[]
   onTune: () => void
+  onPractice: (id?: string) => void
   onLesson: (id: string) => void
   onChord: (name: string) => void
   onSong: (id?: string) => void
 }
 
-export function Home({ songs, chords, onTune, onLesson, onChord, onSong }: Props) {
+export function Home({ songs, chords, onTune, onPractice, onLesson, onChord, onSong }: Props) {
   const done = loadDone()
   const waiting = ALL_LESSONS.filter((l) => !done.includes(l.id))
   const lesson = waiting[0]
   const today = dayOf(new Date())
-  const tuned = useRewards((s) => s.rewards.tunedOn) === today
-  const ready = songs.find((s) => s.job.status === 'completed')
+  const rewards = useRewards((s) => s.rewards)
+  const tuned = rewards.tunedOn === today
+  const set = dailySet(today)
+  const practised = practisedToday(rewards, today)
   const easy = chords.filter((c) => c.beginner)
   const chord = easy[Math.floor(Date.parse(today) / 86_400_000) % easy.length]
 
@@ -50,23 +55,19 @@ export function Home({ songs, chords, onTune, onLesson, onChord, onSong }: Props
       <section>
         <Heading title="Today’s practice" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Card icon="tuner" title="Tune up" detail={tuned ? 'Done today ✓' : 'G, C, E and A'} colour="#87a7d0" onClick={onTune} />
-          <Card
-            icon="learn" title="Lesson" detail={lesson?.title ?? 'All finished ✓'} colour="#c18db4"
-            onClick={() => onLesson((lesson ?? ALL_LESSONS[0]).id)}
-          />
-          <Card icon="songs" title="Song" detail={ready?.title ?? 'Add your first'} colour="#27425d" onClick={() => onSong(ready?.id)} />
-          <Card
-            icon="chords" title="Chord of the day" detail={chord?.label ?? '…'} colour="#e2cad8"
-            onClick={() => onChord(chord?.name ?? 'C')}
-          />
+          {set.map((d) => <DrillCard key={d.id} drill={d} done={practised.includes(d.id)} onClick={() => onPractice(d.id)} />)}
         </div>
-        <button
-          className="button button-primary mt-3 h-14 w-full text-lg"
-          onClick={() => (!tuned ? onTune() : lesson ? onLesson(lesson.id) : onSong(ready?.id))}
-        >
-          {!tuned ? 'Start by tuning up' : lesson ? `Continue with ${lesson.title}` : 'Play a song'}
+        <button className="button button-primary mt-3 h-14 w-full text-lg" onClick={() => onPractice()}>
+          {practised.length ? `Go to practice, ${set.filter((d) => practised.includes(d.id)).length} of ${set.length} done` : 'Go to practice'}
         </button>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <button className="button h-12 gap-2 text-base" onClick={onTune}>
+            <Icon name="tuner" className="size-5" />{tuned ? 'Tuned today ✓' : 'Tune up first'}
+          </button>
+          <button className="button h-12 gap-2 text-base" onClick={() => onChord(chord?.name ?? 'C')}>
+            <Icon name="chords" className="size-5" />Chord of the day: {chord?.label ?? '…'}
+          </button>
+        </div>
       </section>
 
       <section>
@@ -181,27 +182,6 @@ function Heading({ title, children }: { title: string; children?: React.ReactNod
       <span aria-hidden className="h-0.5 flex-1 rounded bg-sky/60" />
       {children}
     </div>
-  )
-}
-
-interface CardProps {
-  icon: IconName
-  title: string
-  detail: string
-  colour: string
-  onClick: () => void
-}
-
-function Card({ icon, title, detail, colour, onClick }: CardProps) {
-  return (
-    <button
-      onClick={onClick} style={{ borderColor: colour }}
-      className="grid min-w-0 cursor-pointer justify-items-center gap-1 rounded-2xl border-2 border-t-[14px] bg-panel px-3 py-5 text-center transition-transform hover:-translate-y-1"
-    >
-      <Icon name={icon} className="size-10 text-brand" />
-      <span className="mt-1 text-lg leading-tight font-bold">{title}</span>
-      <span className="w-full truncate text-sm text-muted">{detail}</span>
-    </button>
   )
 }
 

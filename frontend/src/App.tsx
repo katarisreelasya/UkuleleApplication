@@ -8,6 +8,7 @@ import { SongList } from './components/SongList'
 import { SoundHole } from './components/SoundHole'
 import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
+import { PracticePage } from './practice/PracticePage'
 import { RewardBar, RewardMessage } from './rewards/RewardBar'
 import { setLeftHanded, usePlayer } from './store'
 import { Tuner } from './tuner/Tuner'
@@ -17,6 +18,7 @@ const VIEWS = [
   { id: 'home', name: 'Home' },
   { id: 'tuner', name: 'Tuner' },
   { id: 'learn', name: 'Learn' },
+  { id: 'practice', name: 'Practice' },
   { id: 'songs', name: 'Songs' },
   { id: 'chords', name: 'Chords' },
 ] as const
@@ -100,14 +102,14 @@ export function App() {
       {VIEWS.map((v) => (
         <button
           key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => go(v.id)}
-          className={`relative flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-4 font-semibold max-md:flex-1 max-md:flex-col max-md:gap-0.5 max-md:px-1 max-md:py-2 max-md:text-xs ${
+          className={`relative flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-3 font-semibold xl:px-4 max-lg:flex-1 max-lg:flex-col max-lg:gap-0.5 max-lg:px-1 max-lg:py-2 max-lg:text-xs ${
             view === v.id ? 'text-white' : 'hover:bg-brand-soft'
           }`}
         >
           {view === v.id && (
             <motion.span layoutId="tab" className="absolute inset-0 rounded-2xl bg-brand" transition={{ duration: 0.2 }} />
           )}
-          <Icon name={v.id} className="relative size-5 max-md:size-6" />
+          <Icon name={v.id} className="relative size-5 max-lg:size-6" />
           <span className="relative">{v.name}</span>
         </button>
       ))}
@@ -115,10 +117,10 @@ export function App() {
   )
 
   return (
-    <div className="flex min-h-dvh flex-col max-md:pb-20">
+    <div className="flex min-h-dvh flex-col max-lg:pb-20">
       <header className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
-        <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 sm:px-6">
-          <h1>
+        <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 xl:gap-6 sm:px-6">
+          <h1 className="shrink-0">
             <button className="flex cursor-pointer items-center gap-2 text-2xl font-bold" onClick={() => go('home')}>
               <img src="/ukulele.svg" alt="" className="size-14" />
               UkeSync
@@ -141,7 +143,7 @@ export function App() {
         )}
         {view === 'home' && (
           <Home
-            songs={songs} chords={chords} onTune={() => go('tuner')} onLesson={(id) => go('learn', id)}
+            songs={songs} chords={chords} onTune={() => go('tuner')} onPractice={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
             onChord={(name) => go('chords', name)}
             onSong={(id) => {
               if (id) setSelected(id)
@@ -150,6 +152,9 @@ export function App() {
           />
         )}
         {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onUpload={() => go('songs')} />}
+        {view === 'practice' && (
+          <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
+        )}
         {view === 'tuner' && <Tuner />}
         {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} />}
         {view === 'songs' && (
@@ -196,9 +201,9 @@ export function App() {
 
 /** True when there is room for the menu in the header. Phones get it at the bottom, within reach. */
 function useWide() {
-  const [wide, setWide] = useState(() => matchMedia('(min-width: 48rem)').matches)
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 64rem)').matches)
   useEffect(() => {
-    const query = matchMedia('(min-width: 48rem)')
+    const query = matchMedia('(min-width: 64rem)')
     const update = () => setWide(query.matches)
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
