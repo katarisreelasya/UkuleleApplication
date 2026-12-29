@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from 'react'
 import { Banner } from '../components/Banner'
 import { DrillCard } from '../components/Card'
 import { Icon } from '../components/Icon'
-import { SongWords } from '../components/SongWords'
 import { Listen } from '../learn/Listen'
 import { Bars } from '../learn/MasterTest'
 import { Practice } from '../learn/Practice'
@@ -17,7 +16,7 @@ import { dailySet, DRILLS, favouritesDrill, GOAL, MIXES, SKILLS, type Drill } fr
 import { INDIAN_SONGS, LANGUAGES, type Language } from './indianSongs'
 import { BASIC_SONGS } from './basicSongs'
 import { markDone, useMarks } from './marks'
-import { RealSong } from './SongPage'
+import { SongPlay } from './SongPage'
 import { TAB_DRILLS } from './tabs'
 
 interface Props {
@@ -28,11 +27,10 @@ interface Props {
   onOpen: (id?: string) => void
   songs: Song[]
   onAdded: (song: Song) => void
-  /** Opens an uploaded song */
-  onSong: (id: string) => void
+  onSongChange: (song: Song) => void
 }
 
-export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, onSong }: Props) {
+export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, onSongChange }: Props) {
   const today = dayOf(new Date())
   const set = dailySet(today)
   const rewards = useRewards((s) => s.rewards)
@@ -46,7 +44,6 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
   const drill = [...(favourites ? [favourites] : []), ...DRILLS, ...MIXES, ...TAB_DRILLS, ...INDIAN_SONGS].find((d) => d.id === open)
   const inSet = set.some((d) => d.id === drill?.id)
   const indian = INDIAN_SONGS.find((s) => s.id === drill?.id)
-  const [bar, setBar] = useState(-1)
   const drillDone = !!drill && done.includes(drill.id)
   const practised = useMarks((s) => s.done)
 
@@ -91,9 +88,8 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
             </div>
           )}
         </div>
-        {indian && <RealSong key={`real-${drill.id}`} song={indian} songs={songs} onAdded={onAdded} onSong={onSong} />}
-        <Player key={drill.id} drill={drill} chords={chords} patterns={patterns} checks={!indian} onPlayed={addTime} onBar={setBar} />
-        {indian && <SongWords key={`words-${drill.id}`} id={drill.id} title={drill.title} bar={bar} />}
+        {indian ? <SongPlay key={drill.id} song={indian} chords={chords} patterns={patterns} songs={songs} onAdded={onAdded} onSongChange={onSongChange} onPlayed={addTime} />
+          : <Player key={drill.id} drill={drill} chords={chords} patterns={patterns} onPlayed={addTime} />}
       </main>
     )
   }
@@ -135,27 +131,22 @@ interface PlayerProps {
   drill: Drill
   chords: Chord[]
   patterns: PickingPattern[]
-  /** Whether it can be played for the microphone too */
-  checks: boolean
   onPlayed: (seconds: number) => void
-  onBar: (bar: number) => void
 }
 
 /** Play along with UkeSync first, then alone for the microphone */
-function Player({ drill, chords, patterns, checks, onPlayed, onBar }: PlayerProps) {
+function Player({ drill, chords, patterns, onPlayed }: PlayerProps) {
   const [checking, setChecking] = useState(false)
   const [marks, setMarks] = useState<number>()
   const task = useMemo(() => ({ kind: 'listen' as const, id: drill.id, name: drill.title, about: '', exercise: drill.exercise, rounds: 1 }), [drill])
   const passed = (score: number) => { setMarks(score); if (score >= 0.7) markDone(drill.id) }
   return (
     <>
-      {checks && (
         <div role="group" aria-label="How to practise" className="flex flex-wrap gap-2">
           <button className="button h-12 gap-2 px-6 text-base" aria-pressed={!checking} onClick={() => setChecking(false)}><Icon name="play" className="size-5 fill-current" />Play along</button>
           <button className="button h-12 gap-2 px-6 text-base" aria-pressed={checking} onClick={() => setChecking(true)}><Icon name="check" className="size-5" />Check my playing</button>
         </div>
-      )}
-      {!checking ? <Practice exercise={drill.exercise} chords={chords} patterns={patterns} onPlayed={onPlayed} onBar={onBar} />
+      {!checking ? <Practice exercise={drill.exercise} chords={chords} patterns={patterns} onPlayed={onPlayed} />
         : drill.skill === 'changes' && 'chords' in drill.exercise ? (
           chords.length ? (
             <section aria-label="Check my playing" className="stage space-y-4 p-4 sm:p-6">

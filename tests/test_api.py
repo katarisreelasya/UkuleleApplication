@@ -10,7 +10,14 @@ from backend import main
 from backend.config import AUDIO_DIR, FFMPEG
 from scripts import premium
 
-client = TestClient(main.app)
+
+def join(phone: str) -> TestClient:
+    joined = TestClient(main.app)
+    joined.post("/api/accounts", json={"phone": phone, "password": "a test password", "name": "Test"}).raise_for_status()
+    return joined
+
+
+client = join("9111111111")
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +66,9 @@ def test_progress_is_shared_between_browsers():
     assert client.get("/api/progress").json() == {}
     for coins in (5, 40):
         assert client.put("/api/progress", json={"coins": coins, "days": ["2026-12-29"]}).status_code == 204
-    assert TestClient(main.app).get("/api/progress").json() == {"coins": 40, "days": ["2026-12-29"]}
+    second = TestClient(main.app)
+    second.post("/api/session", json={"phone": "9111111111", "password": "a test password"})
+    assert second.get("/api/progress").json() == {"coins": 40, "days": ["2026-12-29"]}
     assert client.put("/api/progress", json={"name": "x" * 600_000}).status_code == 413
     assert client.put("/api/progress", json=[1]).status_code == 422
 

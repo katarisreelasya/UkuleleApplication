@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { LogOut } from '../account/LogOut'
+import { useAccount } from '../account/store'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { BADGES, hasBadge } from './badges'
@@ -23,6 +25,7 @@ export function Profile({ start, onRewards, onSongs }: Props) {
     if (start === 'streak') streakPart.current?.scrollIntoView({ block: 'start' })
   }, [start])
 
+  const user = useAccount((s) => s.user)
   const rewards = useRewards((s) => s.rewards)
   const { level } = levelOf(rewards.earned)
   const skills = SKILL_BARS.map((bar) => ({ ...bar, ...skillLevel(bar.points(rewards)) }))
@@ -37,6 +40,13 @@ export function Profile({ start, onRewards, onSongs }: Props) {
           <Total name="Level">{level}</Total>
         </dl>
       </section>
+
+      {user && (
+        <section aria-label="Your account" className="panel flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
+          <p>Signed in with <strong>{user.signed_in_with}</strong></p>
+          <LogOut className="button h-11 gap-2 px-6" />
+        </section>
+      )}
 
       <button
         onClick={onRewards}

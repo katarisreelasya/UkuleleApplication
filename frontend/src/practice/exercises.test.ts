@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { noteName, toSteps } from '../learn/steps'
 import type { Chord, PickingPattern } from '../types'
+import { COURSE_SONGS } from '../learn/course'
+import { jamTune } from './jamTune'
+import { builtInSong } from './builtIn'
 import { DAILY, dailySet, DRILLS, favouritesDrill, MIXES, SKILLS, SWITCHES } from './exercises'
 import { INDIAN_SONGS, LANGUAGES, placeOf, swaras, TRADITIONAL } from './indianSongs'
 import { LENGTH, makeQuiz } from './quiz'
@@ -137,4 +140,15 @@ it.each(BASIC_SONGS.map((s) => [s.id, s.exercise] as const))('%s has a chord we 
   expect(exercise.harmony).toHaveLength(exercise.notes.length / (exercise.meter === '3/4' ? 6 : 8))
   const known = [...CHORDS, ...['Gm', 'A#', 'D7'].map((name) => ({ ...CHORDS[0], name }))]
   expect(toSteps(exercise, known, []).every((s) => s.under)).toBe(true)
+})
+
+it('makes a tune out of the held chords for every song that is only chords', () => {
+  for (const entry of COURSE_SONGS) {
+    const song = builtInSong(entry.id)!
+    if (song.exercise.kind === 'tune' || 'from' in song) continue
+    const known = [...new Set('chords' in song.exercise ? song.exercise.chords : [])].map((name) => ({ ...CHORDS[0], name }))
+    const tune = jamTune(song.exercise, known)
+    expect(tune, entry.id).toBeDefined()
+    expect(tune!.notes).toHaveLength(tune!.harmony!.length * ((tune!.meter ?? '4/4') === '4/4' ? 8 : 6))
+  }
 })

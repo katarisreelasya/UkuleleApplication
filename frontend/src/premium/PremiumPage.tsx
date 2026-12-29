@@ -18,8 +18,8 @@ export function PremiumPage() {
     ['Your own songs', `Up to ${free_uploads} uploads`, 'As many as you like'],
     ['Songs to play', `${COUNTS.freeSongs} whole songs`, `All ${COUNTS.songs}`],
     ['Practice', `${COUNTS.freeDrills} exercises, and today’s set`, `All ${COUNTS.drills}`],
-    ['Courses 1 to 3', 'Included', 'Included'],
-    ['Courses 4 to 6', 'Unlock with coins', 'All open after Course 3'],
+    ['Courses 1 and 2', 'Included', 'Included'],
+    ['Courses 3 to 6', 'Unlock with coins', 'All open after Course 2'],
     ['Chord library', `${FREE_CHORDS} chords`, `All ${ALL_CHORDS}`],
     ['Tuner and chords quiz', 'Included', 'Included'],
   ]
@@ -82,6 +82,7 @@ function Pay() {
 
 function Reference() {
   const [number, setNumber] = useState('')
+  const problem = usePremium((s) => s.problem)
   const [sending, setSending] = useState(false)
   async function send(e: React.FormEvent) {
     e.preventDefault()
@@ -91,6 +92,7 @@ function Reference() {
   }
   return (
     <form className="space-y-3" onSubmit={send}>
+      {problem && <p role="alert" className="rounded-2xl bg-alert px-4 py-2 text-white">{problem}</p>}
       <p className="text-muted">Your UPI app shows a 12-digit number for the payment, called UTR, UPI Ref No. or UPI transaction ID.</p>
       <label className="block font-semibold">
         12-digit payment number

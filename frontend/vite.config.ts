@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Google's sign-in button asks for this on http://localhost
+    headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' },
     proxy: { '/api': 'http://127.0.0.1:8000' },
   },
 })

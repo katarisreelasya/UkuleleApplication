@@ -7,7 +7,7 @@ import { courseItem } from '../rewards/shop'
 import { COURSES, EVERY_LESSON } from './course'
 
 /** Courses that open by finishing the one before */
-export const IN_ORDER = 3
+export const IN_ORDER = 2
 
 const lessonsOf = (course: number) => COURSES[course].modules.flatMap((m) => m.lessons)
 const allDone = (course: number, done: string[]) => lessonsOf(course).every((l) => done.includes(l.id))

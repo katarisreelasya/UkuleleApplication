@@ -1,4 +1,13 @@
-import type { Chord, Job, Lesson, PickingPattern, PremiumState, Song } from './types'
+import type { Chord, Job, Lesson, Person, PickingPattern, PremiumState, Song } from './types'
+
+/** What the server said no to. Its status tells a mistake in what was sent from a server that is away. */
+export class Refused extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
+let signedOut = () => {}
+/** Called when the server no longer knows who is asking */
+export const onSignedOut = (then: () => void) => { signedOut = then }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
@@ -9,8 +18,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null)
-    throw new Error(
-      typeof body?.detail === 'string' ? body.detail : `The API returned an error (${response.status}).`,
+    if (response.status === 401) signedOut()
+    throw new Refused(
+      typeof body?.detail === 'string' ? body.detail : `The API returned an error (${response.status}).`, response.status,
     )
   }
   return response.status === 204 ? (undefined as T) : response.json()
@@ -23,6 +33,11 @@ const send = (method: string, body: unknown): RequestInit => ({
 })
 
 export const api = {
+  session: () => request<{ user: Person | null; google_client_id: string | null; fresh: boolean }>('/session'),
+  signUp: (account: { phone: string; password: string; name: string }) => request<Person>('/accounts', send('POST', account)),
+  signIn: (account: { phone: string; password: string }) => request<Person>('/session', send('POST', account)),
+  signInWithGoogle: (credential: string) => request<Person>('/session/google', send('POST', { credential })),
+  signOut: () => request<void>('/session', { method: 'DELETE' }),
   /** Streak, coins and the rest, kept by UkeSync so that every browser shows the same */
   progress: () => request<object>('/progress'),
   saveProgress: (progress: object) => request<void>('/progress', send('PUT', progress)),

@@ -98,3 +98,11 @@ export interface PremiumState {
   waiting: string | null
   free_uploads: number
 }
+
+/** Whoever is signed in */
+export interface Person {
+  id: number
+  name: string
+  /** Their phone number or email address */
+  signed_in_with: string
+}

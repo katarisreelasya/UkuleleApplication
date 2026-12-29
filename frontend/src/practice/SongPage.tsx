@@ -1,38 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AddSong } from '../components/AddSong'
 import { Icon } from '../components/Icon'
+import { LessonView } from '../components/LessonView'
 import { isDemo } from '../components/songSearch'
 import { SongWords } from '../components/SongWords'
-import { COURSE_LESSONS, COURSE_SONGS } from '../learn/course'
 import { Practice } from '../learn/Practice'
 import { addPlayTime } from '../rewards/store'
 import { usePlayer } from '../store'
 import type { Chord, PickingPattern, Song } from '../types'
 import { recordingOf, saveRecording, useWords } from '../words'
-import { BASIC_SONGS } from './basicSongs'
+import { jamTune } from './jamTune'
 import type { Drill } from './exercises'
-import { INDIAN_SONGS, type IndianSong } from './indianSongs'
-
-/** A song that comes with UkeSync: an Indian one, a basic one, or the practice song of a module */
-export function builtInSong(id: string | undefined): Drill | IndianSong | undefined {
-  const known = [...INDIAN_SONGS, ...BASIC_SONGS].find((s) => s.id === id)
-  if (known) return known
-  const entry = COURSE_SONGS.find((s) => s.id === id)
-  const task = COURSE_LESSONS.find((l) => l.id === id)?.tasks.find((t) => t.kind === 'drill' && t.song)
-  if (entry && task?.kind === 'drill') return { id: entry.id, title: entry.title, skill: 'strumming', about: `${entry.about}. ${task.about}`, exercise: task.exercise }
-}
+import type { IndianSong } from './indianSongs'
 
 interface Uploads {
   songs: Song[]
   onAdded: (song: Song) => void
-  /** Opens an uploaded song */
-  onSong: (id: string) => void
+  onSongChange: (song: Song) => void
 }
 
 /** The song's own page in the Songs tab */
-export function SongPage({ song, chords, patterns, onBack, ...uploads }: { song: Drill | IndianSong; chords: Chord[]; patterns: PickingPattern[]; onBack: () => void } & Uploads) {
-  const [bar, setBar] = useState(-1)
-  const exercise = useMemo(() => song.exercise, [song])
+export function SongPage({ song, onBack, ...rest }: { onBack: () => void } & Omit<PlayProps, 'onPlayed'>) {
   return (
     <main className="space-y-4">
       <button className="button gap-1.5" onClick={onBack}><Icon name="back" className="size-5" />All songs</button>
@@ -40,50 +28,98 @@ export function SongPage({ song, chords, patterns, onBack, ...uploads }: { song:
         <h2 className="text-2xl font-bold sm:text-3xl">{song.title}</h2>
         <p className="max-w-prose text-muted">{song.about}</p>
       </div>
-      <RealSong song={song} {...uploads} />
-      <Practice exercise={exercise} chords={chords} patterns={patterns} onPlayed={(s) => addPlayTime(s, true)} onBar={setBar} />
-      <SongWords id={song.id} title={song.title} bar={bar} />
+      <SongPlay song={song} {...rest} onPlayed={(s) => addPlayTime(s, true)} />
     </main>
   )
 }
 
-/** UkeSync has only the chords of a film song. Its tune and its singer come from the player's own recording. */
-export function RealSong({ song, songs, onAdded, onSong }: { song: Drill | IndianSong } & Uploads) {
+interface PlayProps extends Uploads {
+  song: Drill | IndianSong
+  chords: Chord[]
+  patterns: PickingPattern[]
+  onPlayed: (seconds: number) => void
+}
+
+const WAYS = [
+  { id: 'strum', name: 'Strum the chords', icon: 'strum' },
+  { id: 'tune', name: 'Pick the tune', icon: 'songs' },
+] as const
+
+/** Every song can be picked note by note. Those that are chords to strum offer both. */
+export function SongPlay({ song, chords, patterns, onPlayed, ...uploads }: PlayProps) {
+  const [way, setWay] = useState<(typeof WAYS)[number]['id']>('strum')
+  const [bar, setBar] = useState(-1)
+  const film = 'from' in song ? song.from : undefined
+  const written = song.exercise.kind === 'tune'
+  const own = useMemo(() => (written || film ? undefined : jamTune(song.exercise, chords)), [written, film, song, chords])
+  const exercise = way === 'tune' && own ? own : song.exercise
+  return (
+    <>
+      {!written && (
+        <div role="group" aria-label="How to play" className="flex flex-wrap gap-2">
+          {WAYS.map((w) => (
+            <button key={w.id} className="button h-12 gap-2 px-6 text-base" aria-pressed={way === w.id} onClick={() => { setWay(w.id); setBar(-1) }}><Icon name={w.icon} className="size-5" />{w.name}</button>
+          ))}
+        </div>
+      )}
+      {way === 'tune' && film !== undefined ? <RealTune song={song} film={film} chords={chords} {...uploads} /> : (
+        <>
+          {way === 'tune' && <p className="text-muted">A simple tune made for this song. Hold the chord, and every note is already under your fingers.</p>}
+          <Practice key={way} exercise={exercise} chords={chords} patterns={patterns} onPlayed={onPlayed} onBar={setBar} />
+          <SongWords id={song.id} title={song.title} bar={bar} />
+        </>
+      )}
+    </>
+  )
+}
+
+/** UkeSync has only the chords of a film song. Its tune is written down from the player's own recording, and played along with it. */
+function RealTune({ song, film, chords, songs, onAdded, onSongChange }: { song: Drill | IndianSong; film: string; chords: Chord[] } & Uploads) {
   const recordings = useWords((s) => s.recordings)
-  if (!('from' in song) || song.skill === 'tune') return null
   const uploads = songs.filter((s) => !isDemo(s))
   const recording = recordingOf(song, uploads, recordings)
-  function open(id: string) {
-    usePlayer.setState({ mode: 'tune' })
-    onSong(id)
+  const [changing, setChanging] = useState(false)
+  useEffect(() => usePlayer.setState({ mode: 'tune' }), [recording?.id])
+  function choose(id: string) {
+    saveRecording(song.id, id)
+    setChanging(false)
   }
+  const { status, stage, error } = recording?.job ?? {}
   return (
-    <section aria-label="The real song" className="panel space-y-4 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="max-w-prose">
-          <h3 className="text-xl font-bold">Play with the real song</h3>
-          <p className="text-muted">
-            {recording ? `Your recording “${recording.title}” plays the real music, with its tune and chords as tab.`
-              : 'Below are only the chords, for you to sing over, so it will not sound like the film. Add your own recording to play along with the real music and get its tune as tab.'}
-          </p>
+    <>
+      <section aria-label="The recording" className="panel space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="max-w-prose">
+            <h3 className="text-xl font-bold">{recording ? `The tune from “${recording.title}”` : 'Add the song to pick its tune'}</h3>
+            <p className="text-muted">
+              {!recording ? 'Film tunes belong to their makers, so UkeSync cannot come with them. Add your own recording once: UkeSync listens to it, writes the tune as tab, and plays the real song with you.'
+                : status === 'completed' ? 'Written down from your own recording. Press play and follow the tab.'
+                : status === 'failed' ? `UkeSync could not use this recording. ${error ?? ''}` : `UkeSync is listening to it. This takes a few minutes. Now: ${stage}…`}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recording && <button className="button h-12 px-6 text-base" aria-expanded={changing} onClick={() => setChanging(!changing)}>Use another recording</button>}
+            <a className="button h-12 gap-2 px-6 text-base" target="_blank" rel="noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${song.title} ${film} song`)}`}>
+              <Icon name="search" className="size-5" />Hear it on YouTube
+            </a>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {recording && <button className="button button-primary h-12 gap-2 px-7 text-base" onClick={() => open(recording.id)}><Icon name="play" className="size-5 fill-current" />Play the real song</button>}
-          <a className="button h-12 gap-2 px-6 text-base" target="_blank" rel="noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${song.title} ${song.from} song`)}`}>
-            <Icon name="search" className="size-5" />Find it on YouTube
-          </a>
-        </div>
-      </div>
-      {!recording && <AddSong used={uploads.length} onAdded={(added) => { saveRecording(song.id, added.id); onAdded(added); open(added.id) }} />}
-      {uploads.length > 0 && (
-        <label className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {recording ? 'Use another recording' : 'Or use one you have added'}
-          <select className="h-11 max-w-full rounded-full border border-line bg-stage px-4" value={recording?.id ?? ''} onChange={(e) => e.target.value && saveRecording(song.id, e.target.value)}>
-            {!recording && <option value="">Choose…</option>}
-            {uploads.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-          </select>
-        </label>
-      )}
-    </section>
+        {(!recording || changing) && (
+          <>
+            <AddSong used={uploads.length} onAdded={(added) => { onAdded(added); choose(added.id) }} />
+            {uploads.length > 0 && (
+              <label className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                Or use one you have added
+                <select className="h-11 max-w-full rounded-full border border-line bg-stage px-4" value={recording?.id ?? ''} onChange={(e) => e.target.value && choose(e.target.value)}>
+                  {!recording && <option value="">Choose…</option>}
+                  {uploads.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+                </select>
+              </label>
+            )}
+          </>
+        )}
+      </section>
+      {recording && status === 'completed' && <LessonView key={recording.id} songId={recording.id} chords={chords} onSongChange={onSongChange} onAdd={() => setChanging(true)} />}
+    </>
   )
 }

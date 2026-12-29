@@ -1,5 +1,7 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { LogOut } from './account/LogOut'
+import { useAccount } from './account/store'
 import { api } from './api'
 import { Banner } from './components/Banner'
 import { ChordLibrary } from './components/ChordLibrary'
@@ -12,7 +14,8 @@ import { Switch } from './components/Switch'
 import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
 import { FAVOURITES_DRILL } from './practice/exercises'
-import { builtInSong, SongPage } from './practice/SongPage'
+import { builtInSong } from './practice/builtIn'
+import { SongPage } from './practice/SongPage'
 import { useCanPlay } from './premium/access'
 import { PremiumGate } from './premium/parts'
 import { PremiumPage } from './premium/PremiumPage'
@@ -23,7 +26,7 @@ import { countActiveTime } from './rewards/activeTime'
 import { Counters, RewardBar, RewardMessage } from './rewards/RewardBar'
 import { RewardsPage } from './rewards/RewardsPage'
 import { FINISHES } from './rewards/shop'
-import { syncRewards, useRewards } from './rewards/store'
+import { rename, syncRewards, useRewards } from './rewards/store'
 import { setLeftHanded, usePlayer } from './store'
 import { Tuner } from './tuner/Tuner'
 import { useMinWidth } from './useWide'
@@ -98,7 +101,10 @@ export function App() {
           setChords(loadedChords)
           setPatterns(loadedPatterns)
           setConnected(true)
-          void syncRewards()
+          void syncRewards().then(() => {
+            const { user } = useAccount.getState()
+            if (user && !useRewards.getState().rewards.name) rename(user.name)
+          })
           void loadPremium()
         },
         () => setConnected(false),
@@ -127,6 +133,8 @@ export function App() {
   const song = songs.find((s) => view === 'songs' && s.id === open)
   const canPlay = useCanPlay()
   const builtIn = view === 'songs' && !song ? builtInSong(open) : undefined
+
+  const changeSong = (changed: Song) => setSongs((all) => all.map((s) => (s.id === changed.id ? changed : s)))
 
   const links = (
     <>
@@ -188,7 +196,7 @@ export function App() {
         {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onOpen={(id) => go('learn', id)} onUpload={() => go('songs')} onTune={() => go('tuner')} onChords={() => go('chords')} />}
         {view === 'practice' && (
           <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)}
-            songs={songs} onAdded={(song) => setSongs((all) => [song, ...all])} onSong={(id) => go('songs', id)}
+            songs={songs} onAdded={(song) => setSongs((all) => [song, ...all])} onSongChange={changeSong}
           />
         )}
         {view === 'profile' && <Profile start={open} onRewards={() => go('rewards')} onSongs={() => go('songs')} />}
@@ -206,7 +214,7 @@ export function App() {
             {builtIn && !canPlay(builtIn.id) && <PremiumGate title={builtIn.title} back="All songs" onBack={() => go('songs')} />}
             {builtIn && canPlay(builtIn.id) && (
               <SongPage key={builtIn.id} song={builtIn} chords={chords} patterns={patterns} songs={songs} onBack={() => go('songs')}
-                onAdded={(added) => setSongs((all) => [added, ...all])} onSong={(id) => go('songs', id)}
+                onAdded={(added) => setSongs((all) => [added, ...all])} onSongChange={changeSong}
               />
             )}
             {song && <main>
@@ -214,7 +222,7 @@ export function App() {
                 <LessonView
                   key={song.id} songId={song.id} chords={chords}
                   onAdd={() => go('songs')}
-                  onSongChange={(changed) => setSongs((all) => all.map((s) => (s.id === changed.id ? changed : s)))}
+                  onSongChange={changeSong}
                 />
               ) : song.job.status === 'failed' ? (
                 <Notice label="Oops" title={song.title}>{song.job.error}</Notice>
@@ -277,6 +285,7 @@ function SideMenu({ view, onGo, onStreak }: SideProps) {
             <button aria-current={view === 'premium' ? 'page' : undefined} onClick={() => onGo('premium')} className={`${item} ${look(view === 'premium')}`}>
               <Icon name="gem" className="size-6 text-accent" />Premium
             </button>
+            <LogOut className={`${item} ${look(false)}`} />
             <Counters stacked onStreak={onStreak} onCoins={() => onGo('rewards')} />
           </li>
         </ul>
