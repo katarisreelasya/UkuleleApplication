@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { DrillCard } from '../components/Card'
 import { Practice } from '../learn/Practice'
 import { currentStreak, dayOf, practisedToday, PRACTICE_COINS, SET_COINS } from '../rewards/rules'
 import { addPlayTime, reward, useRewards } from '../rewards/store'
 import type { Chord, PickingPattern } from '../types'
-import { dailySet, DRILLS, GOAL, SKILLS, type Skill } from './exercises'
+import { dailySet, DRILLS, favouritesDrill, GOAL, SKILLS, type Skill } from './exercises'
 
 interface Props {
   chords: Chord[]
@@ -24,7 +24,10 @@ export function PracticePage({ chords, patterns, open, onOpen }: Props) {
 
   // Held once chosen, so finishing an exercise does not swap it for the next while it is still playing
   const [first] = useState(() => next ?? set[0])
-  const drill = DRILLS.find((d) => d.id === open) ?? first
+  // Held on to, because a new exercise object would start the practice loop's steps again
+  const favourites = useMemo(() => favouritesDrill(rewards.favourites), [rewards.favourites])
+  const all = favourites ? [favourites, ...DRILLS] : DRILLS
+  const drill = all.find((d) => d.id === open) ?? first
   const inSet = set.some((d) => d.id === drill.id)
   const drillDone = done.includes(drill.id)
 
@@ -107,7 +110,7 @@ export function PracticePage({ chords, patterns, open, onOpen }: Props) {
             <div key={skill}>
               <h3 className="mb-2 font-bold">{SKILLS[skill].name}</h3>
               <div className="flex flex-wrap gap-1.5">
-                {DRILLS.filter((d) => d.skill === skill).map((d) => (
+                {all.filter((d) => d.skill === skill).map((d) => (
                   <button key={d.id} className="button" aria-pressed={d.id === drill.id} onClick={() => onOpen(d.id)}>
                     {d.title}
                   </button>

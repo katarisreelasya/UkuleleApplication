@@ -71,6 +71,11 @@ export interface Song {
 export interface Chord {
   name: string
   label: string
+  /** The note it is built on, spelled with a sharp, and the rest of its name: D# and m7 */
+  root: string
+  quality: string
+  /** One of the 36 that songs are written with. The others are for the library. */
+  in_songs: boolean
   frets: number[]
   fingers: number[]
   tip: string

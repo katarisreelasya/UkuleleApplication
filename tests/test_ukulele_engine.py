@@ -3,7 +3,7 @@ import pytest
 from ukulele_engine.lesson import build_lesson, easiest_shift, suggest_strumming
 from ukulele_engine.shapes import (
     BEGINNER_CHORDS,
-    CHORD_NAMES,
+    LIBRARY_NAMES,
     SHAPES,
     chord_pitch_classes,
     display_name,
@@ -12,12 +12,12 @@ from ukulele_engine.shapes import (
 )
 
 
-@pytest.mark.parametrize("name", CHORD_NAMES)
+@pytest.mark.parametrize("name", LIBRARY_NAMES)
 def test_shape_sounds_exactly_the_notes_of_its_chord(name):
     assert sounding_pitch_classes(SHAPES[name]) == chord_pitch_classes(name)
 
 
-@pytest.mark.parametrize("name", CHORD_NAMES)
+@pytest.mark.parametrize("name", LIBRARY_NAMES)
 def test_fingering_is_physically_consistent(name):
     shape = SHAPES[name]
     frets_by_finger = {}
@@ -30,6 +30,24 @@ def test_fingering_is_physically_consistent(name):
     ordered = [frets_by_finger[f].pop() for f in sorted(frets_by_finger)]
     assert ordered == sorted(ordered)
     assert max(shape.frets) <= 12
+
+
+def test_library_has_the_shapes_songbooks_print():
+    known = {
+        "C6": "0000", "G6": "0202", "Dm7": "2213", "Em7": "0202", "Gm7": "0211", "Am7": "0000",
+        "Cmaj7": "0002", "Fmaj7": "2413", "Gmaj7": "0222", "Amaj7": "1100", "A#maj7": "3210",
+        "Bdim": "4212", "Ddim": "7545", "Cdim7": "2323", "Bm7b5": "2212", "Caug": "1003",
+        "Gsus4": "0233", "Csus4": "0013", "Dsus4": "0230", "Dsus2": "2200",
+    }
+    assert {n: "".join(map(str, SHAPES[n].frets)) for n in known} == known
+
+
+@pytest.mark.parametrize("name", LIBRARY_NAMES)
+def test_fingers_go_the_way_of_the_frets(name):
+    """A higher finger never sits on a lower fret, and one finger holds one fret."""
+    held = sorted((f, fret) for f, fret in zip(SHAPES[name].fingers, SHAPES[name].frets) if f)
+    assert all(a[1] <= b[1] and (a[0] != b[0] or a[1] == b[1]) for a, b in zip(held, held[1:]))
+    assert all((f == 0) == (fret == 0) for f, fret in zip(SHAPES[name].fingers, SHAPES[name].frets))
 
 
 def test_guide_shapes():

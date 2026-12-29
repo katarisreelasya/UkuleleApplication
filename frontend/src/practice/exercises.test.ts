@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { noteName, toSteps } from '../learn/steps'
 import type { Chord, PickingPattern } from '../types'
-import { dailySet, DRILLS, SKILLS } from './exercises'
+import { dailySet, DRILLS, favouritesDrill, SKILLS } from './exercises'
 
 // The beginner chords of ukulele_engine/shapes.py and the patterns of picking.py
 const CHORDS = ['C', 'Am', 'F', 'G', 'G7', 'Dm', 'A', 'D', 'Em', 'C7', 'A7', 'E7'].map(
-  (name): Chord => ({ name, label: name, frets: [0, 0, 0, 3], fingers: [], tip: '', beginner: true }),
+  (name): Chord => ({ name, label: name, frets: [0, 0, 0, 3], fingers: [], tip: '', beginner: true, root: name, quality: '', in_songs: true }),
 )
 const PATTERNS = ['steps', 'rising', 'wave', 'pinch', 'thumb'].map(
   (id): PickingPattern => ({ id, name: id, about: '', slots: Array.from({ length: 8 }, () => [0]) }),
@@ -17,6 +17,19 @@ it('gives every exercise its own id', () => {
 
 it.each(DRILLS.map((d) => [d.id, d.exercise] as const))('%s spells out four whole bars', (_, exercise) => {
   expect(toSteps(exercise, CHORDS, PATTERNS)).toHaveLength(32)
+})
+
+describe('favouritesDrill', () => {
+  it('needs two chords to change between', () => {
+    expect(favouritesDrill([])).toBeUndefined()
+    expect(favouritesDrill(['C'])).toBeUndefined()
+  })
+  it('plays a bar of each, and two of them twice', () => {
+    const names = (chords: string[]) =>
+      toSteps(favouritesDrill(chords)!.exercise, CHORDS, []).filter((_, i) => i % 8 === 0).map((s) => s.label)
+    expect(names(['C7', 'G', 'Dm'])).toEqual(['C7', 'G', 'Dm'])
+    expect(names(['C', 'G'])).toEqual(['C', 'G', 'C', 'G'])
+  })
 })
 
 it('puts tune notes where they sound right', () => {

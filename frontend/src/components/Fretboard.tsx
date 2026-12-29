@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 
-const STRINGS = ['G', 'C', 'E', 'A']
-const FINGERS = [
+export const STRINGS = ['G', 'C', 'E', 'A']
+export const FINGERS = [
   null,
   { name: 'Index', fill: 'var(--color-index)', text: 'var(--color-ink)' },
   { name: 'Middle', fill: 'var(--color-middle)', text: 'var(--color-ink)' },

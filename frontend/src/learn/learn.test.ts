@@ -3,7 +3,7 @@ import type { Chord, PickingPattern } from '../types'
 import { ALL_LESSONS } from './classes'
 import { noteName, toSteps } from './steps'
 
-const chord = (name: string, frets: number[]): Chord => ({ name, label: name, frets, fingers: [], tip: '', beginner: true })
+const chord = (name: string, frets: number[]): Chord => ({ name, label: name, frets, fingers: [], tip: '', beginner: true, root: name, quality: '', in_songs: true })
 const CHORDS = ['C', 'Am', 'F', 'G7', 'G', 'Em', 'D', 'A#', 'C7'].map((n) => chord(n, [0, 0, 0, 3]))
 // The ids and shape of ukulele_engine/picking.py
 const PATTERNS: PickingPattern[] = ['steps', 'rising', 'pinch', 'thumb'].map((id) => ({

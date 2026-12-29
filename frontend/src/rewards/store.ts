@@ -36,9 +36,11 @@ let syncing = Promise.resolve()
 export function syncRewards() {
   syncing = syncing.then(async () => {
     try {
-      const theirs = parseRewards(JSON.stringify(await api.progress()))
+      const saved = await api.progress()
+      const theirs = parseRewards(JSON.stringify(saved))
+      const first = Object.keys(saved).length === 0 // nothing there yet, so this browser's choices are the ones to keep
       const ours = load()
-      const both = parseRewards(JSON.stringify(changedHere ? merge(ours, theirs) : merge(theirs, ours)))
+      const both = parseRewards(JSON.stringify(changedHere || first ? merge(ours, theirs) : merge(theirs, ours)))
       changedHere = false
       if (!same(both, ours)) {
         localStorage.setItem(KEY, JSON.stringify(both))
@@ -93,6 +95,12 @@ export function addPlayTime(seconds: number, song: boolean) {
 export function rename(name: string) {
   const before = load()
   save(before, { ...before, name: name.trim().slice(0, NAME_LENGTH) }, [])
+}
+
+export function toggleFavourite(chord: string) {
+  const before = load()
+  const { favourites } = before
+  save(before, { ...before, favourites: favourites.includes(chord) ? favourites.filter((c) => c !== chord) : [...favourites, chord] }, [])
 }
 
 export function buyItem(item: Item) {

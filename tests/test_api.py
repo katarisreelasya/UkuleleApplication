@@ -36,8 +36,9 @@ def test_health():
 
 def test_chord_library_starts_with_beginner_chords():
     chords = client.get("/api/chords").json()
-    assert len(chords) == 36
-    assert [c["beginner"] for c in chords] == [True] * 12 + [False] * 24
+    assert len(chords) == 156  # 13 kinds of 12
+    assert [c["beginner"] for c in chords] == [True] * 12 + [False] * 144
+    assert sum(c["in_songs"] for c in chords) == 36
 
 
 def test_good_file_becomes_a_lesson(song):

@@ -9,6 +9,7 @@ import { SongList } from './components/SongList'
 import { SoundHole } from './components/SoundHole'
 import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
+import { FAVOURITES_DRILL } from './practice/exercises'
 import { PracticePage } from './practice/PracticePage'
 import { Profile } from './rewards/Profile'
 import { RewardBar, RewardMessage } from './rewards/RewardBar'
@@ -124,14 +125,14 @@ export function App() {
       {VIEWS.map((v) => (
         <button
           key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => go(v.id)}
-          className={`relative flex min-h-11 cursor-pointer items-center gap-1.5 rounded-2xl px-2.5 font-semibold xl:gap-2 xl:px-4 max-lg:flex-1 max-lg:flex-col max-lg:gap-0.5 max-lg:px-1 max-lg:py-2 max-lg:text-xs ${
+          className={`relative flex min-h-11 cursor-pointer items-center gap-1.5 rounded-2xl px-2.5 font-semibold xl:gap-2 xl:px-4 max-[72rem]:flex-1 max-[72rem]:flex-col max-[72rem]:gap-0.5 max-[72rem]:px-1 max-[72rem]:py-2 max-[72rem]:text-xs ${
             view === v.id ? 'text-white' : 'hover:bg-brand-soft'
           }`}
         >
           {view === v.id && (
             <motion.span layoutId="tab" className="absolute inset-0 rounded-2xl bg-brand" transition={{ duration: 0.2 }} />
           )}
-          <Icon name={v.id} className="relative size-5 max-lg:size-6" />
+          <Icon name={v.id} className="relative size-5 max-[72rem]:size-6" />
           <span className="relative">{v.name}</span>
         </button>
       ))}
@@ -139,17 +140,19 @@ export function App() {
   )
 
   return (
-    <div className="flex min-h-dvh flex-col max-lg:pb-20" style={FINISHES[finish]}>
+    <div className="flex min-h-dvh flex-col max-[72rem]:pb-20" style={FINISHES[finish]}>
       <header className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
-        <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 xl:gap-6 sm:px-6">
+        <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:gap-6">
           <h1 className="shrink-0">
-            <button className="flex cursor-pointer items-center gap-2 text-2xl font-bold" onClick={() => go('home')}>
-              <Mascot className="size-14" />
-              UkeSync
+            <button className="flex cursor-pointer items-center gap-1.5 text-xl font-bold sm:gap-2 sm:text-2xl" onClick={() => go('home')}>
+              <Mascot className="size-11 sm:size-14" />
+              <span className="max-[359px]:sr-only">UkeSync</span>
             </button>
           </h1>
           {wide && <nav aria-label="Main" className="flex gap-1">{links}</nav>}
-          <RewardBar current={view === 'profile'} onProfile={() => go('profile')} />
+          <RewardBar
+            current={view === 'profile'} onStreak={() => go('profile', 'streak')} onCoins={() => go('rewards')} onProfile={() => go('profile')}
+          />
         </div>
       </header>
       {!wide && (
@@ -177,10 +180,10 @@ export function App() {
         {view === 'practice' && (
           <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
         )}
-        {view === 'profile' && <Profile onRewards={() => go('rewards')} onSongs={() => go('songs')} />}
+        {view === 'profile' && <Profile start={open} onRewards={() => go('rewards')} onSongs={() => go('songs')} />}
         {view === 'rewards' && <RewardsPage />}
         {view === 'tuner' && <Tuner />}
-        {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} />}
+        {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} onPractise={() => go('practice', FAVOURITES_DRILL)} />}
         {view === 'songs' && (
           <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${listOpen ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : ''}`}>
             <SongList
@@ -231,9 +234,9 @@ export function App() {
 
 /** True when there is room for the menu in the header. Phones get it at the bottom, within reach. */
 function useWide() {
-  const [wide, setWide] = useState(() => matchMedia('(min-width: 64rem)').matches)
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 72rem)').matches)
   useEffect(() => {
-    const query = matchMedia('(min-width: 64rem)')
+    const query = matchMedia('(min-width: 72rem)')
     const update = () => setWide(query.matches)
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)

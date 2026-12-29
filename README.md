@@ -9,7 +9,7 @@ with the audio:
 
 Home shows your next lesson, progress, practice for today and songs.
 The Tuner tab listens through the microphone and tunes G, C, E and A in turn.
-The Learn tab has 13 short classes to play along with, and the Chords tab shows and plays 36 chords.
+The Learn tab has 13 short classes to play along with, and the Chords tab shows and plays 156 chords, 13 kinds on each note, and keeps your favourites.
 The Practice tab gives four one-minute exercises a day (`src/practice/exercises.ts`).
 A minute of playing along, an exercise, a new lesson or tuning up earns coins and keeps the daily streak.
 Profile, opened from the top right corner, shows the streak calendar and four skill levels. All of it is

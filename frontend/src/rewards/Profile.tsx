@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { BADGES, hasBadge } from './badges'
@@ -10,7 +10,19 @@ import {
 import { SKILL_BARS, skillLevel, titleOf } from './skills'
 import { PLAY_GOAL, rename, useRewards } from './store'
 
-export function Profile({ onRewards, onSongs }: { onRewards: () => void; onSongs: () => void }) {
+interface Props {
+  /** 'streak' goes straight to that part */
+  start?: string
+  onRewards: () => void
+  onSongs: () => void
+}
+
+export function Profile({ start, onRewards, onSongs }: Props) {
+  const streakPart = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (start === 'streak') streakPart.current?.scrollIntoView({ block: 'start' })
+  }, [start])
+
   const rewards = useRewards((s) => s.rewards)
   const { level } = levelOf(rewards.earned)
   const skills = SKILL_BARS.map((bar) => ({ ...bar, ...skillLevel(bar.points(rewards)) }))
@@ -69,7 +81,7 @@ export function Profile({ onRewards, onSongs }: { onRewards: () => void; onSongs
             ))}
           </ul>
         </section>
-        <Streak rewards={rewards} onSongs={onSongs} />
+        <div ref={streakPart} className="scroll-mt-22"><Streak rewards={rewards} onSongs={onSongs} /></div>
       </div>
     </main>
   )

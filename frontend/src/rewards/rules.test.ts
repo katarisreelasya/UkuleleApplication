@@ -138,6 +138,11 @@ describe('two browsers', () => {
     expect(merge(monday, NOTHING_YET)).toEqual(monday)
     expect(merge(NOTHING_YET, monday)).toEqual(monday)
   })
+  it('takes the favourites of the first, so removing one is not undone', () => {
+    const [ours, theirs] = [['C'], ['C', 'Dm7']].map((favourites) => ({ ...NOTHING_YET, favourites }))
+    expect(merge(ours, theirs).favourites).toEqual(['C'])
+    expect(parseRewards(JSON.stringify(theirs)).favourites).toEqual(['C', 'Dm7'])
+  })
   it('never gives spent coins back', () => {
     const koa = ITEMS.find((i) => i.id === 'koa')!
     const rich = { ...NOTHING_YET, coins: 100, earned: 100 }

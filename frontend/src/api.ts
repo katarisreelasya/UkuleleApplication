@@ -24,7 +24,7 @@ const send = (method: string, body: unknown): RequestInit => ({
 
 export const api = {
   /** Streak, coins and the rest, kept by UkeSync so that every browser shows the same */
-  progress: () => request<unknown>('/progress'),
+  progress: () => request<object>('/progress'),
   saveProgress: (progress: object) => request<void>('/progress', send('PUT', progress)),
   health: () => request<{ status: string }>('/health'),
   chords: () => request<Chord[]>('/chords'),

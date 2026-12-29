@@ -276,7 +276,7 @@ function FixChord({ lesson, chords, editable, onCorrect }: FixProps) {
                 {chords.filter((c) => c.beginner).map((c) => <option key={c.name} value={c.name}>{c.label}</option>)}
               </optgroup>
               <optgroup label="More chords">
-                {chords.filter((c) => !c.beginner).map((c) => <option key={c.name} value={c.name}>{c.label}</option>)}
+                {chords.filter((c) => !c.beginner && c.in_songs).map((c) => <option key={c.name} value={c.name}>{c.label}</option>)}
               </optgroup>
             </select>
           </label>

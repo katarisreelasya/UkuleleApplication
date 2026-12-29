@@ -10,7 +10,9 @@ from sqlalchemy import select
 from audio_engine.rhythm import double_tempo, half_tempo, tempo_from_beats
 from ukulele_engine.lesson import Lesson, build_lesson
 from ukulele_engine.picking import PATTERNS, PickingPattern
-from ukulele_engine.shapes import BEGINNER_CHORDS, CHORD_NAMES, NO_CHORD, SHAPES, display_name
+from ukulele_engine.shapes import (
+    BEGINNER_CHORDS, CHORD_NAMES, LIBRARY_NAMES, NO_CHORD, SHAPES, display_name, split_chord,
+)
 
 from .config import AUDIO_DIR, MAX_UPLOAD_BYTES
 from .db import Job, Progress, Session, Song, StoredLesson, _new_id
@@ -37,6 +39,9 @@ class SongOut(BaseModel):
 class ChordOut(BaseModel):
     name: str
     label: str
+    root: str
+    quality: str
+    in_songs: bool  # one of the chords that songs are written with
     frets: list[int]
     fingers: list[int]
     tip: str
@@ -96,11 +101,12 @@ def save_progress(progress: dict) -> None:
 def chords() -> list[ChordOut]:
     return [
         ChordOut(
-            name=name, label=display_name(name), frets=list(SHAPES[name].frets),
+            name=name, label=display_name(name), root=split_chord(name)[0],
+            quality=split_chord(name)[1], in_songs=name in CHORD_NAMES, frets=list(SHAPES[name].frets),
             fingers=list(SHAPES[name].fingers), tip=SHAPES[name].tip,
             beginner=name in BEGINNER_CHORDS,
         )
-        for name in BEGINNER_CHORDS + [c for c in CHORD_NAMES if c not in BEGINNER_CHORDS]
+        for name in BEGINNER_CHORDS + [c for c in LIBRARY_NAMES if c not in BEGINNER_CHORDS]
     ]
 
 

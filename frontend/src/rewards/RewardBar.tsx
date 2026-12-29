@@ -2,31 +2,50 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { currentStreak, dayOf, doneToday, levelOf } from './rules'
+import { currentStreak, dayOf, doneToday } from './rules'
 import { dismissLatest, useRewards } from './store'
 
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
-/** Streak and coins in the header. Opens the profile. */
-export function RewardBar({ current, onProfile }: { current: boolean; onProfile: () => void }) {
+interface BarProps {
+  /** The profile is the page showing */
+  current: boolean
+  onStreak: () => void
+  onCoins: () => void
+  onProfile: () => void
+}
+
+/** The right end of the header: streak and coins, then the profile */
+export function RewardBar({ current, onStreak, onCoins, onProfile }: BarProps) {
   const { rewards, latest } = useRewards()
   const today = dayOf(new Date())
   const streak = currentStreak(rewards, today)
+  const count = 'flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-2 hover:bg-brand-soft sm:px-3'
   return (
-    <button
-      aria-current={current ? 'page' : undefined} onClick={onProfile}
-      aria-label={`Profile: ${days(streak)} streak, ${rewards.coins} coins, level ${levelOf(rewards.earned).level}`}
-      className={`ml-auto flex min-h-11 cursor-pointer items-center gap-3 rounded-full border bg-panel py-0.5 pr-1 pl-4 font-bold tabular-nums hover:border-brand ${current ? 'border-brand' : 'border-line'}`}
-    >
-      <span className="flex items-center gap-1.5"><Flame lit={doneToday(rewards, today)} />{streak}</span>
-      <motion.span
-        key={rewards.coins} initial={latest ? { scale: 1.35 } : false} animate={{ scale: 1 }}
-        className="flex items-center gap-1.5"
+    <div className="ml-auto flex shrink-0 items-center gap-1 font-bold sm:gap-3">
+      <div className="flex items-center rounded-full border border-line tabular-nums">
+        <button className={count} aria-label={`${days(streak)} streak`} title="Your streak" onClick={onStreak}>
+          <Flame lit={doneToday(rewards, today)} />{streak}
+        </button>
+        <button className={count} aria-label={`${rewards.coins} coins`} title="Badges and shop" onClick={onCoins}>
+          <motion.span
+            key={rewards.coins} initial={latest ? { scale: 1.35 } : false} animate={{ scale: 1 }}
+            className="flex items-center gap-1.5"
+          >
+            <Coin />{rewards.coins}
+          </motion.span>
+        </button>
+      </div>
+      <button
+        aria-current={current ? 'page' : undefined} onClick={onProfile}
+        className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-2 max-sm:flex-col max-sm:gap-0 max-sm:text-xs sm:pr-4 ${
+          current ? 'bg-brand text-white' : 'hover:bg-brand-soft'
+        }`}
       >
-        <Coin />{rewards.coins}
-      </motion.span>
-      <span className="grid size-9 place-items-center rounded-full bg-brand-soft"><Mascot className="size-7" /></span>
-    </button>
+        <span className="grid size-9 place-items-center rounded-full bg-brand-soft"><Mascot className="size-7" /></span>
+        Profile
+      </button>
+    </div>
   )
 }
 
@@ -40,7 +59,7 @@ export function RewardMessage() {
   }, [latest])
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-24 lg:bottom-6 z-30 flex justify-center">
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-24 min-[72rem]:bottom-6 z-30 flex justify-center">
       <AnimatePresence>
         {latest && (
           <motion.div

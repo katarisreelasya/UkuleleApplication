@@ -65,6 +65,17 @@ export const DRILLS: Drill[] = [
   tune('twinkle', 'Twinkle, Twinkle, Little Star', 'C C G G A A G - F F E E D D C -'),
 ]
 
+export const FAVOURITES_DRILL = 'favourites'
+
+/** One bar of each chord marked with a heart, round and round. It takes two to change between. */
+export function favouritesDrill(chords: string[]): Drill | undefined {
+  if (chords.length < 2) return
+  return {
+    id: FAVOURITES_DRILL, title: 'Your favourites', skill: 'changes',
+    exercise: { kind: 'strum', bpm: 60, chords: chords.length === 2 ? [...chords, ...chords] : chords, pattern: strokes('D-D-D-D-') },
+  }
+}
+
 /** Seconds of playing that finish an exercise */
 export const GOAL = 60
 
