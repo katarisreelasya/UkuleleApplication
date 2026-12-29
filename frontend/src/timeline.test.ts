@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { activeEventIndex, createCue, formatTime, moveLoop, strumSlot } from './timeline'
+import { activeEventIndex, createCue, formatTime, moveLoop, stepNote, strumSlot } from './timeline'
 import type { LessonEvent } from './types'
 
 const event = (id: number, start: number, end: number): LessonEvent => ({
@@ -66,4 +66,11 @@ describe('createCue', () => {
     cue(items, 1.6, 1, true, false)
     expect(fire).not.toHaveBeenCalled()
   })
+})
+it('steps through a tune, chords as one, and round a loop', () => {
+  const tab = [0, 1, 1, 2, 3].map((start, i) => ({ start, end: start + 1, string: i % 4, fret: i }))
+  expect([0, 1, 2, 3, 4].map((i) => stepNote(tab, i, 1))).toEqual([1, 3, 3, 4, null])
+  expect([0, 1, 2, 3, 4].map((i) => stepNote(tab, i, -1))).toEqual([null, 0, 0, 2, 3])
+  expect(stepNote(tab, 3, 1, { start: 1, end: 3 })).toBe(1)
+  expect(stepNote(tab, 3, 1, { start: 1, end: 4 })).toBe(4)
 })

@@ -90,7 +90,7 @@ function stringSound(ctx: AudioContext, midi: number, { soft, keep }: Voice) {
   return { buffer, hertz: ctx.sampleRate / (period + 0.5) }
 }
 
-export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice = current) {
+export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice = current, slide?: number | null) {
   const ctx = audioContext()
   const midi = OPEN_MIDI[string] + fret
   const { buffer, hertz } = soundOf(ctx, midi, voice)
@@ -100,7 +100,13 @@ export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice 
   const gain = ctx.createGain()
   gain.gain.value = volume
   source.connect(gain).connect(bodyOf(ctx, voice))
-  source.start(Math.max(ctx.currentTime, at))
+  const start = Math.max(ctx.currentTime, at)
+  if (slide != null) { // the finger moves along the ringing string
+    const rate = source.playbackRate.value
+    source.playbackRate.setValueAtTime(rate, start + 0.2)
+    source.playbackRate.exponentialRampToValueAtTime(rate * 2 ** ((slide - fret) / 12), start + 0.4)
+  }
+  source.start(start)
 }
 
 export function strum(frets: number[], at = 0, direction: 'D' | 'U' = 'D', volume = 0.35, voice = current) {

@@ -1,4 +1,4 @@
-import type { LessonEvent, Loop } from './types'
+import type { LessonEvent, Loop, TabNote } from './types'
 
 /** Index of the last item starting at or before `time`, or -1. */
 export function lastStarted<T>(items: T[], startOf: (item: T) => number, time: number): number {
@@ -50,6 +50,14 @@ export function moveLoop(loop: Loop | null, edge: 'start' | 'end', time: number,
   const current = loop ?? { start: 0, end: duration }
   if (edge === 'start') return { start: time, end: current.end > time ? current.end : duration }
   return { start: current.start < time ? current.start : 0, end: time }
+}
+
+/** The note before or after, taking notes plucked together as one. Goes round inside a loop. Null at either end. */
+export function stepNote(tab: TabNote[], index: number, by: 1 | -1, loop: Loop | null = null): number | null {
+  const { start } = tab[index]
+  let next = by === 1 ? tab.findIndex((n) => n.start > start) : tab.findLastIndex((n) => n.start < start)
+  if (loop && by === 1 && (next < 0 || tab[next].start >= loop.end)) next = tab.findIndex((n) => n.start >= loop.start && n.start < loop.end)
+  return next < 0 ? null : next
 }
 
 export function formatTime(seconds: number): string {

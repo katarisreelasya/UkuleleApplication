@@ -3,7 +3,7 @@ import { Cover } from '../components/Cover'
 import { HeaderStrings } from '../components/HeaderStrings'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { ALL_LESSONS, CLASSES } from '../learn/classes'
+import { COURSES, EVERY_LESSON, GROUPS } from '../learn/course'
 import { loadDone } from '../learn/progress'
 import { dailySet } from '../practice/exercises'
 import { dayOf, practisedToday } from '../rewards/rules'
@@ -25,7 +25,7 @@ interface Props {
 
 export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, onChord, onSong }: Props) {
   const done = loadDone()
-  const waiting = ALL_LESSONS.filter((l) => !done.includes(l.id))
+  const waiting = EVERY_LESSON.filter((l) => !done.includes(l.id))
   const lesson = waiting[0]
   const today = dayOf(new Date())
   const rewards = useRewards((s) => s.rewards)
@@ -39,13 +39,13 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
     <main className="space-y-10">
       <NextLesson lesson={lesson} following={waiting.slice(1, 5)} onLesson={onLesson} onSong={() => onSong()} />
 
-      <section aria-label="Your progress" className="panel flex gap-2 overflow-x-auto p-5 sm:justify-around">
-        {CLASSES.map((c, i) => {
-          const finished = c.lessons.filter((l) => done.includes(l.id)).length
+      <section aria-label="Your progress" className="panel flex gap-1 overflow-x-auto p-4">
+        {COURSES.flatMap((course) => course.modules).map((c, i) => {
+          const finished = c.lessons.map((l) => l.id).filter((id) => done.includes(id)).length
           return (
             <button
-              key={c.title} onClick={() => onLesson((c.lessons.find((l) => !done.includes(l.id)) ?? c.lessons[0]).id)}
-              className="grid w-32 shrink-0 cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft"
+              key={c.title} onClick={() => onLesson((c.lessons.map((l) => l.id).find((id) => !done.includes(id)) ?? c.lessons[0].id))}
+              className="grid w-28 grow shrink-0 cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft"
             >
               <Ring part={finished / c.lessons.length} colour={RINGS[i % RINGS.length]} />
               <span className="grid min-h-10 place-content-center text-center leading-tight font-semibold">{c.title}</span>
@@ -117,19 +117,19 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
 }
 
 interface NextLessonProps {
-  lesson?: (typeof ALL_LESSONS)[number]
-  following: typeof ALL_LESSONS
+  lesson?: (typeof EVERY_LESSON)[number]
+  following: typeof EVERY_LESSON
   onLesson: (id: string) => void
   onSong: () => void
 }
 
 /** The lesson to play now, with the ones after it strung along a line */
 function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
-  const parent = CLASSES.find((c) => lesson && c.lessons.includes(lesson))
+  const parent = GROUPS.find((c) => c.lessons.some((l) => l.id === lesson?.id))
   return (
     <section className="hero overflow-hidden rounded-3xl text-white">
       <div className="px-5 pt-6 sm:px-8 sm:pt-8">
-        <h2 className="text-3xl font-bold sm:text-4xl">{parent?.title ?? 'You finished every class'}</h2>
+        <h2 className="text-3xl font-bold sm:text-4xl">{parent?.title ?? 'You finished every lesson'}</h2>
         <p className="mt-1 text-lg">{parent?.about ?? 'Now put it to use on songs of your own.'}</p>
       </div>
       <div className="flex items-center overflow-x-auto px-5 py-6 [scrollbar-width:none] sm:px-8">

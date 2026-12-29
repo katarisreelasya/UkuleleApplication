@@ -3,6 +3,7 @@ import { api } from '../api'
 import { usePlayer, type Mode } from '../store'
 import { useWide } from '../useWide'
 import type { Chord, Lesson, Song } from '../types'
+import { FretByFret } from './FretByFret'
 import { FingerKey, Fretboard } from './Fretboard'
 import { Icon } from './Icon'
 import { StrumPattern } from './Patterns'
@@ -143,7 +144,7 @@ export function LessonView({ songId, chords, onSongChange, onAdd }: Props) {
           ) : lesson.tune ? (
             <>
               <h3 className="text-xl font-semibold">{TUNES[lesson.tune_from].title}</h3>
-              {tab.length ? <TabLane tab={tab} events={lesson.events} /> : <p>No clear notes were found in this recording.</p>}
+              {tab.length ? <><TabLane tab={tab} events={lesson.events} /><FretByFret tab={tab} /></> : <p>No clear notes were found in this recording.</p>}
               <p className="text-stage-muted">
                 {TUNES[lesson.tune_from].about} {lesson.tune_note}
                 {lesson.transposed_by !== 0 && ' Easy Mode does not change this tab.'}

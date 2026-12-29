@@ -12,11 +12,11 @@ export const PICKING_FINGERS = [
   { letter: 'R', name: 'Ring', string: 'A' },
 ]
 
-export function StrumPattern({ pattern, slot }: { pattern: Stroke[]; slot: number }) {
+export function StrumPattern({ pattern, slot, counts = COUNTS }: { pattern: Stroke[]; slot: number; counts?: string[] }) {
   return (
-    <ol aria-label="Strumming pattern" className="grid max-w-md grid-cols-8 gap-1">
+    <ol aria-label="Strumming pattern" className="grid max-w-md gap-1" style={{ gridTemplateColumns: `repeat(${pattern.length}, minmax(0, 1fr))` }}>
       {pattern.map((stroke, i) => (
-        <li key={i} aria-label={`${COUNTS[i]}: ${STROKES[stroke]}`} className="text-center">
+        <li key={i} aria-label={`${counts[i]}: ${STROKES[stroke]}`} className="text-center">
           <span
             className={`grid h-14 place-items-center rounded-xl text-3xl transition-colors duration-75 ${
               i === slot ? 'bg-accent text-ink' : 'bg-stage-line/70'
@@ -24,7 +24,7 @@ export function StrumPattern({ pattern, slot }: { pattern: Stroke[]; slot: numbe
           >
             {ARROWS[stroke]}
           </span>
-          <span className="text-sm text-stage-muted">{COUNTS[i]}</span>
+          <span className="text-sm text-stage-muted">{counts[i]}</span>
         </li>
       ))}
     </ol>

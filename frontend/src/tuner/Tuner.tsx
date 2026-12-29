@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useEffect } from 'react'
 import { Banner } from '../components/Banner'
 import { usePlayer } from '../store'
 import { IN_TUNE, judge, STRINGS, type Verdict } from './pitch'
@@ -15,12 +16,23 @@ const VERDICTS: Record<Verdict, { title: string; advice: (name: string) => strin
 }
 
 export function Tuner() {
+  return (
+    <main>
+      <Banner icon="tuner" title="Tuner">Get all four strings right before you play</Banner>
+      <div className="mx-auto max-w-3xl"><TunerStage /></div>
+    </main>
+  )
+}
+
+/** The tuner itself. `onDone` hears when all four strings are right. */
+export function TunerStage({ onDone }: { onDone?: () => void }) {
   const tuner = useTuner()
   const { listening, error, string, tuned, reading } = tuner
   const leftHanded = usePlayer((s) => s.leftHanded)
   const { name, hertz } = STRINGS[string]
   const finished = tuned.every(Boolean)
   const verdict = reading && judge(reading.cents)
+  useEffect(() => { if (finished) onDone?.() }, [finished])
 
   const title = finished ? 'All four strings are in tune'
     : verdict ? VERDICTS[verdict].title
@@ -31,9 +43,7 @@ export function Tuner() {
     : 'Start the tuner, allow the microphone, and pluck one string at a time: G, C, E, then A.'
 
   return (
-    <main>
-      <Banner icon="tuner" title="Tuner">Get all four strings right before you play</Banner>
-      <div className="mx-auto max-w-3xl">
+    <>
       <section aria-label="Tuner" className="stage p-4 text-center sm:p-6">
         <Dial reading={reading} verdict={verdict} />
         <div aria-live="polite" className="min-h-24">
@@ -72,15 +82,14 @@ export function Tuner() {
         </div>
       </section>
       <p className="mt-3 text-center text-sm text-muted">
-        Sound is checked on this computer only. It is never recorded, and the microphone turns off when you leave this tab.
+        Sound is checked on this computer only. It is never recorded, and the microphone turns off when you leave this page.
       </p>
-      </div>
-    </main>
+    </>
   )
 }
 
 /** Points left when the string is too low, right when too high, and up when it is in tune. */
-function Dial({ reading, verdict }: { reading: Reading | null; verdict: Verdict | null }) {
+export function Dial({ reading, verdict }: { reading: Reading | null; verdict: Verdict | null }) {
   const [cx, cy, r] = [250, 215, 170]
   const angle = (cents: number) => (Math.max(-RANGE, Math.min(RANGE, cents)) / RANGE) * 70
   const point = (degrees: number, radius: number) => {

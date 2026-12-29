@@ -1,0 +1,362 @@
+import { useEffect, useRef, useState } from 'react'
+import { ChordDiagram } from '../components/ChordDiagram'
+import { Icon } from '../components/Icon'
+import { addPlayTime } from '../rewards/store'
+import { audioContext, pluck, strum, tick } from '../sound'
+import { usePlayer } from '../store'
+import { TunerStage } from '../tuner/Tuner'
+import type { Chord, PickingPattern } from '../types'
+import type { Exercise } from './classes'
+import type { CourseLesson, Question, Task } from './course'
+import { PARTS, type PartId } from './demos'
+import { HoldPicture, PartsPicture } from './drawings'
+import { playSteps } from './loop'
+import { Practice } from './Practice'
+import { toSteps } from './steps'
+
+export const PARTS_NEEDED = 5
+
+/** Everything there is to read about a lesson, over the page */
+export function Notes({ lesson, chords, onClose }: { lesson: CourseLesson; chords: Chord[]; onClose: () => void }) {
+  const box = useRef<HTMLDialogElement>(null)
+  useEffect(() => box.current?.showModal(), [])
+  return (
+    <dialog
+      ref={box} aria-labelledby="notes-title" onClose={onClose}
+      onClick={(e) => { if (e.target === box.current) box.current.close() }}
+      className="m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border border-line bg-page text-snow backdrop:bg-ink/80"
+    >
+      <div className="sticky top-0 z-1 flex items-center justify-between gap-4 border-b border-line bg-page px-5 py-3">
+        <h2 id="notes-title" className="text-xl font-bold sm:text-2xl">Notes: {lesson.title}</h2>
+        <button className="button size-11 shrink-0 px-0" aria-label="Close the notes" onClick={() => box.current?.close()}><Icon name="close" className="size-5" /></button>
+      </div>
+      <div className="space-y-4 p-3 sm:p-5">
+        <section className="panel space-y-3 p-5">
+          {lesson.about.map((text) => <p key={text} className="max-w-prose text-lg">{text}</p>)}
+          {lesson.table && <Table {...lesson.table} />}
+        </section>
+        {lesson.chords && (
+          <section aria-label="Chords" className={`grid gap-4 ${lesson.chords.length > 1 ? 'grid-cols-2' : ''}`}>
+            {lesson.chords.map((name) => {
+              const chord = chords.find((c) => c.name === name)
+              return chord && <ChordCard key={name} chord={chord} />
+            })}
+          </section>
+        )}
+        <section className="panel p-5">
+          <h3 className="mb-4 text-xl font-bold">Step by step</h3>
+          <ol className="space-y-3">
+            {lesson.steps.map((step, i) => (
+              <li key={i} className="flex max-w-prose gap-3">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold">{i + 1}</span>
+                <span className="pt-0.5">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        {lesson.mistakes && <Reminders title="Common mistakes" icon="close" notes={lesson.mistakes} />}
+        {lesson.tips && <Reminders title="Tips" icon="bulb" notes={lesson.tips} />}
+      </div>
+    </dialog>
+  )
+}
+
+function Table({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full max-w-xl text-left">
+        <thead><tr>{head.map((h) => <th key={h} scope="col" className="border-b-2 border-line py-2 pr-4 font-semibold text-muted">{h}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-b border-line last:border-0">
+              {row.map((cell, j) => <td key={j} className={`py-2 pr-4 ${j ? '' : 'font-semibold'}`}>{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function Reminders({ title, icon, notes }: { title: string; icon: 'close' | 'bulb'; notes: string[] }) {
+  return (
+    <div className="panel p-5 sm:p-6">
+      <h3 className="mb-3 text-xl font-bold">{title}</h3>
+      <ul className="space-y-2.5">
+        {notes.map((note) => (
+          <li key={note} className="flex gap-3">
+            <Icon name={icon} className={`mt-0.5 size-5 ${icon === 'close' ? 'text-danger' : 'text-accent'}`} />{note}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** The chord as a diagram: press a string to hear it, or the button for the whole chord */
+function ChordCard({ chord }: { chord: Chord }) {
+  const leftHanded = usePlayer((s) => s.leftHanded)
+  const [plucked, setPlucked] = useState<number[]>([])
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  function ring(strings: number[]) {
+    setPlucked(strings)
+    clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setPlucked([]), 500)
+  }
+  return (
+    <div className="stage p-3 text-center sm:p-5">
+      <button
+        className="button button-primary mb-3 gap-2 text-base" aria-label={`Hear ${chord.label}`}
+        onClick={() => { strum(chord.frets); ring([0, 1, 2, 3]) }}
+      >
+        {chord.label}<Icon name="sound" className="size-5" />
+      </button>
+      <ChordDiagram
+        {...chord} leftHanded={leftHanded} plucked={plucked}
+        onPluck={(string) => { pluck(string, chord.frets[string]); ring([string]) }}
+      />
+    </div>
+  )
+}
+
+interface PracticeProps {
+  lesson: CourseLesson
+  chords: Chord[]
+  patterns: PickingPattern[]
+  done: string[]
+  onDone: (task: string) => void
+}
+
+export function PracticeMode({ lesson: { tasks }, chords, patterns, done, onDone }: PracticeProps) {
+  const [chosen, setChosen] = useState(() => (tasks.find((t) => !done.includes(t.id)) ?? tasks[0]).id)
+  const index = tasks.findIndex((t) => t.id === chosen)
+  const task = tasks[index]
+  const next = tasks[index + 1]
+  const finished = done.includes(task.id)
+  return (
+    <section aria-label={tasks[0].kind === 'drill' && tasks[0].song ? 'Practice song' : 'Practice mode'} className="space-y-4">
+      <div className="panel p-5 sm:p-6">
+        <h3 className="text-2xl font-bold">Now you try</h3>
+        {tasks.length > 1 && (
+          <div role="group" aria-label="Exercises" className="mt-3 flex flex-wrap gap-2">
+            {tasks.map((t, i) => (
+              <button key={t.id} className="button h-auto py-2 whitespace-normal" aria-pressed={t.id === chosen} onClick={() => setChosen(t.id)}>
+                {done.includes(t.id) ? '✓' : `${i + 1}.`} {t.name}<span className="sr-only">{done.includes(t.id) && ', done'}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <div className="max-w-prose">
+            {tasks.length === 1 && <p className="font-bold">{task.name}</p>}
+            <p className="text-lg text-muted">{task.about}</p>
+          </div>
+          {finished && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p role="status" className="font-semibold">✓ Done, well played!</p>
+              {next && <button className="button button-primary h-auto py-2 whitespace-normal" onClick={() => setChosen(next.id)}>Next: {next.name}</button>}
+            </div>
+          )}
+        </div>
+      </div>
+      <TaskStage key={task.id} {...{ task, chords, patterns, finished }} onDone={() => onDone(task.id)} />
+    </section>
+  )
+}
+
+interface StageProps {
+  task: Task
+  chords: Chord[]
+  patterns: PickingPattern[]
+  finished: boolean
+  onDone: () => void
+}
+
+function TaskStage({ task, onDone, ...rest }: StageProps) {
+  if (task.kind === 'tuner') return <div><TunerStage onDone={onDone} /></div>
+  if (task.kind === 'hold') return <HoldTimer seconds={task.seconds} onDone={onDone} />
+  if (task.kind === 'parts') return <FindParts find={task.find} onDone={onDone} />
+  return <DrillStage {...rest} task={task} onDone={onDone} />
+}
+
+type DrillProps = Omit<StageProps, 'task'> & { task: Extract<Task, { kind: 'drill' }> }
+
+function DrillStage({ task: { exercise, goal, song, solo }, chords, patterns, finished, onDone }: DrillProps) {
+  const [rounds, setRounds] = useState(0)
+  const [seconds, setSeconds] = useState(0)
+  const [have, need, unit] = 'rounds' in goal ? [rounds, goal.rounds, 'times round'] : [Math.floor(seconds), goal.seconds, 'seconds']
+  useEffect(() => { if (have >= need) onDone() }, [have >= need])
+  const part = finished ? 1 : Math.min(1, have / need)
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-4">
+        <div aria-hidden className="h-3 flex-1 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-mauve transition-[width] duration-300" style={{ width: `${part * 100}%` }} />
+        </div>
+        <p className="font-semibold tabular-nums">{finished && have < need ? 'Done' : `${Math.min(have, need)} of ${need} ${unit}`}</p>
+      </div>
+      <Practice
+        exercise={exercise} chords={chords} patterns={patterns} solo={solo} rounds={song && 'rounds' in goal ? goal.rounds : undefined} onRound={() => setRounds((n) => n + 1)}
+        onPlayed={(s) => { setSeconds((n) => n + s); addPlayTime(s, false) }}
+      />
+    </div>
+  )
+}
+
+function HoldTimer({ seconds, onDone }: { seconds: number; onDone: () => void }) {
+  const [until, setUntil] = useState<number | null>(null)
+  const [left, setLeft] = useState(seconds)
+  useEffect(() => {
+    if (until === null) return
+    const timer = setInterval(() => {
+      const now = Math.max(0, Math.ceil((until - performance.now()) / 1000))
+      setLeft(now)
+      if (now) return
+      setUntil(null)
+      tick(0, true)
+      onDone()
+    }, 200)
+    return () => clearInterval(timer)
+  }, [until])
+  const hint = until === null ? (left ? 'Ready when you are.' : 'That was it. Did it stay still?')
+    : left > seconds * 0.6 ? 'Back straight, shoulders down.' : left > seconds * 0.3 ? 'Loosen your left hand. Is it still steady?' : 'Keep breathing. Nearly there.'
+  return (
+    <section aria-label="Hold it" className="stage grid items-center gap-5 p-5 sm:grid-cols-2">
+      <HoldPicture tick={left === 0} />
+      <div className="text-center">
+        <p className="text-7xl font-bold tabular-nums">{left}</p>
+        <p aria-live="polite" className="my-4 min-h-14 text-xl">{hint}</p>
+        <button
+          className="button button-primary h-12 px-8 text-base"
+          onClick={() => {
+            audioContext()
+            setLeft(seconds)
+            setUntil(until === null ? performance.now() + seconds * 1000 : null)
+          }}
+        >
+          {until !== null ? 'Stop' : left ? 'Start' : 'Hold it again'}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function FindParts({ find, onDone }: { find: PartId[]; onDone: () => void }) {
+  const [order, setOrder] = useState(() => shuffled(find))
+  const [found, setFound] = useState<PartId[]>([])
+  const [first, setFirst] = useState(0) // found at the first try
+  const [missed, setMissed] = useState<PartId | null>(null)
+  const [slipped, setSlipped] = useState(false)
+  const target = order[found.length] as PartId | undefined
+  const passed = first >= PARTS_NEEDED
+
+  function press(part: PartId) {
+    if (!target) return
+    if (part !== target) {
+      setMissed(part)
+      setSlipped(true)
+      return
+    }
+    pluck(found.length % 4, 0)
+    const right = first + (slipped ? 0 : 1)
+    setFirst(right)
+    setFound([...found, part])
+    setMissed(null)
+    setSlipped(false)
+    if (found.length + 1 === order.length && right >= PARTS_NEEDED) onDone()
+  }
+
+  return (
+    <section aria-label="Find the parts" className="stage p-4 sm:p-6">
+      <div aria-live="polite" className="mb-3 min-h-18 text-center">
+        <p className="text-2xl font-bold">
+          {target ? `Press the ${PARTS[target].name.toLowerCase()}` : `You found ${first} of ${order.length} the first time${passed ? '!' : ''}`}
+        </p>
+        <p className="mt-1 text-stage-muted">
+          {target ? (missed ? `That one is the ${PARTS[missed].name.toLowerCase()}. Try another.` : `${found.length} of ${order.length} found`)
+            : passed ? 'You know your ukulele.' : `Get ${PARTS_NEEDED} right the first time to finish. Have another go.`}
+        </p>
+      </div>
+      <PartsPicture named={found} onPin={press} />
+      {!target && (
+        <div className="mt-3 text-center">
+          <button
+            className={`button h-12 px-6 text-base ${passed ? '' : 'button-primary'}`}
+            onClick={() => { setOrder(shuffled(find)); setFound([]); setFirst(0) }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function shuffled<T>(items: T[]): T[] {
+  const all = [...items]
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[all[i], all[j]] = [all[j], all[i]]
+  }
+  return all
+}
+
+/** Plays an exercise through once, with nothing on screen to give it away */
+function Hear({ exercise, chords }: { exercise: Exercise; chords: Chord[] }) {
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    const steps = toSteps(exercise, chords, [])
+    if (!steps.length) return setPlaying(false)
+    const { bpm, meter, swing, backing } = exercise
+    return playSteps(() => ({ steps, bpm, meter, swing, backing, click: true, sound: true }), 0, () => {}, { after: steps.length, done: () => setPlaying(false) })
+  }, [playing])
+  return (
+    <button className="button button-primary mb-3 gap-2 text-base" onClick={() => { audioContext(); setPlaying(!playing) }}>
+      <Icon name={playing ? 'pause' : 'sound'} className="size-5" />{playing ? 'Stop' : 'Listen'}
+    </button>
+  )
+}
+
+/** Every question can be tried until it is right. `picks` holds what was pressed for each. */
+export function Quiz({ questions, chords, done, onDone }: { questions: Question[]; chords: Chord[]; done: boolean; onDone: () => void }) {
+  const [picks, setPicks] = useState<number[][]>(() => questions.map((q) => (done ? [q.right] : [])))
+  function pick(question: number, answer: number) {
+    const updated = picks.map((p, i) => (i === question ? [...p, answer] : p))
+    setPicks(updated)
+    if (updated.every((p, i) => p.includes(questions[i].right))) onDone()
+  }
+  return (
+    <section className="panel space-y-6 p-5 sm:p-6">
+      <h3 className="text-2xl font-bold">Quick quiz</h3>
+      {questions.map((q, i) => {
+        const solved = picks[i].includes(q.right)
+        return (
+          <fieldset key={q.ask}>
+            <legend className="mb-2.5 text-lg font-semibold">{q.ask}</legend>
+            {q.hear && <Hear exercise={q.hear} chords={chords} />}
+            <div className="flex flex-wrap gap-2">
+              {q.answers.map((answer, a) => {
+                const picked = picks[i].includes(a)
+                return (
+                  <button
+                    key={answer} disabled={solved || picked} onClick={() => pick(i, a)}
+                    className={`button h-auto min-h-11 py-2 text-base whitespace-normal ${picked ? 'disabled:opacity-100' : ''} ${
+                      picked ? (a === q.right ? 'border-brand bg-brand font-semibold text-white' : 'border-danger text-danger') : ''
+                    }`}
+                  >
+                    {picked && (a === q.right ? '✓ ' : '✗ ')}{answer}
+                  </button>
+                )
+              })}
+            </div>
+            <p aria-live="polite" className="mt-2 min-h-6 text-muted">
+              {solved ? q.because : picks[i].length > 0 && 'Not quite. Try another.'}
+            </p>
+          </fieldset>
+        )
+      })}
+    </section>
+  )
+}

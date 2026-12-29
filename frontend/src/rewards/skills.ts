@@ -1,10 +1,14 @@
 /** The four progress bars on the profile. Each is worked out from what has been done, so none can drift. */
 import type { IconName } from '../components/Icon'
 import { CLASSES } from '../learn/classes'
+import { COURSE_LESSONS } from '../learn/course'
 import type { Rewards } from './rules'
 
 const CHORD_CLASSES = ['First chords', 'Go further']
-const chordLessons = CLASSES.filter((c) => CHORD_CLASSES.includes(c.title)).flatMap((c) => c.lessons.map((l) => l.id))
+const chordLessons = [
+  ...CLASSES.filter((c) => CHORD_CLASSES.includes(c.title)).flatMap((c) => c.lessons),
+  ...COURSE_LESSONS.filter((l) => l.chords),
+].map((l) => l.id)
 
 export interface SkillBar {
   name: string

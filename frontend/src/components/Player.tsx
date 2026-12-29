@@ -3,7 +3,8 @@ import WaveSurfer from 'wavesurfer.js'
 import { api } from '../api'
 import { audioContext, pluck, strum, tick } from '../sound'
 import { addPlayTime } from '../rewards/store'
-import { AT_REST, usePlayer } from '../store'
+import { speak } from '../speech'
+import { AT_REST, RATES, usePlayer } from '../store'
 import {
   activeEventIndex, beatInBar, createCue, formatTime, lastStarted, moveLoop, strumSlot,
 } from '../timeline'
@@ -12,9 +13,9 @@ import { Cover } from './Cover'
 import { Icon } from './Icon'
 import { Slider } from './Slider'
 
-const RATES = [0.5, 0.75, 1]
 const COUNT_IN_BEATS = 4
 const soon = (delay: number) => audioContext().currentTime + delay
+const BEHIND_VOICE = 0.55 // how far the song is turned down while the frets are called
 const LOOP_NUDGE = 0.001 // land just inside the chord, not a rounding error before it
 const MAX_BEAT_LINES = 240
 
@@ -25,15 +26,18 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
   const latest = useRef(lesson)
   latest.current = lesson
   const countdown = useRef<number[]>([])
+  /** When the song will start, on the audio clock, from the count-in until it is playing */
+  const startsAt = useRef<number | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
-  const { playing, counting, rate, loop, countIn, metronome, guide, songVolume, time, active } = usePlayer()
+  const { playing, counting, rate, loop, countIn, metronome, guide, songVolume, time, active, calls } = usePlayer()
 
   const songId = lesson.song_id
 
   function cancelCountIn() {
     countdown.current.forEach(clearTimeout)
     countdown.current = []
+    startsAt.current = null
     usePlayer.setState({ counting: 0 })
   }
 
@@ -90,6 +94,7 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
       (note) => note.start,
       (note, delay) => pluck(note.string, note.fret, soon(delay), 0.6),
     )
+    const voiceCue = createCue<(typeof calls)[number]>((call) => call.at, (call, delay) => speak(call.sounds, soon(delay)))
     // Strums fall on beats and half-beats, so follow the beats and add the half
     const strumCue = createCue<number>(
       (beat) => beat,
@@ -108,6 +113,7 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
 
     let frame = 0
     let previousTime = 0
+    let waiting = false
     let previousFrame = performance.now()
     const follow = () => {
       frame = requestAnimationFrame(follow)
@@ -146,6 +152,12 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
       const strumming = state.mode === 'strum'
       metronomeCue(beats, now, state.rate, running && state.metronome, jumped)
       strumCue(beats, now, state.rate, running && state.guide && strumming, jumped)
+      // The first frets are called during the count-in, as if the song were already on its way
+      if (running) startsAt.current = null
+      const waited = waiting
+      waiting = startsAt.current !== null
+      const wait = startsAt.current === null ? 0 : Math.max(0, startsAt.current - audioContext().currentTime)
+      voiceCue(state.calls, now - wait * state.rate, state.rate, (running || waiting) && !strumming, jumped || (waiting && !waited))
       tuneCue(state.tab, now, state.rate, running && state.guide && !strumming, jumped)
     }
     frame = requestAnimationFrame(follow)
@@ -163,11 +175,14 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
     if (ready) surfer.current?.setPlaybackRate(rate, true)
   }, [rate, ready])
   useEffect(() => {
-    if (ready) surfer.current?.setVolume(songVolume)
-  }, [songVolume, ready])
+    if (ready) surfer.current?.setVolume(songVolume * (calls.length ? BEHIND_VOICE : 1))
+  }, [songVolume, ready, calls])
 
   function start() {
-    surfer.current?.play().catch(() => setError('Playback was blocked. Press Play again.'))
+    surfer.current?.play().catch(() => {
+      startsAt.current = null
+      setError('Playback was blocked. Press Play again.')
+    })
   }
 
   function toggle() {
@@ -183,6 +198,7 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
 
     const beat = 60 / lesson.tempo / rate
     const first = soon(0.02)
+    startsAt.current = first + COUNT_IN_BEATS * beat
     for (let i = 0; i < COUNT_IN_BEATS; i++) {
       tick(first + i * beat, i === 0)
       if (i) countdown.current.push(
@@ -192,7 +208,9 @@ export function Player({ lesson, children }: { lesson: Lesson; children: React.R
     usePlayer.setState({ counting: COUNT_IN_BEATS })
     countdown.current.push(
       window.setTimeout(() => {
+        const at = startsAt.current
         cancelCountIn()
+        startsAt.current = at
         start()
       }, COUNT_IN_BEATS * beat * 1000),
     )

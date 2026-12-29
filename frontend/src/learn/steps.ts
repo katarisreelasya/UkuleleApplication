@@ -12,6 +12,14 @@ export interface Step {
   notes: { string: number; fret: number }[]
 }
 
+const noFingers = { frets: [0, 0, 0, 0], fingers: [0, 0, 0, 0], tip: '', beginner: true, root: '', quality: '', in_songs: false }
+
+/** What an exercise can ask for besides chords: no chord at all, and a bar's rest to lift the fingers and put them back */
+const SPECIAL: Chord[] = [{ ...noFingers, name: 'Open', label: 'Open' }, { ...noFingers, name: 'Lift', label: 'Lift' }]
+export const isRest = (chord?: Chord | null) => chord?.name === 'Lift'
+
+export const chordOf = (name: string, chords: Chord[]) => [...SPECIAL, ...chords].find((c) => c.name === name)
+
 export const noteName = (string: number, fret: number) => NOTE_NAMES[(OPEN[string] + fret) % 12]
 
 /** Spell an exercise out as half-beats, ready to loop. */
@@ -28,12 +36,12 @@ export function toSteps(exercise: Exercise, chords: Chord[], patterns: PickingPa
       ]
     })
   }
-  return exercise.chords.flatMap((name) => {
-    const chord = chords.find((c) => c.name === name)
+  return exercise.chords.flatMap((name, bar) => {
+    const chord = chordOf(name, chords)
     if (!chord) return []
     const base = { chord, label: chord.label }
     if (exercise.kind === 'strum') {
-      return exercise.pattern.map((s): Step => ({ ...base, stroke: s === '-' ? null : s, notes: [] }))
+      return (exercise.patterns?.[bar] ?? exercise.pattern).map((s): Step => ({ ...base, stroke: s === '-' || isRest(chord) ? null : s, notes: [] }))
     }
     const pattern = patterns.find((p) => p.id === exercise.pattern)
     return (pattern?.slots ?? []).map((strings): Step => ({

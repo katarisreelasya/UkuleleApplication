@@ -5,7 +5,7 @@ import { BADGES, hasBadge } from './badges'
 import { Coin, Flame } from './RewardBar'
 import {
   currentStreak, dayOf, doneToday, LESSON_COINS, levelOf, longestRun, monthWeeks, NAME_LENGTH, PLAY_COINS, PRACTICE_COINS,
-  practisedToday, streakBonus, TUNING_COINS, weeksInARow, type Rewards,
+  practisedToday, streakBonus, TUNING_COINS, weeksInARow, type Rewards, minutesToday, TIME_COINS, TIME_LIMIT, TIME_STEP,
 } from './rules'
 import { SKILL_BARS, skillLevel, titleOf } from './skills'
 import { PLAY_GOAL, rename, useRewards } from './store'
@@ -139,6 +139,7 @@ function Total({ name, children }: { name: string; children: React.ReactNode }) 
 function Streak({ rewards, onSongs }: { rewards: Rewards; onSongs: () => void }) {
   const playSeconds = useRewards((s) => s.playSeconds)
   const today = dayOf(new Date())
+  const minutes = minutesToday(rewards, today)
   const streak = currentStreak(rewards, today)
   const safe = doneToday(rewards, today)
 
@@ -164,6 +165,9 @@ function Streak({ rewards, onSongs }: { rewards: Rewards; onSongs: () => void })
         <Way coins={LESSON_COINS}>Finish a new lesson</Way>
         <Way coins={TUNING_COINS} done={rewards.tunedOn === today}>Tune all four strings</Way>
         <Way coins={streakBonus(safe ? streak : streak + 1)} done={safe}>Streak bonus, more each day up to {streakBonus(Infinity)}</Way>
+        <Way coins={TIME_COINS} done={minutes >= TIME_LIMIT}>
+          Every {TIME_STEP} minutes in UkeSync, up to {TIME_LIMIT} minutes a day. Today: {minutes}. This one does not count for the streak.
+        </Way>
       </Heading>
       <Calendar played={rewards.days} today={today} />
       <dl className="mt-4 grid grid-cols-3 gap-3 text-center text-ink">

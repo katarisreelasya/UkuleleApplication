@@ -1,0 +1,220 @@
+{
+  "parts": [
+    { "say": "Welcome! Let's get to know your ukulele, from one end to the other.", "show": { "kind": "parts" } },
+    { "say": "This is the headstock. It holds the four tuning pegs.", "show": { "kind": "parts", "part": "headstock" } },
+    { "say": "Each tuning peg makes one string tighter or looser.", "show": { "kind": "parts", "part": "pegs" } },
+    { "say": "The nut is the small strip where the headstock ends and the fretboard begins.", "show": { "kind": "parts", "part": "nut" } },
+    { "say": "Your hand goes around the neck, the long part.", "show": { "kind": "parts", "part": "neck" } },
+    { "say": "The metal lines across it are the frets. They change the notes.", "show": { "kind": "parts", "part": "frets" } },
+    { "say": "The sound hole lets the sound out.", "show": { "kind": "parts", "part": "hole" } },
+    { "say": "And the bridge holds the strings on the body. Now it is your turn to find them.", "show": { "kind": "parts", "part": "bridge" } }
+  ],
+  "hold": [
+    { "say": "Sit comfortably, with your back straight.", "show": { "kind": "hold", "focus": "sit" } },
+    { "say": "Keep your ukulele close to your body, resting against your chest.", "show": { "kind": "hold", "focus": "body" } },
+    { "say": "Your strumming forearm holds it there. Press gently.", "show": { "kind": "hold", "focus": "forearm" } },
+    { "say": "Your other hand goes around the neck, with the thumb behind it.", "show": { "kind": "hold", "focus": "neck" } },
+    { "say": "Relax your shoulders, and avoid holding the neck too tightly.", "show": { "kind": "hold", "focus": "shoulders" } },
+    { "say": "If you lean over and the neck drops down, your hand has to carry it. That is hard work.", "show": { "kind": "hold", "wrong": true } },
+    { "say": "Sit up, lift the neck a little, and it feels easy again.", "show": { "kind": "hold", "right": true }, "wait": 1 }
+  ],
+  "tune": [
+    { "say": "Tune your strings to G, C, E and A. We check each string on its own.", "show": { "kind": "tune", "string": 0, "from": null } },
+    { "say": "Pluck the G string. The needle is on the left, so it is too low. Tighten the peg slowly.", "show": { "kind": "tune", "string": 0, "from": -38 }, "pluck": 0 },
+    { "say": "Next, the C string. This one is too high, so loosen it a little.", "show": { "kind": "tune", "string": 1, "from": 32 }, "pluck": 1 },
+    { "say": "Then the E string.", "show": { "kind": "tune", "string": 2, "from": -22 }, "pluck": 2 },
+    { "say": "And last, the A string. Always adjust slowly.", "show": { "kind": "tune", "string": 3, "from": -28 }, "pluck": 3 },
+    { "say": "Pluck all four again to make sure. Tightening one string can change the others.", "show": { "kind": "tune", "string": 3, "from": 0 }, "play": { "chords": ["Open"], "pattern": "D-------", "bpm": 90 } }
+  ],
+  "strum": [
+    { "say": "Use your index finger to gently brush across all four strings.", "show": { "kind": "strum" } },
+    { "say": "A downstroke goes from the G string to the A string, towards the floor.", "show": { "kind": "strum" }, "play": { "chords": ["Open"], "pattern": "D---D---", "bpm": 70 } },
+    { "say": "An upstroke comes back, from the A string to the G string.", "show": { "kind": "strum" }, "play": { "chords": ["Open"], "pattern": "-U---U--", "bpm": 70 } },
+    { "say": "Now slowly: down, up, down, up. Keep your wrist relaxed, and the rhythm steady.", "show": { "kind": "strum" }, "play": { "chords": ["Open", "Open"], "pattern": "DUDUDUDU", "bpm": 60 } }
+  ],
+  "first-song": [
+    { "say": "Your first chord is C major. Ring finger, third fret of the A string.", "show": { "kind": "chord", "chord": "C" } },
+    { "say": "Strum down four times. That is one bar.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C"], "pattern": "D-D-D-D-", "bpm": 60 } },
+    { "say": "Four bars make your first song. Count one, two, three, four, and do not stop between the bars.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "C", "C", "C"], "pattern": "D-D-D-D-", "bpm": 80 } }
+  ],
+  "c-major": [
+    { "say": "Here is the fretboard. Find the A string, the one nearest the floor.", "show": { "kind": "chord", "chord": "C", "fingers": [], "string": 3 } },
+    { "say": "Place your ring finger on the third fret of the A string, just behind the metal.", "show": { "kind": "chord", "chord": "C" } },
+    { "say": "Keep the other strings open, and strum all four strings.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C"], "pattern": "D---D---", "bpm": 70 } },
+    { "say": "If a string buzzes, move your finger closer to the fret, and press a little more.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C"], "pattern": "D-D-D-D-", "bpm": 70 } }
+  ],
+  "a-minor": [
+    { "say": "Find the G string, the one nearest your chin.", "show": { "kind": "chord", "chord": "Am", "fingers": [], "string": 0 } },
+    { "say": "For A minor, place your middle finger on the second fret of the G string.", "show": { "kind": "chord", "chord": "Am" } },
+    { "say": "Keep the other three strings open. Now strum.", "show": { "kind": "chord", "chord": "Am" }, "play": { "chords": ["Am"], "pattern": "D-D-D-D-", "bpm": 60 } },
+    { "say": "Listen to C, and then to A minor. The second one sounds softer, and a little sad.", "show": { "kind": "chord", "chord": "Am" }, "play": { "chords": ["C", "Am"], "pattern": "D---D---", "bpm": 70 } }
+  ],
+  "f-major": [
+    { "say": "Place your index finger on the first fret of the E string.", "show": { "kind": "chord", "chord": "F", "fingers": [1] } },
+    { "say": "Then your middle finger on the second fret of the G string.", "show": { "kind": "chord", "chord": "F" } },
+    { "say": "Curve both fingers, so the C and A strings ring freely. Now strum all four strings.", "show": { "kind": "chord", "chord": "F" }, "play": { "chords": ["F"], "pattern": "D-D-D-D-", "bpm": 60 } },
+    { "say": "Now change from C to F. Lift your ring finger, and put the other two down together.", "show": { "kind": "chord", "chord": "F" }, "play": { "chords": ["C", "F", "C", "F"], "pattern": "D---D---", "bpm": 80 } }
+  ],
+  "beats": [
+    { "say": "Most songs count four beats, again and again: one, two, three, four.", "show": { "kind": "strum" }, "play": { "chords": ["Lift"], "pattern": "--------", "bpm": 60 } },
+    { "say": "Strum on beats one and three. Rest on two and four.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D---D---", "bpm": 60 } },
+    { "say": "Keep your hand moving gently, even when you are not strumming. That keeps you in time.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D---D---", "bpm": 80 } }
+  ],
+  "g-major": [
+    { "say": "G major uses three fingers. Place your index finger on the C string, second fret.", "show": { "kind": "chord", "chord": "G", "fingers": [1] } },
+    { "say": "Your middle finger goes on the A string, second fret.", "show": { "kind": "chord", "chord": "G", "fingers": [1, 2] } },
+    { "say": "And your ring finger on the E string, third fret. They make a small triangle.", "show": { "kind": "chord", "chord": "G" } },
+    { "say": "Keep the G string open, and strum all four strings.", "show": { "kind": "chord", "chord": "G" }, "play": { "chords": ["G", "G"], "pattern": "D-D-D-D-", "bpm": 60 } }
+  ],
+  "progression": [
+    { "say": "Let's combine everything! Start with C.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C"], "pattern": "D-------", "bpm": 100 } },
+    { "say": "Then A minor.", "show": { "kind": "chord", "chord": "Am" }, "play": { "chords": ["Am"], "pattern": "D-------", "bpm": 100 } },
+    { "say": "F. Your middle finger stays where it is.", "show": { "kind": "chord", "chord": "F" }, "play": { "chords": ["F"], "pattern": "D-------", "bpm": 100 } },
+    { "say": "And G major.", "show": { "kind": "chord", "chord": "G" }, "play": { "chords": ["G"], "pattern": "D-------", "bpm": 100 } },
+    { "say": "Spend four beats on each chord. Start slowly, and think about smooth changes.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-D-D-D-", "bpm": 80 } }
+  ],
+  "first-steps-jam": [
+    { "say": "You can play your first song with a band. It needs only C, and open strings.", "show": { "kind": "chord", "chord": "C" } },
+    { "say": "Start with four downstrokes on C, then four on the open strings.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Open"], "pattern": "D-D-D-D-", "bpm": 65, "backing": "easy" } },
+    { "say": "Then the upstrokes join in: down, up, down, up.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Open"], "pattern": "DUDUDUDU", "bpm": 65, "backing": "easy" } },
+    { "say": "The band counts you in. If you miss a strum, just join in again.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "four-chord-stroll": [
+    { "say": "Here are your four chords as a song. It starts calmly, with strums on one and three.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D---D---", "bpm": 80, "backing": "easy" } },
+    { "say": "Then it picks up: four downstrokes, and one upstroke at the end of the bar.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-D-D-DU", "bpm": 80, "backing": "easy" } },
+    { "say": "The last upstroke is your moment to change. Now play it with the band.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "upstrokes": [
+    { "say": "A downstroke goes from the G string to the A string.", "show": { "kind": "strum" }, "play": { "chords": ["Open"], "pattern": "D---D---", "bpm": 70 } },
+    { "say": "An upstroke starts at the A string, and comes back to G. Relax your wrist.", "show": { "kind": "strum" }, "play": { "chords": ["Open"], "pattern": "U---U---", "bpm": 70 } },
+    { "say": "Now four in a bar. Brush gently, with the soft side of your fingertip.", "show": { "kind": "strum" }, "play": { "chords": ["Open", "Open"], "pattern": "U-U-U-U-", "bpm": 60 } },
+    { "say": "Do not pull at the strings. Light and even is what you want.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "U-U-U-U-", "bpm": 70 } }
+  ],
+  "upstroke-patterns": [
+    { "say": "Count one and two and. Go down on the numbers, and up on every and.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DUDUDUDU", "bpm": 60 } },
+    { "say": "In the next pattern, your hand misses the strings on beats two and four. It still goes down.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DU-UDU-U", "bpm": 55 } },
+    { "say": "Make the upstroke after the gap a little stronger, and never stop your hand.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DU-UDU-U", "bpm": 65 } }
+  ],
+  "upstroke-jam": [
+    { "say": "This is the Upstroke Rhythm Jam. The chords are C, A minor, F and G.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-------", "bpm": 120 } },
+    { "say": "Every chord gets four downstrokes and four upstrokes.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "DUDUDUDU", "bpm": 70, "backing": "jam" } },
+    { "say": "Change on the last upstroke of each bar, and keep your hand swinging.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "a-major": [
+    { "say": "A major takes two fingers. Place your index finger on the C string, first fret.", "show": { "kind": "chord", "chord": "A", "fingers": [1] } },
+    { "say": "Your middle finger goes on the G string, second fret.", "show": { "kind": "chord", "chord": "A" } },
+    { "say": "The E and A strings stay open. Strum all four strings.", "show": { "kind": "chord", "chord": "A" }, "play": { "chords": ["A"], "pattern": "D-D-D-D-", "bpm": 60 } },
+    { "say": "Pluck them one by one as well. Every string should ring.", "show": { "kind": "chord", "chord": "A" }, "play": { "chords": ["A"], "pattern": "D-------", "bpm": 60, "pick": "steps" } }
+  ],
+  "e-minor": [
+    { "say": "E minor looks like a staircase. Index finger on the A string, second fret.", "show": { "kind": "chord", "chord": "Em", "fingers": [1] } },
+    { "say": "Middle finger on the E string, third fret.", "show": { "kind": "chord", "chord": "Em", "fingers": [1, 2] } },
+    { "say": "Ring finger on the C string, fourth fret. The G string stays open.", "show": { "kind": "chord", "chord": "Em" } },
+    { "say": "Strum all four strings, and listen to its darker sound.", "show": { "kind": "chord", "chord": "Em" }, "play": { "chords": ["Em", "Em"], "pattern": "D-D-D-D-", "bpm": 60 } }
+  ],
+  "a-to-em": [
+    { "say": "Start on A major.", "show": { "kind": "chord", "chord": "A" }, "play": { "chords": ["A"], "pattern": "D-D-D-D-", "bpm": 70 } },
+    { "say": "Lift both fingers just a little, and set down the E minor staircase: index, middle, ring.", "show": { "kind": "chord", "chord": "Em" }, "play": { "chords": ["Em"], "pattern": "D-D-D-D-", "bpm": 70 } },
+    { "say": "Slowly, one bar of each. Do not stop the beat when you change.", "show": { "kind": "chord", "chord": "A" }, "play": { "chords": ["A", "Em", "A", "Em"], "pattern": "D-D-D-D-", "bpm": 65 } }
+  ],
+  "two-chord-journey": [
+    { "say": "Two Chord Journey goes between A major and E minor.", "show": { "kind": "chord", "chord": "A" } },
+    { "say": "Strum down, down, up, up. One stroke on each beat.", "show": { "kind": "strum" }, "play": { "chords": ["A", "A"], "pattern": "D-D-U-U-", "bpm": 65 } },
+    { "say": "Now with the band. Listen for the change at the end of every bar.", "show": { "kind": "chord", "chord": "A" }, "play": { "chords": ["A", "Em", "A", "Em"], "pattern": "D-D-U-U-", "bpm": 65, "backing": "easy" } }
+  ],
+  "three-four": [
+    { "say": "In three four time, each bar has only three beats: one, two, three.", "show": { "kind": "strum" }, "play": { "chords": ["Lift", "Lift"], "pattern": "------", "bpm": 70, "meter": "3/4" } },
+    { "say": "Strum down on every beat, and make the first one a little stronger.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D-D-D-", "bpm": 70, "meter": "3/4" } },
+    { "say": "Go straight from three back to one. It feels like a waltz.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "C", "Am"], "pattern": "D-D-D-", "bpm": 85, "meter": "3/4" } }
+  ],
+  "six-eight": [
+    { "say": "In six eight time you count to six, in two groups of three.", "show": { "kind": "strum" }, "play": { "chords": ["Lift", "Lift"], "pattern": "------", "bpm": 75, "meter": "6/8" } },
+    { "say": "Strum on one and on four. Let the strings ring in between.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D--D--", "bpm": 75, "meter": "6/8" } },
+    { "say": "It rocks gently from side to side, like a boat.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "C", "Am"], "pattern": "D--D--", "bpm": 85, "meter": "6/8" } }
+  ],
+  "waltz-and-flow": [
+    { "say": "Here are four chords in three four time. Count one, two, three.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "Am", "F"], "pattern": "D-D-D-", "bpm": 85, "meter": "3/4", "backing": "waltz" } },
+    { "say": "And here they are in six eight time. The chords are the same, but the feeling is new.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "Am", "F"], "pattern": "D--D--", "bpm": 85, "meter": "6/8", "backing": "flow" } },
+    { "say": "Play both. Then see if you can tell them apart just by listening.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "island-strum": [
+    { "say": "The island strum starts with a downstroke on one.", "show": { "kind": "strum" }, "play": { "chords": ["C"], "pattern": "D-------", "bpm": 55 } },
+    { "say": "On two, play down and up.", "show": { "kind": "strum" }, "play": { "chords": ["C"], "pattern": "D-DU----", "bpm": 55 } },
+    { "say": "On three, your hand goes down and misses the strings. Then up, down, up.", "show": { "kind": "strum" }, "play": { "chords": ["C"], "pattern": "D-DU-UDU", "bpm": 45 } },
+    { "say": "Down, down up, up down up. Keep your hand swinging all the time.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C", "C"], "pattern": "D-DU-UDU", "bpm": 65 } }
+  ],
+  "d-major": [
+    { "say": "D major puts three fingers in the second fret. Index finger on the G string.", "show": { "kind": "chord", "chord": "D", "fingers": [1] } },
+    { "say": "Middle finger on the C string.", "show": { "kind": "chord", "chord": "D", "fingers": [1, 2] } },
+    { "say": "And ring finger on the E string. The A string stays open.", "show": { "kind": "chord", "chord": "D" } },
+    { "say": "Pluck each string alone, to check that it is clear.", "show": { "kind": "chord", "chord": "D" }, "play": { "chords": ["D"], "pattern": "D-------", "bpm": 60, "pick": "steps" } },
+    { "say": "Then strum all four.", "show": { "kind": "chord", "chord": "D" }, "play": { "chords": ["D"], "pattern": "D-D-D-D-", "bpm": 60 } }
+  ],
+  "island-breeze": [
+    { "say": "Island Breeze uses C, G, D and A minor.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "D", "Am"], "pattern": "D-------", "bpm": 120 } },
+    { "say": "Each chord gets one island strum: down, down up, up down up.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "D", "Am"], "pattern": "D-DU-UDU", "bpm": 65, "backing": "island" } },
+    { "say": "Change on the last upstroke, and let the rhythm carry you.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "swing": [
+    { "say": "These are even strums. Every stroke has the same length.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DUDUDUDU", "bpm": 75 } },
+    { "say": "Now the downstroke is long, and the upstroke is short. That is swing.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DUDUDUDU", "bpm": 75, "swing": true } },
+    { "say": "Long, short, long, short. The beat stays steady, only the upstroke comes later.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DUDUDUDU", "bpm": 75, "swing": true, "backing": "swing" } }
+  ],
+  "g-minor": [
+    { "say": "For G minor, start with your index finger on the A string, first fret.", "show": { "kind": "chord", "chord": "Gm", "fingers": [1] } },
+    { "say": "Middle finger on the C string, second fret.", "show": { "kind": "chord", "chord": "Gm", "fingers": [1, 2] } },
+    { "say": "Ring finger on the E string, third fret. The G string stays open.", "show": { "kind": "chord", "chord": "Gm" } },
+    { "say": "Listen to G major, and then to G minor. One finger makes all the difference.", "show": { "kind": "chord", "chord": "Gm" }, "play": { "chords": ["G", "Gm"], "pattern": "D---D---", "bpm": 70 } }
+  ],
+  "d-to-gm": [
+    { "say": "Start on D major, with three fingers in the second fret.", "show": { "kind": "chord", "chord": "D" }, "play": { "chords": ["D"], "pattern": "D-D-D-D-", "bpm": 70 } },
+    { "say": "Keep your middle finger where it is. The other two move around it, to G minor.", "show": { "kind": "chord", "chord": "Gm" }, "play": { "chords": ["Gm"], "pattern": "D-D-D-D-", "bpm": 70 } },
+    { "say": "Four downstrokes on each chord. Keep that middle finger down.", "show": { "kind": "chord", "chord": "D" }, "play": { "chords": ["D", "Gm", "D", "Gm"], "pattern": "D-D-D-D-", "bpm": 70 } }
+  ],
+  "swinging-sunset": [
+    { "say": "Swinging Sunset goes between D and G minor.", "show": { "kind": "chord", "chord": "D" } },
+    { "say": "Use the swing feel: long, short, long, short.", "show": { "kind": "chord", "chord": "D" }, "play": { "chords": ["D", "Gm", "D", "Gm"], "pattern": "DUDUDUDU", "bpm": 75, "swing": true, "backing": "swing" } },
+    { "say": "Relax, and let the upstrokes come late. The drums will help you.", "show": { "kind": "chord", "chord": "D" } }
+  ],
+  "rock-downs": [
+    { "say": "Rock starts with strong, even downstrokes. One on each beat.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D-D-D-D-", "bpm": 80 } },
+    { "say": "Let your wrist drop with a little weight. Keep your shoulder loose.", "show": { "kind": "strum" } },
+    { "say": "With the drums, lean into beats two and four.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D-D-D-D-", "bpm": 85, "backing": "rock" } }
+  ],
+  "rock-pattern": [
+    { "say": "The rock pattern starts with one downstroke.", "show": { "kind": "strum" }, "play": { "chords": ["C"], "pattern": "D-------", "bpm": 70 } },
+    { "say": "Then down up, down up, and a strong downstroke on four.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D-DUDUD-", "bpm": 60 } },
+    { "say": "Count one, two and, three and, four. Now with the drums.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "D-DUDUD-", "bpm": 80, "backing": "rock" } }
+  ],
+  "rock-changes": [
+    { "say": "Take C, F, G and A minor. First, four downstrokes on each.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "F", "G", "Am"], "pattern": "D-D-D-D-", "bpm": 85 } },
+    { "say": "Then use the rock pattern. There is a short gap after beat four, and that is when you move.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "F", "G", "Am"], "pattern": "D-DUDUD-", "bpm": 80 } }
+  ],
+  "rock-it": [
+    { "say": "Rock It! has the same four chords, but it is faster.", "show": { "kind": "chord", "chord": "C" } },
+    { "say": "Listen to the drums, and hit the first beat of every bar.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "F", "G", "Am"], "pattern": "D-DUDUD-", "bpm": 90, "backing": "rock" } },
+    { "say": "Start slower if you like. Have fun, and play it with energy.", "show": { "kind": "chord", "chord": "C" } }
+  ],
+  "finger-for-each": [
+    { "say": "In fingerpicking, every finger has its own string. The thumb plays the G string.", "show": { "kind": "chord", "chord": "Open", "string": 0 } },
+    { "say": "Your index finger plays the C string.", "show": { "kind": "chord", "chord": "Open", "string": 1 } },
+    { "say": "Your middle finger plays the E string.", "show": { "kind": "chord", "chord": "Open", "string": 2 } },
+    { "say": "And your ring finger plays the A string.", "show": { "kind": "chord", "chord": "Open", "string": 3 } },
+    { "say": "Thumb, index, middle, ring. Keep your hand still, and let only the fingers move.", "show": { "kind": "chord", "chord": "Open" }, "play": { "chords": ["Open", "Open"], "pattern": "D-------", "bpm": 60, "pick": "steps" } }
+  ],
+  "thumb-one-two-three": [
+    { "say": "Hold C, and pluck the strings in order: thumb, one, two, three.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C"], "pattern": "D-------", "bpm": 55, "pick": "steps" } },
+    { "say": "Keep your chord finger down, so that the notes ring into each other.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "C"], "pattern": "D-------", "bpm": 70, "pick": "steps" } },
+    { "say": "Go straight from your ring finger back to the thumb, without a pause.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "C"], "pattern": "D-------", "bpm": 80, "pick": "steps" } }
+  ],
+  "picked-progression": [
+    { "say": "The picking hand always does the same. Only the chords change.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-------", "bpm": 90, "pick": "steps" } },
+    { "say": "The thumb plays first, so place the finger on the G string first.", "show": { "kind": "chord", "chord": "Am", "string": 0 } },
+    { "say": "Play the pattern three times on each chord before you change.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "C", "C", "Am"], "pattern": "D-------", "bpm": 100, "pick": "steps" } }
+  ],
+  "magic-strings": [
+    { "say": "Magic Strings is slow and gentle. Pick one bar of each chord.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-------", "bpm": 80, "pick": "steps", "backing": "strings" } },
+    { "say": "Curve your fingers, so that no string is muted by accident.", "show": { "kind": "chord", "chord": "G" } },
+    { "say": "Let every note ring. This is the last song of the course, so enjoy it.", "show": { "kind": "chord", "chord": "C" } }
+  ]
+}

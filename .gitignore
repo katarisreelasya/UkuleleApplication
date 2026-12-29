@@ -8,6 +8,9 @@ dist/
 # Uploaded songs, databases and generated demo audio stay on this machine
 data/
 
+# Recorded here with the Windows voice: scripts/make_voice.py
+frontend/public/voice/
+
 # Your own test recordings: audio is private, the .lab labels are committed
 evaluation/recordings/*
 !evaluation/recordings/*.lab

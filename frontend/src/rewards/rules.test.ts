@@ -138,6 +138,21 @@ describe('two browsers', () => {
     expect(merge(monday, NOTHING_YET)).toEqual(monday)
     expect(merge(NOTHING_YET, monday)).toEqual(monday)
   })
+  it('pays for every five minutes, up to an hour a day, without counting it for the streak', () => {
+    let r = NOTHING_YET
+    const paid: number[] = []
+    for (let minute = 1; minute <= 70; minute++) {
+      const { rewards, gains } = earn(r, { kind: 'time' }, '2026-07-01')
+      r = rewards
+      if (gains.length) paid.push(minute)
+    }
+    expect(paid).toEqual([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60])
+    expect([r.coins, r.earned, r.timeMinutes, r.streak, r.days]).toEqual([60, 60, 60, 0, []])
+    const next = earn(r, { kind: 'time' }, '2026-07-02').rewards
+    expect([next.timeOn, next.timeMinutes, next.coins]).toEqual(['2026-07-02', 1, 60])
+    expect(merge(r, next)).toMatchObject({ timeOn: '2026-07-02', timeMinutes: 1, coins: 60 })
+    expect(parseRewards(JSON.stringify(r)).timeMinutes).toBe(60)
+  })
   it('keeps ratings of 1 to 5, and the first browser’s choice', () => {
     const [ours, theirs] = ([{ a: 5 }, { a: 2, b: 1 }] as Record<string, number>[]).map((songRatings) => ({ ...NOTHING_YET, songRatings }))
     expect(merge(ours, theirs).songRatings).toEqual({ a: 5 })

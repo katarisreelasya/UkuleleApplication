@@ -1,9 +1,11 @@
+import type { Backing } from '../band'
 import type { Stroke } from '../types'
+import type { Meter } from './meter'
 
-export type Exercise = { bpm: number } & (
+export type Exercise = { bpm: number; meter?: Meter; swing?: boolean; backing?: Backing } & (
   | { kind: 'strings' }
-  /** One bar of each chord */
-  | { kind: 'strum'; chords: string[]; pattern: Stroke[] }
+  /** One bar of each chord. `patterns` gives bars a pattern of their own. */
+  | { kind: 'strum'; chords: string[]; pattern: Stroke[]; patterns?: Stroke[][] }
   | { kind: 'pick'; chords: string[]; pattern: string }
   /** One [string, fret] per beat, or null to let the last note ring. Strings 0-3 are G C E A */
   | { kind: 'tune'; notes: ([number, number] | null)[] }

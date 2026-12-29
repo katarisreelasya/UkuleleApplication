@@ -49,6 +49,9 @@ def main() -> int:
         print(f"Missing: {', '.join(missing)}. See README.md.")
         return 1
 
+    if sys.platform == "win32":  # records only what is missing or reworded, and the app works without it
+        subprocess.run([sys.executable, "scripts/make_voice.py"], cwd=ROOT)
+
     commands = {
         "api": [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", "8000"],
         "worker": [sys.executable, "-m", "huey.bin.huey_consumer", "backend.tasks.huey"],

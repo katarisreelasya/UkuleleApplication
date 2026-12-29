@@ -6,6 +6,9 @@ export const TUNING_COINS = 5 // once a day
 export const PRACTICE_COINS = 10 // for each of the day's exercises
 export const SET_COINS = 15 // extra for finishing all of them
 export const PLAY_COINS = 10 // once a day, for a minute of playing along with songs or lessons
+export const TIME_STEP = 5 // minutes in UkeSync that are paid for together
+export const TIME_COINS = 5 // for each of those
+export const TIME_LIMIT = 60 // minutes a day that are paid for
 const STREAK_STEP = 5 // coins per day of streak, paid on the first activity of the day
 const STREAK_FULL = 7 // days until that bonus stops growing
 
@@ -30,6 +33,9 @@ export interface Rewards {
   tunedOn: string | null
   /** Last day that playing along was paid for */
   playedOn: string | null
+  /** Last day that time in UkeSync was counted, and its whole minutes, up to TIME_LIMIT */
+  timeOn: string | null
+  timeMinutes: number
   /** Lessons already paid for, so unticking and ticking one again earns nothing */
   lessons: string[]
   /** Last day with a finished exercise, and the exercises finished that day */
@@ -56,7 +62,7 @@ export interface Rewards {
 }
 
 export const NOTHING_YET: Rewards = {
-  name: '', days: [], coins: 0, earned: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, playedOn: null, lessons: [],
+  name: '', days: [], coins: 0, earned: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, playedOn: null, timeOn: null, timeMinutes: 0, lessons: [],
   practisedOn: null, practised: [], favourites: [], favouriteSongs: [], songRatings: {}, exercises: 0, changes: 0, songMinutes: 0, fullDays: [], sets: 0, tunings: 0, owned: [], using: DEFAULTS,
 }
 
@@ -74,6 +80,8 @@ export type Activity =
   | { kind: 'practice'; id: string; setSize: number; changes?: boolean }
   /** One minute of playing along */
   | { kind: 'play'; song: boolean }
+  /** One minute with UkeSync open and in use */
+  | { kind: 'time' }
 
 export interface Gain {
   reason: string
@@ -117,10 +125,25 @@ export const doneToday = (r: Rewards, today: string) => r.lastDay !== null && da
 export const practisedToday = (r: Rewards, today: string) =>
   r.practisedOn && daysBetween(r.practisedOn, today) <= 0 ? r.practised : []
 
+/** Minutes in UkeSync counted so far today */
+export const minutesToday = (r: Rewards, today: string) => (r.timeOn && daysBetween(r.timeOn, today) <= 0 ? r.timeMinutes : 0)
+
 /** Work out what an activity earns. An activity already paid for earns nothing and changes nothing. */
 export function earn(r: Rewards, activity: Activity, today: string): { rewards: Rewards; gains: Gain[] } {
   const gains: Gain[] = []
   const next = { ...r }
+  if (activity.kind === 'time') {
+    const minutes = minutesToday(r, today) + 1
+    if (minutes > TIME_LIMIT) return { rewards: r, gains }
+    if (minutes === 1) next.timeOn = today
+    next.timeMinutes = minutes
+    if (minutes % TIME_STEP === 0) {
+      gains.push({ reason: `${minutes} minutes in UkeSync today`, coins: TIME_COINS })
+      next.coins += TIME_COINS
+      next.earned += TIME_COINS
+    }
+    return { rewards: next, gains } // being here is not playing, so it does not count for the streak
+  }
   if (activity.kind === 'lesson') {
     if (r.lessons.includes(activity.id)) return { rewards: r, gains }
     next.lessons = [...r.lessons, activity.id]
@@ -200,6 +223,7 @@ export function merge(a: Rewards, b: Rewards): Rewards {
   const earned = most('earned')
   const spent = ITEMS.filter((i) => owned.includes(i.id)).reduce((sum, i) => sum + i.price, 0)
   const practisedOn = later(a.practisedOn, b.practisedOn)
+  const timeOn = later(a.timeOn, b.timeOn)
   return settle({
     name: a.name || b.name,
     days: union(a.days, b.days),
@@ -210,6 +234,8 @@ export function merge(a: Rewards, b: Rewards): Rewards {
     lastDay: null,
     tunedOn: later(a.tunedOn, b.tunedOn),
     playedOn: later(a.playedOn, b.playedOn),
+    timeOn,
+    timeMinutes: Math.max(...[a, b].map((r) => (r.timeOn === timeOn ? r.timeMinutes : 0))),
     lessons: union(a.lessons, b.lessons),
     practisedOn,
     practised: union(a.practisedOn === practisedOn ? a.practised : [], b.practisedOn === practisedOn ? b.practised : []),
@@ -252,6 +278,8 @@ export function parseRewards(text: string | null): Rewards {
       lastDay,
       tunedOn: day(saved.tunedOn),
       playedOn: day(saved.playedOn),
+      timeOn: day(saved.timeOn),
+      timeMinutes: Math.min(TIME_LIMIT, count(saved.timeMinutes)),
       lessons: names(saved.lessons),
       practisedOn: day(saved.practisedOn),
       practised: names(saved.practised),

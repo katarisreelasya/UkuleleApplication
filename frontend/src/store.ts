@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { Loop, TabNote } from './types'
 
 export type Mode = 'strum' | 'tune'
+export const RATES = [0.5, 0.75, 1]
 
 interface PlayerState {
   mode: Mode
@@ -23,6 +24,10 @@ interface PlayerState {
   metronome: boolean
   /** Play the lesson on UkeSync's own ukulele, along with the song */
   guide: boolean
+  /** A voice says each fret of the tune just before its note */
+  sayFrets: boolean
+  /** What it says along with the song, and when. Empty while it has nothing to say. */
+  calls: { at: number; sounds: AudioBuffer[] }[]
   songVolume: number
   leftHanded: boolean
   /** The song has loaded and can be played */
@@ -38,7 +43,7 @@ const LEFT_HANDED_KEY = 'ukesync-left-handed'
 
 /** What a lesson starts from. Preferences such as speed carry over between songs. */
 export const AT_REST = {
-  active: -1, slot: -1, note: -1, time: 0, playing: false, counting: 0, loop: null, ready: false,
+  active: -1, slot: -1, note: -1, time: 0, playing: false, counting: 0, loop: null, ready: false, calls: [],
   toggle: () => {},
   seek: () => {}, pause: () => {}, now: () => 0,
 }
@@ -51,6 +56,7 @@ export const usePlayer = create<PlayerState>(() => ({
   countIn: true,
   metronome: false,
   guide: false,
+  sayFrets: true,
   songVolume: 1,
   leftHanded: localStorage.getItem(LEFT_HANDED_KEY) === 'yes',
 }))

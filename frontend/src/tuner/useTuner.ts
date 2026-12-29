@@ -14,6 +14,15 @@ export interface Reading {
   cents: number
 }
 
+/** Why a microphone could not be opened, in plain words */
+export function micProblem(e: unknown) {
+  if (!navigator.mediaDevices) return 'This browser cannot use a microphone here.'
+  const { name } = e as DOMException
+  return name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the browser’s site settings, then try again.'
+    : name === 'NotFoundError' ? 'No microphone was found. Plug one in, then try again.'
+    : 'The microphone could not be started. Another app may be using it.'
+}
+
 export function useTuner() {
   const [listening, setListening] = useState(false)
   const [error, setError] = useState('')
@@ -43,7 +52,6 @@ export function useTuner() {
   async function start() {
     setError('')
     const ctx = audioContext()
-    if (!navigator.mediaDevices) return setError('This browser cannot use a microphone here.')
     try {
       // The usual call-quality clean-up mangles a ringing string
       const mic = await navigator.mediaDevices.getUserMedia({
@@ -54,12 +62,7 @@ export function useTuner() {
       stream.current = mic
       setListening(true)
     } catch (e) {
-      const name = (e as DOMException).name
-      setError(
-        name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the browser’s site settings, then try again.'
-          : name === 'NotFoundError' ? 'No microphone was found. Plug one in, then try again.'
-          : 'The microphone could not be started. Another app may be using it.',
-      )
+      setError(micProblem(e))
     }
   }
 

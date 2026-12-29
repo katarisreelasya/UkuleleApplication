@@ -14,6 +14,7 @@ import { Learn } from './learn/Learn'
 import { FAVOURITES_DRILL } from './practice/exercises'
 import { PracticePage } from './practice/PracticePage'
 import { Profile } from './rewards/Profile'
+import { countActiveTime } from './rewards/activeTime'
 import { Counters, RewardBar, RewardMessage } from './rewards/RewardBar'
 import { RewardsPage } from './rewards/RewardsPage'
 import { FINISHES } from './rewards/shop'
@@ -81,6 +82,8 @@ export function App() {
     if (to === 'songs') setVisit((n) => n + 1)
     go(to)
   }
+
+  useEffect(countActiveTime, [])
 
   // Keep trying until the API answers, then load everything once.
   useEffect(() => {
@@ -177,7 +180,7 @@ export function App() {
             onSong={(id) => go('songs', id)}
           />
         )}
-        {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onUpload={() => go('songs')} />}
+        {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onOpen={(id) => go('learn', id)} onUpload={() => go('songs')} />}
         {view === 'practice' && (
           <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
         )}
