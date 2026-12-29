@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Uploaded songs, databases and generated demo audio stay on this machine
+data/
+
+# Your own test recordings: audio is private, the .lab labels are committed
+evaluation/recordings/*
+!evaluation/recordings/*.lab
+!evaluation/recordings/README.md

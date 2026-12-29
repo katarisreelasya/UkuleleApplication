@@ -1,0 +1,38 @@
+{
+  "synthetic": {
+    "average": {
+      "majmin": 0.9464,
+      "sevenths": 0.9288
+    },
+    "files": {
+      "c-major": {
+        "majmin": 0.9928,
+        "sevenths": 0.9928
+      },
+      "g-major-fast": {
+        "majmin": 0.9883,
+        "sevenths": 0.9883
+      },
+      "d-minor-slow": {
+        "majmin": 0.9944,
+        "sevenths": 0.9944
+      },
+      "barre-chords": {
+        "majmin": 0.9931,
+        "sevenths": 0.9931
+      },
+      "two-beat-changes": {
+        "majmin": 0.9214,
+        "sevenths": 0.9214
+      },
+      "noisy-and-flat": {
+        "majmin": 0.7407,
+        "sevenths": 0.6176
+      },
+      "with-a-rest": {
+        "majmin": 0.9941,
+        "sevenths": 0.9941
+      }
+    }
+  }
+}

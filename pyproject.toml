@@ -1,0 +1,33 @@
+[project]
+name = "ukesync"
+version = "0.1.0"
+description = "Turn a song into a ukulele chord lesson"
+# Basic Pitch (step 8) supports nothing newer than 3.11.
+requires-python = "==3.11.*"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
+    "sqlalchemy",
+    "huey",
+    "librosa",
+    "soundfile",
+    "numpy",
+    "scipy",
+    "basic-pitch",
+    "onnxruntime",
+    # resampy, used by Basic Pitch, still imports pkg_resources
+    "setuptools<81",
+]
+
+[dependency-groups]
+dev = ["pytest", "httpx", "mir_eval"]
+
+[tool.uv]
+package = false
+# Basic Pitch asks for TensorFlow on 3.11, but its ONNX model runs without it.
+override-dependencies = ["tensorflow ; sys_platform == 'never'"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

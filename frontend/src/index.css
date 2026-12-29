@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #e4f0ec;
+  --color-panel: #ffffff;
+  --color-line: #c6d8d1;
+  --color-ink: #11241f;
+  --color-muted: #48605a;
+  --color-palm: #0f5c4c;
+  --color-palm-soft: #cfe6dd;
+  --color-alert: #a92f22;
+
+  /* The stage: where the music is shown */
+  --color-stage: #0b332b;
+  --color-stage-line: #1f5548;
+  --color-stage-text: #f4f8f1;
+  --color-stage-muted: #a9c9be;
+  --color-sun: #f7bd1a;
+
+  /* One colour per finger of the fretting hand, used everywhere a finger is shown */
+  --color-index: #f7bd1a;
+  --color-middle: #17907a;
+  --color-ring: #dc4631;
+  --color-little: #7a5ad6;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-little);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-panel px-4 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,transform] duration-150 hover:border-palm active:scale-95 disabled:cursor-default disabled:opacity-45 disabled:hover:border-line disabled:active:scale-100;
+  }
+  .button[aria-pressed='true'] {
+    @apply border-palm bg-palm text-white;
+  }
+  .button-primary {
+    @apply border-sun bg-sun font-semibold text-ink hover:border-ink;
+  }
+  .stage {
+    @apply rounded-3xl bg-stage text-stage-text;
+  }
+  .stage .button {
+    @apply border-stage-line bg-transparent text-stage-text hover:border-stage-muted;
+  }
+  .stage .button[aria-pressed='true'] {
+    @apply border-sun bg-sun text-ink;
+  }
+  .stage .button-primary {
+    @apply border-sun bg-sun text-ink hover:border-stage-text;
+  }
+  .stage :focus-visible {
+    outline-color: var(--color-sun);
+  }
+  .panel {
+    @apply rounded-3xl border border-line bg-panel;
+  }
+}
+
+/* A plucked string: wide at first, dying away */
+@keyframes ring {
+  0% { transform: translateY(0); }
+  8% { transform: translateY(3.4px); }
+  18% { transform: translateY(-3px); }
+  28% { transform: translateY(2.5px); }
+  40% { transform: translateY(-1.9px); }
+  54% { transform: translateY(1.3px); }
+  70% { transform: translateY(-0.7px); }
+  100% { transform: translateY(0); }
+}
+.ringing {
+  animation: ring 420ms linear;
+}
+
+/* A note drifting off when the chord changes */
+@keyframes drift {
+  from { opacity: 0.95; transform: translate(0, 0) rotate(0); }
+  to { opacity: 0; transform: translate(var(--dx), -110px) rotate(var(--turn)); }
+}
+.drifting {
+  animation: drift 1300ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing { animation: none; }
+  .drifting { display: none; }
+}
