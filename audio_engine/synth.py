@@ -38,6 +38,49 @@ def render_picked(
     return (audio / np.abs(audio).max() * 0.8).astype(np.float32)
 
 
+def render_line(
+    notes: list[tuple[float, int, int | None]], sr: int = 22050, seed: int = 0, noise: float = 0.0
+) -> np.ndarray:
+    """Play (seconds, midi, slide to) notes in turn. A slide keeps ringing while its pitch moves."""
+    rng = np.random.default_rng(seed)
+    parts = []
+    for seconds, midi, to in notes:
+        size = int(seconds * sr)
+        t = np.arange(size) / sr
+        pitch = np.full(size, float(midi))
+        if to is not None:
+            pitch += (to - midi) * np.clip((t - 0.12) / 0.1, 0, 1)
+        phase = 2 * np.pi * np.cumsum(440 * 2 ** ((pitch - 69) / 12)) / sr
+        tone = sum(np.sin(k * phase) * np.exp(-t * (2 + 2 * k)) / k for k in range(1, 7))
+        tone[: sr // 100] += rng.uniform(-1, 1, min(size, sr // 100))[:size]  # the nail on the string
+        fade = min(size, sr // 50)
+        tone[size - fade :] *= np.linspace(1, 0, fade)
+        parts.append(tone)
+    audio = np.concatenate(parts + [np.zeros(sr // 3)])
+    audio += noise * rng.standard_normal(len(audio))
+    return (audio / np.abs(audio).max() * 0.8).astype(np.float32)
+
+
+def render_sung(
+    notes: list[tuple[float, float, int]], sr: int = 22050, vibrato: float = 0.3
+) -> np.ndarray:
+    """Sing (start, end, midi) notes: gliding between them, with vibrato on the long ones."""
+    size = int((max(end for _, end, _ in notes) + 0.3) * sr)
+    audio = np.zeros(size)
+    last = None
+    for start, end, midi in notes:
+        at = int(start * sr)
+        t = np.arange(int((end - start) * sr)) / sr
+        pitch = midi + vibrato * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - 0.2) / 0.2, 0, 1)
+        if last is not None:
+            pitch = pitch + (last - midi) * np.exp(-t / 0.025)
+        phase = 2 * np.pi * np.cumsum(440 * 2 ** ((pitch - 69) / 12)) / sr
+        tone = sum(np.sin(k * phase) / k for k in range(1, 9))
+        audio[at : at + len(t)] += tone * np.minimum(1, t / 0.04) * np.minimum(1, (t[-1] - t) / 0.05)
+        last = midi
+    return (audio / np.abs(audio).max() * 0.8).astype(np.float32)
+
+
 def render(
     progression: list[tuple[str, int]],
     bpm: float,

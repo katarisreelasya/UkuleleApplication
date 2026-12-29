@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { activeEventIndex, createCue, formatTime, moveLoop, pickingTab, strumSlot } from './timeline'
+import { activeEventIndex, createCue, formatTime, moveLoop, strumSlot } from './timeline'
 import type { LessonEvent } from './types'
 
 const event = (id: number, start: number, end: number): LessonEvent => ({
@@ -46,24 +46,6 @@ describe('moveLoop', () => {
 
 it('formats time', () => {
   expect(formatTime(65.9)).toBe('1:05')
-})
-
-describe('pickingTab', () => {
-  const rising = { id: 'r', name: '', about: '', slots: [[0], [1], [2], [3], [0], [1], [2], [3]] }
-  const beats = [0.5, 1, 1.5, 2, 2.5, 3, 3.5] // the tracker missed the beat at 0
-
-  it('plays the frets of the chord sounding at each moment', () => {
-    const song = [event(0, 0, 2), { ...event(1, 2, 4), frets: [2, 0, 0, 0] }]
-    const tab = pickingTab(song, beats, rising)
-    expect(tab).toHaveLength(16)
-    expect(tab.slice(0, 4).map((n) => [n.start, n.string, n.fret])).toEqual([
-      [0, 0, 0], [0.25, 1, 0], [0.5, 2, 0], [0.75, 3, 3],
-    ])
-    expect(tab[8]).toMatchObject({ start: 2, string: 0, fret: 2 }) // pattern restarts on Am
-  })
-  it('rests when there is no chord', () => {
-    expect(pickingTab([{ ...event(0, 0, 4), frets: null }], beats, rising)).toEqual([])
-  })
 })
 
 describe('createCue', () => {

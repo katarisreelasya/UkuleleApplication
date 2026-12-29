@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -27,7 +28,19 @@ def refresh_windows_path() -> None:
         os.environ["PATH"] += os.pathsep + os.path.expandvars(value)
 
 
+def in_use(port: int) -> bool:
+    try:
+        socket.create_connection(("localhost", port), timeout=1).close()
+    except OSError:
+        return False
+    return True
+
+
 def main() -> int:
+    if in_use(5173) or in_use(8000):
+        print("UkeSync, or something else on port 5173 or 8000, is already running.")
+        print("Open http://localhost:5173, or stop it first with Ctrl+C in its own terminal.")
+        return 1
     if sys.platform == "win32":
         refresh_windows_path()
     npm = shutil.which("npm.cmd" if sys.platform == "win32" else "npm")

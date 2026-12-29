@@ -1,8 +1,8 @@
 {
   "synthetic": {
     "average": {
-      "majmin": 0.9464,
-      "sevenths": 0.9288
+      "majmin": 0.9729,
+      "sevenths": 0.9729
     },
     "files": {
       "c-major": {
@@ -22,12 +22,12 @@
         "sevenths": 0.9931
       },
       "two-beat-changes": {
-        "majmin": 0.9214,
-        "sevenths": 0.9214
+        "majmin": 0.9824,
+        "sevenths": 0.9824
       },
       "noisy-and-flat": {
-        "majmin": 0.7407,
-        "sevenths": 0.6176
+        "majmin": 0.8653,
+        "sevenths": 0.8653
       },
       "with-a-rest": {
         "majmin": 0.9941,

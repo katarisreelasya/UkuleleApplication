@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from .picking import TabNote, suggest_pattern
+from .picking import TabNote
 from .shapes import NO_CHORD, SHAPES, difficulty, display_name, transpose
 
 
@@ -38,9 +38,10 @@ class Lesson(BaseModel):
     key: str
     beats: list[float]
     strumming: Strumming
-    picking: str  # id of the suggested PickingPattern
     tune: list[TabNote] | None  # None: this recording has not been checked for notes
     tune_note: str
+    tune_from: Literal["singing", "picking", "notes"]  # notes: several at once, so rougher
+    chords_suggested: bool  # True: a tune on its own, with chords chosen to fit it
     transposed_by: int
     pitch_note: str
     events: list[LessonEvent]
@@ -125,9 +126,12 @@ def build_lesson(song_id: str, title: str, analysis: dict, simplify: bool = Fals
         key=key,
         beats=analysis["beats"],
         strumming=suggest_strumming(analysis["tempo"]),
-        picking=suggest_pattern(analysis["tempo"]),
         tune=analysis.get("tune"),
         tune_note=describe_tune(analysis.get("tune_shift", 0)),
+        # Lessons saved before this was recorded: chords were only suggested for picked tunes
+        tune_from=analysis.get(
+            "tune_from", "picking" if analysis.get("chords_suggested") else "notes"),
+        chords_suggested=analysis.get("chords_suggested", False),
         transposed_by=shift,
         pitch_note=describe_shift(shift),
         events=[build_event(i, c, shift) for i, c in enumerate(chords)],

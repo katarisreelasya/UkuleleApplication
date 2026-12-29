@@ -6,8 +6,7 @@ from huey import SqliteHuey
 from sqlalchemy import select
 
 from audio_engine.analyze import analyze
-from audio_engine.melody import detect_notes
-from ukulele_engine.picking import tab_from_notes
+from ukulele_engine.picking import tab_from_line, tab_from_notes
 
 from .config import AUDIO_DIR, DATA_DIR, JOBS_IMMEDIATE
 from .db import Job, Session, Song, StoredLesson
@@ -50,43 +49,51 @@ def fail_interrupted_jobs() -> None:
         db.commit()
 
 
-def _find_tune(wav: str, job_id: str, chords: list[dict]) -> dict:
-    """The chords are worth having even if this part goes wrong."""
+def _with_tab(found: dict, job_id: str) -> dict:
+    """Swap the notes heard for ukulele tab. The chords are worth having even if that goes wrong."""
+    line, notes = found.pop("line"), found.pop("notes")
     try:
-        tab, shift = tab_from_notes(detect_notes(wav), chords)
-        return {"tune": tab, "tune_shift": shift}
+        if line:
+            tab, shift = tab_from_line(line)
+        elif notes is not None:
+            tab, shift = tab_from_notes(notes, found["chords"])
+        else:
+            return found
+        return found | {"tune": tab, "tune_shift": shift}
     except Exception:
         log.exception("job %s: could not write the tab", job_id)
-        return {}
+        return found
 
 
 @huey.task()
 def analyze_song(job_id: str, only_tune: bool = False) -> None:
-    """Analyse an upload. `only_tune` adds the tab to a lesson and keeps its corrections."""
+    """Analyse an upload. `only_tune` listens again, keeping the beats and any corrected chords."""
     with Session() as db:
         job = db.get(Job, job_id)
         if job is None:
             return
         song_id = job.song_id
         source = AUDIO_DIR / db.get(Song, song_id).filename
-        stored = db.get(StoredLesson, song_id)
-        chords = stored.analysis["chords"] if stored else []
     wav = AUDIO_DIR / f"{song_id}.analysis.wav"
+    full = AUDIO_DIR / f"{song_id}.full.analysis.wav"
     try:
         _update(job_id, status="running", stage="converting audio")
         convert_to_wav(source, wav)
-        analysis = {}
-        if not only_tune:
-            analysis = analyze(str(wav), lambda stage: _update(job_id, stage=stage))
-            chords = analysis["chords"]
-        _update(job_id, stage="writing the fingerpicking tab")
-        analysis |= _find_tune(str(wav), job_id, chords)
+        convert_to_wav(source, full, full=True)
+        found = analyze(str(wav), lambda stage: _update(job_id, stage=stage), str(full))
+        _update(job_id, stage="writing the tab")
+        analysis = _with_tab(found, job_id)
         with Session() as db:
             job = db.get(Job, job_id)
             if job is None:
                 return
             stored = db.get(StoredLesson, song_id)
-            if stored:  # read again here, so a correction made meanwhile survives
+            if stored and only_tune:  # read again here, so a correction made meanwhile survives
+                keep = {"duration", "beats", "tempo"}
+                if any(c.get("source") == "manual" for c in stored.analysis["chords"]):
+                    keep |= {"chords", "key", "chords_suggested"}
+                analysis = {k: v for k, v in analysis.items() if k not in keep}
+            if stored:
                 stored.analysis = stored.analysis | analysis
             else:
                 db.add(StoredLesson(song_id=song_id, analysis=analysis))
@@ -100,3 +107,4 @@ def analyze_song(job_id: str, only_tune: bool = False) -> None:
         _fail(job_id, "Analysis failed. The worker log has the details.")
     finally:
         wav.unlink(missing_ok=True)
+        full.unlink(missing_ok=True)

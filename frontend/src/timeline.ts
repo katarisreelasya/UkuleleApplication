@@ -1,4 +1,4 @@
-import type { LessonEvent, Loop, PickingPattern, TabNote } from './types'
+import type { LessonEvent, Loop } from './types'
 
 /** Index of the last item starting at or before `time`, or -1. */
 export function lastStarted<T>(items: T[], startOf: (item: T) => number, time: number): number {
@@ -43,26 +43,6 @@ export function strumSlot(beats: number[], time: number, chordStart: number): nu
   if (time < start - 0.05) return -1
   const secondHalf = (time - start) / length >= 0.5
   return beatInBar(beats, i, chordStart) * 2 + (secondHalf ? 1 : 0)
-}
-
-/** Lay a picking pattern over the lesson's chords, giving tab for the whole song. */
-export function pickingTab(events: LessonEvent[], beats: number[], pattern: PickingPattern): TabNote[] {
-  if (beats.length < 2) return []
-  const notes: TabNote[] = []
-  for (let i = -1; i < beats.length; i++) {
-    const { start, length } = beatSpan(beats, i)
-    if (start < -0.05) continue
-    const event = events[activeEventIndex(events, Math.max(0, start) + 0.01)]
-    if (!event?.frets) continue
-    const slot = beatInBar(beats, i, event.start) * 2
-    for (const half of [0, 1]) {
-      const at = Math.max(0, start) + (half * length) / 2
-      for (const string of pattern.slots[slot + half]) {
-        notes.push({ start: at, end: at + length / 2, string, fret: event.frets[string] })
-      }
-    }
-  }
-  return notes
 }
 
 /** Move one end of the loop, dropping the other end if the two would cross. */

@@ -57,4 +57,13 @@ class StoredLesson(Base):
     analysis: Mapped[dict] = mapped_column(JSON)
 
 
+class Progress(Base):
+    """Streak, coins and unlocked things: one row, whose contents belong to the web page."""
+
+    __tablename__ = "progress"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON)
+
+
 Base.metadata.create_all(engine)

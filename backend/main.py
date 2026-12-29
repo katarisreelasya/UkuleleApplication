@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import Literal
 
@@ -12,7 +13,7 @@ from ukulele_engine.picking import PATTERNS, PickingPattern
 from ukulele_engine.shapes import BEGINNER_CHORDS, CHORD_NAMES, NO_CHORD, SHAPES, display_name
 
 from .config import AUDIO_DIR, MAX_UPLOAD_BYTES
-from .db import Job, Session, Song, StoredLesson, _new_id
+from .db import Job, Progress, Session, Song, StoredLesson, _new_id
 from .media import MEDIA_TYPES, MediaError, check_audio
 from .tasks import analyze_song
 
@@ -70,6 +71,25 @@ def _find(db, model, key: str, what: str):
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+MAX_PROGRESS_BYTES = 500_000  # over a century of daily playing
+
+
+@app.get("/api/progress")
+def get_progress() -> dict:
+    with Session() as db:
+        saved = db.get(Progress, 1)
+        return saved.data if saved else {}
+
+
+@app.put("/api/progress", status_code=204)
+def save_progress(progress: dict) -> None:
+    if len(json.dumps(progress)) > MAX_PROGRESS_BYTES:
+        raise HTTPException(413, "This is too much to save.")
+    with Session() as db:
+        db.merge(Progress(id=1, data=progress))
+        db.commit()
 
 
 @app.get("/api/chords")
@@ -188,7 +208,7 @@ def correct_chord(song_id: str, event_id: int, correction: Correction) -> Lesson
 
 @app.post("/api/songs/{song_id}/tune", status_code=202)
 def find_tune(song_id: str) -> SongOut:
-    """Add fingerpicking tab to a lesson that has none, keeping its corrections."""
+    """Write tab for a lesson that has none, keeping its corrections."""
     with Session() as db:
         song = _find(db, Song, song_id, "Song")
         _find(db, StoredLesson, song_id, "Lesson")

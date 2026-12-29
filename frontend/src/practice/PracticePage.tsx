@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DrillCard } from '../components/Card'
 import { Practice } from '../learn/Practice'
 import { currentStreak, dayOf, practisedToday, PRACTICE_COINS, SET_COINS } from '../rewards/rules'
-import { reward, useRewards } from '../rewards/store'
+import { addPlayTime, reward, useRewards } from '../rewards/store'
 import type { Chord, PickingPattern } from '../types'
 import { dailySet, DRILLS, GOAL, SKILLS, type Skill } from './exercises'
 
@@ -42,7 +42,10 @@ export function PracticePage({ chords, patterns, open, onOpen }: Props) {
     const before = played.current[drill.id] ?? 0
     played.current[drill.id] = before + more
     redraw((n) => n + 1)
-    if (inSet && !drillDone && before + more >= GOAL) reward({ kind: 'practice', id: drill.id, setSize: set.length })
+    if (!inSet || drillDone) addPlayTime(more, false)
+    else if (before + more >= GOAL) {
+      reward({ kind: 'practice', id: drill.id, setSize: set.length, changes: drill.skill === 'changes' })
+    }
   }
 
   const streak = currentStreak(rewards, today)

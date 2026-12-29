@@ -10,10 +10,11 @@ import { SoundHole } from './components/SoundHole'
 import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
 import { PracticePage } from './practice/PracticePage'
+import { Profile } from './rewards/Profile'
 import { RewardBar, RewardMessage } from './rewards/RewardBar'
 import { RewardsPage } from './rewards/RewardsPage'
 import { FINISHES } from './rewards/shop'
-import { useRewards } from './rewards/store'
+import { syncRewards, useRewards } from './rewards/store'
 import { setLeftHanded, usePlayer } from './store'
 import { Tuner } from './tuner/Tuner'
 import type { Chord, PickingPattern, Song } from './types'
@@ -27,8 +28,8 @@ const VIEWS = [
   { id: 'chords', name: 'Chords' },
 ] as const
 
-// Rewards opens from the coins in the header and from Home, so the menu stays short enough for a phone
-type View = (typeof VIEWS)[number]['id'] | 'rewards'
+// Profile opens from the header, and Rewards from there and from Home, so the menu stays short enough for a phone
+type View = (typeof VIEWS)[number]['id'] | 'rewards' | 'profile'
 
 /** The page, and the lesson or chord open on it, are kept in the address: #learn/add-f. So Back and reload work. */
 function readAddress(): { view: View; open?: string } {
@@ -39,8 +40,10 @@ function readAddress(): { view: View; open?: string } {
   } catch {
     // A mistyped address: open the page without the item
   }
-  return { view: page === 'rewards' ? page : (VIEWS.find((v) => v.id === page)?.id ?? 'home'), open }
+  return { view: page === 'rewards' || page === 'profile' ? page : (VIEWS.find((v) => v.id === page)?.id ?? 'home'), open }
 }
+
+const LIST_KEY = 'ukesync-song-list'
 
 const isWorking = (song: Song) => song.job.status === 'queued' || song.job.status === 'running'
 
@@ -54,6 +57,7 @@ export function App() {
   const leftHanded = usePlayer((s) => s.leftHanded)
   const finish = useRewards((s) => s.rewards.using.finish)
   const wide = useWide()
+  const [listOpen, setListOpen] = useState(() => localStorage.getItem(LIST_KEY) !== 'closed' && matchMedia('(min-width: 64rem)').matches)
 
   useEffect(() => {
     const follow = () => {
@@ -68,6 +72,11 @@ export function App() {
     location.hash = item ? `${to}/${encodeURIComponent(item)}` : to
   }
 
+  function showList(open: boolean) {
+    setListOpen(open)
+    if (wide) localStorage.setItem(LIST_KEY, open ? 'open' : 'closed')
+  }
+
   // Keep trying until the API answers, then load everything once.
   useEffect(() => {
     if (connected) return
@@ -79,6 +88,7 @@ export function App() {
           setPatterns(loadedPatterns)
           setSelected((id) => id ?? loadedSongs[0]?.id ?? null)
           setConnected(true)
+          void syncRewards()
         },
         () => setConnected(false),
       )
@@ -102,6 +112,12 @@ export function App() {
   }, [working])
 
   const song = songs.find((s) => s.id === selected)
+
+  const menu = (
+    <button className="button h-11 shrink-0 gap-2" aria-expanded={listOpen} aria-controls="song-list" onClick={() => showList(!listOpen)}>
+      <Icon name="list" className="size-5" />Songs
+    </button>
+  )
 
   const links = (
     <>
@@ -133,7 +149,7 @@ export function App() {
             </button>
           </h1>
           {wide && <nav aria-label="Main" className="flex gap-1">{links}</nav>}
-          <RewardBar onRewards={() => go('rewards')} />
+          <RewardBar current={view === 'profile'} onProfile={() => go('profile')} />
         </div>
       </header>
       {!wide && (
@@ -161,27 +177,34 @@ export function App() {
         {view === 'practice' && (
           <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
         )}
+        {view === 'profile' && <Profile onRewards={() => go('rewards')} onSongs={() => go('songs')} />}
         {view === 'rewards' && <RewardsPage />}
         {view === 'tuner' && <Tuner />}
         {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} />}
         {view === 'songs' && (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-            <SongList songs={songs} selected={selected} onSelect={setSelected} onChange={setSongs} />
+          <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${listOpen ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : ''}`}>
+            <SongList
+              songs={songs} selected={selected} open={listOpen} onClose={() => showList(false)} onChange={setSongs}
+              onSelect={(id) => {
+                setSelected(id)
+                if (!wide) setListOpen(false)
+              }}
+            />
             <main>
               {!song ? (
-                <Notice mascot title="Add a song to make your first lesson">
-                  UkeSync finds the chords and the notes, then shows you how to strum or fingerpick them in time
-                  with your recording. A clean recording of one instrument works best.
+                <Notice mascot menu={menu} title="Add a song to make your first lesson">
+                  UkeSync finds the chords and the notes, then shows you how to play them in time
+                  with your recording. Press Songs to add one.
                 </Notice>
               ) : song.job.status === 'completed' ? (
                 <LessonView
-                  key={song.id} songId={song.id} chords={chords} patterns={patterns}
+                  key={song.id} songId={song.id} chords={chords} menu={menu}
                   onSongChange={(changed) => setSongs((all) => all.map((s) => (s.id === changed.id ? changed : s)))}
                 />
               ) : song.job.status === 'failed' ? (
-                <Notice label="Oops" title={song.title}>{song.job.error}</Notice>
+                <Notice label="Oops" menu={menu} title={song.title}>{song.job.error}</Notice>
               ) : (
-                <Notice label="♪" title={song.title} busy>
+                <Notice label="♪" menu={menu} title={song.title} busy>
                   {song.job.status === 'queued' ? 'Waiting for the analysis worker' : `Now ${song.job.stage}`}…
                 </Notice>
               )}
@@ -224,10 +247,11 @@ interface NoticeProps {
   label?: string
   mascot?: boolean
   busy?: boolean
+  menu?: React.ReactNode
   children: React.ReactNode
 }
 
-function Notice({ label = '', mascot, title, busy, children }: NoticeProps) {
+function Notice({ label = '', mascot, title, busy, menu, children }: NoticeProps) {
   return (
     <div className="stage grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <motion.div
@@ -241,6 +265,7 @@ function Notice({ label = '', mascot, title, busy, children }: NoticeProps) {
         <h2 className="text-3xl font-bold">{title}</h2>
         <p className="mt-2 max-w-prose text-lg text-stage-muted">{children}</p>
       </div>
+      {menu && <div>{menu}</div>}
     </div>
   )
 }

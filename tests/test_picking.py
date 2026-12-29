@@ -6,7 +6,7 @@ import soundfile as sf
 from audio_engine.melody import detect_notes
 from audio_engine.synth import render_picked
 from ukulele_engine.frets import HIGHEST, LOWEST, best_path
-from ukulele_engine.picking import PATTERNS, suggest_pattern, tab_from_notes
+from ukulele_engine.picking import PATTERNS, tab_from_notes
 from ukulele_engine.shapes import OPEN_STRINGS, SHAPES
 
 
@@ -32,10 +32,6 @@ def test_every_playable_note_gets_a_real_fret():
 def test_patterns_fill_a_bar_and_never_repeat_a_string_in_one_pluck(pattern):
     assert len(pattern.slots) == 8
     assert all(len(s) == len(set(s)) and set(s) <= {0, 1, 2, 3} for s in pattern.slots)
-
-
-def test_suggested_patterns_exist():
-    assert {suggest_pattern(t) for t in (60, 100, 160)} <= {p.id for p in PATTERNS}
 
 
 def test_tab_keeps_one_note_at_a_time_and_drops_blips():

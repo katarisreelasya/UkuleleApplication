@@ -5,7 +5,7 @@ import pytest
 import soundfile as sf
 from fastapi.testclient import TestClient
 
-from audio_engine.synth import render
+from audio_engine.synth import render, render_line
 from backend import main
 from backend.config import AUDIO_DIR, FFMPEG
 
@@ -47,8 +47,17 @@ def test_good_file_becomes_a_lesson(song):
     assert [e["chord"] for e in lesson["events"]] == ["C", "F", "G7", "C"]
     assert lesson["events"][0]["frets"] == [0, 0, 0, 3]
     assert not list(AUDIO_DIR.glob("*.analysis.wav"))
-    assert lesson["tune"], "an upload gives fingerpicking tab as well as chords"
-    assert lesson["picking"] in {p["id"] for p in client.get("/api/picking").json()}
+    assert lesson["tune"], "an upload gives tab as well as chords"
+    assert client.get("/api/picking").json(), "the classes and exercises need the patterns"
+
+
+def test_progress_is_shared_between_browsers():
+    assert client.get("/api/progress").json() == {}
+    for coins in (5, 40):
+        assert client.put("/api/progress", json={"coins": coins, "days": ["2026-12-29"]}).status_code == 204
+    assert TestClient(main.app).get("/api/progress").json() == {"coins": 40, "days": ["2026-12-29"]}
+    assert client.put("/api/progress", json={"name": "x" * 600_000}).status_code == 413
+    assert client.put("/api/progress", json=[1]).status_code == 422
 
 
 @pytest.mark.parametrize("extension,codec", [("mp3", "libmp3lame"), ("flac", "flac"), ("m4a", "aac")])
@@ -124,13 +133,27 @@ def test_adding_tab_to_an_old_lesson_keeps_corrections(song):
 
 
 def test_failed_tab_still_gives_chords(monkeypatch, wav):
-    def broken(path):
+    def broken(*args):
         raise RuntimeError("model missing")
 
-    monkeypatch.setattr("backend.tasks.detect_notes", broken)
+    monkeypatch.setattr("backend.tasks.tab_from_notes", broken)
     song = upload("chords only.wav", wav).json()
     assert song["job"]["status"] == "completed"
     assert client.get(f"/api/songs/{song['id']}/lesson").json()["tune"] is None
+
+
+def test_a_tune_on_its_own_gets_slides_and_fitting_chords():
+    buffer = io.BytesIO()
+    notes = [(0.5, 60, None), (0.7, 62, 64), (0.5, 67, None), (0.5, 64, None), (0.9, 60, None)] * 2
+    sf.write(buffer, render_line(notes), 22050, format="WAV")
+    url = f"/api/songs/{upload('picked.wav', buffer.getvalue()).json()['id']}"
+    lesson = client.get(f"{url}/lesson").json()
+    assert lesson["chords_suggested"]
+    assert [n["slide"] for n in lesson["tune"]] == [None, 4, None, None, None] * 2
+
+    client.patch(f"{url}/events/0", json={"chord": "Am"})
+    client.post(f"{url}/tune")
+    assert client.get(f"{url}/lesson").json()["events"][0]["chord"] == "Am"
 
 
 def test_tempo_buttons(song):

@@ -52,10 +52,11 @@ def check_audio(path: Path) -> None:
         raise MediaError(f"This song is longer than the {MAX_SECONDS // 60}-minute limit.")
 
 
-def convert_to_wav(source: Path, target: Path) -> None:
+def convert_to_wav(source: Path, target: Path, full: bool = False) -> None:
+    """Mono at 22050 Hz, or `full` quality for taking the recording apart."""
     result = _run(
         [FFMPEG, "-v", "error", "-y", *_SAFE_INPUT, "-i", str(source), "-map", "0:a:0",
-         "-ac", "1", "-ar", "22050", "-t", str(MAX_SECONDS), str(target)],
+         "-ac", "2" if full else "1", "-ar", "44100" if full else "22050", "-t", str(MAX_SECONDS), str(target)],
         timeout=180,
     )
     if result.returncode != 0 or not target.exists() or target.stat().st_size < 1000:

@@ -5,22 +5,31 @@ export const LESSON_COINS = 20 // the first time each lesson is finished
 export const TUNING_COINS = 5 // once a day
 export const PRACTICE_COINS = 10 // for each of the day's exercises
 export const SET_COINS = 15 // extra for finishing all of them
+export const PLAY_COINS = 10 // once a day, for a minute of playing along with songs or lessons
 const STREAK_STEP = 5 // coins per day of streak, paid on the first activity of the day
 const STREAK_FULL = 7 // days until that bonus stops growing
+
+export const NAME_LENGTH = 30
 
 export const streakBonus = (streak: number) => STREAK_STEP * Math.min(streak, STREAK_FULL)
 
 export interface Rewards {
+  /** What the player calls themself */
+  name: string
+  /** Every day with an activity, as YYYY-MM-DD in local time, oldest first. The next three are worked out from it. */
+  days: string[]
   /** Coins left to spend */
   coins: number
   /** Coins ever earned. Sets the level, so spending does not lower it. */
   earned: number
   streak: number
   best: number
-  /** Last day with an activity, as YYYY-MM-DD in local time */
+  /** Last day with an activity */
   lastDay: string | null
   /** Last day that tuning was paid for */
   tunedOn: string | null
+  /** Last day that playing along was paid for */
+  playedOn: string | null
   /** Lessons already paid for, so unticking and ticking one again earns nothing */
   lessons: string[]
   /** Last day with a finished exercise, and the exercises finished that day */
@@ -28,6 +37,12 @@ export interface Rewards {
   practised: string[]
   /** Totals that badges are given for */
   exercises: number
+  /** How many of those were chord changes */
+  changes: number
+  /** Whole minutes played along with songs */
+  songMinutes: number
+  /** Days with all of the day's exercises finished */
+  fullDays: string[]
   sets: number
   tunings: number
   /** Items unlocked in the shop, and the one in use for each slot */
@@ -36,8 +51,8 @@ export interface Rewards {
 }
 
 export const NOTHING_YET: Rewards = {
-  coins: 0, earned: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, lessons: [], practisedOn: null, practised: [],
-  exercises: 0, sets: 0, tunings: 0, owned: [], using: DEFAULTS,
+  name: '', days: [], coins: 0, earned: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, playedOn: null, lessons: [],
+  practisedOn: null, practised: [], exercises: 0, changes: 0, songMinutes: 0, fullDays: [], sets: 0, tunings: 0, owned: [], using: DEFAULTS,
 }
 
 /** Each level takes 50 coins more than the one before: level 2 at 50, 3 at 150, 4 at 300. */
@@ -48,7 +63,12 @@ export function levelOf(earned: number) {
   return { level, into: earned - start(level), span: 50 * level }
 }
 
-export type Activity = { kind: 'lesson'; id: string } | { kind: 'tuning' } | { kind: 'practice'; id: string; setSize: number }
+export type Activity =
+  | { kind: 'lesson'; id: string }
+  | { kind: 'tuning' }
+  | { kind: 'practice'; id: string; setSize: number; changes?: boolean }
+  /** One minute of playing along */
+  | { kind: 'play'; song: boolean }
 
 export interface Gain {
   reason: string
@@ -63,6 +83,24 @@ export function dayOf(date: Date): string {
 const DAY = 86_400_000
 // Both dates are read as UTC midnight, so clock changes cannot make a day shorter or longer
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
+
+const addDays = (day: string, n: number) => new Date(Date.parse(day) + n * DAY).toISOString().slice(0, 10)
+
+/** Length of the run of days that ends on each day. Expects them sorted. */
+function runs(days: string[]): number[] {
+  const lengths: number[] = []
+  days.forEach((day, i) => lengths.push(i && daysBetween(days[i - 1], day) === 1 ? lengths[i - 1] + 1 : 1))
+  return lengths
+}
+export const longestRun = (days: string[]) => Math.max(0, ...runs(days))
+
+const union = (a: string[], b: string[]) => [...new Set([...a, ...b])]
+
+/** Bring the streak in line with the days it is made of */
+function settle(r: Rewards): Rewards {
+  const days = [...r.days].sort()
+  return { ...r, days, lastDay: days.at(-1) ?? null, streak: runs(days).at(-1) ?? 0, best: Math.max(r.best, longestRun(days)) }
+}
 
 /** The streak as it stands today: it survives until a whole day has been missed. */
 export const currentStreak = (r: Rewards, today: string) =>
@@ -89,10 +127,20 @@ export function earn(r: Rewards, activity: Activity, today: string): { rewards: 
     // If the computer clock went back, keep the later day, or the same exercises could be paid for twice
     if (!before.length) next.practisedOn = today
     next.exercises++
+    if (activity.changes) next.changes++
     gains.push({ reason: 'Exercise finished', coins: PRACTICE_COINS })
     if (next.practised.length === activity.setSize) {
       next.sets++
+      next.fullDays = union(r.fullDays, [next.practisedOn ?? today])
       gains.push({ reason: 'All of today’s practice', coins: SET_COINS })
+    }
+  } else if (activity.kind === 'play') {
+    const paid = r.playedOn && daysBetween(r.playedOn, today) <= 0
+    if (paid && !activity.song) return { rewards: r, gains }
+    if (activity.song) next.songMinutes++
+    if (!paid) {
+      next.playedOn = today
+      gains.push({ reason: 'Played for a minute', coins: PLAY_COINS })
     }
   } else {
     if (r.tunedOn && daysBetween(r.tunedOn, today) <= 0) return { rewards: r, gains }
@@ -101,9 +149,7 @@ export function earn(r: Rewards, activity: Activity, today: string): { rewards: 
     gains.push({ reason: 'Ukulele tuned', coins: TUNING_COINS })
   }
   if (!doneToday(r, today)) {
-    next.streak = currentStreak(r, today) + 1
-    next.best = Math.max(r.best, next.streak)
-    next.lastDay = today
+    Object.assign(next, settle({ ...next, days: [...r.days, today] }))
     gains.push({ reason: `Day ${next.streak} of your streak`, coins: streakBonus(next.streak) })
   }
   const total = gains.reduce((sum, g) => sum + g.coins, 0)
@@ -112,13 +158,64 @@ export function earn(r: Rewards, activity: Activity, today: string): { rewards: 
   return { rewards: next, gains }
 }
 
-/** The last seven days, oldest first, and whether each belongs to the current streak. */
-export function lastWeek(r: Rewards, today: string) {
-  const streak = currentStreak(r, today)
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(Date.parse(today) - (6 - i) * DAY).toISOString().slice(0, 10)
-    const before = r.lastDay ? daysBetween(day, r.lastDay) : -1
-    return { day, done: before >= 0 && before < streak }
+const sunday = (day: string) => addDays(day, -new Date(day).getUTCDay())
+
+/** Weeks in a row with at least one active day. This week still has time, so it cannot break the run yet. */
+export function weeksInARow(r: Rewards, today: string): number {
+  const weeks = new Set(r.days.map(sunday))
+  let week = sunday(today)
+  if (!weeks.has(week)) week = addDays(week, -7)
+  let count = 0
+  while (weeks.has(week)) {
+    count++
+    week = addDays(week, -7)
+  }
+  return count
+}
+
+/** The whole weeks, Sunday first, that cover the month of this day */
+export function monthWeeks(day: string): string[][] {
+  const month = day.slice(0, 7)
+  const weeks: string[][] = []
+  for (let start = sunday(`${month}-01`); !weeks.length || start.slice(0, 7) === month; start = addDays(start, 7)) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(start, i)))
+  }
+  return weeks
+}
+
+const later = (a: string | null, b: string | null) => ((a ?? '') >= (b ?? '') ? a : b)
+
+/**
+ * Put together what two browsers have saved, losing nothing from either.
+ * For choices, such as the name, the first one wins.
+ */
+export function merge(a: Rewards, b: Rewards): Rewards {
+  const most = (key: 'earned' | 'best' | 'exercises' | 'changes' | 'songMinutes' | 'sets' | 'tunings') => Math.max(a[key], b[key])
+  const owned = union(a.owned, b.owned)
+  const earned = most('earned')
+  const spent = ITEMS.filter((i) => owned.includes(i.id)).reduce((sum, i) => sum + i.price, 0)
+  const practisedOn = later(a.practisedOn, b.practisedOn)
+  return settle({
+    name: a.name || b.name,
+    days: union(a.days, b.days),
+    coins: Math.max(0, earned - spent),
+    earned,
+    streak: 0,
+    best: most('best'),
+    lastDay: null,
+    tunedOn: later(a.tunedOn, b.tunedOn),
+    playedOn: later(a.playedOn, b.playedOn),
+    lessons: union(a.lessons, b.lessons),
+    practisedOn,
+    practised: union(a.practisedOn === practisedOn ? a.practised : [], b.practisedOn === practisedOn ? b.practised : []),
+    exercises: most('exercises'),
+    changes: most('changes'),
+    songMinutes: most('songMinutes'),
+    fullDays: union(a.fullDays, b.fullDays).sort(),
+    sets: most('sets'),
+    tunings: most('tunings'),
+    owned,
+    using: a.using,
   })
 }
 
@@ -132,22 +229,33 @@ export function parseRewards(text: string | null): Rewards {
     const owned = names(saved.owned)
     const inUse = (slot: Slot) =>
       ITEMS.find((i) => i.slot === slot && i.id === saved.using?.[slot] && (i.price === 0 || owned.includes(i.id)))?.id ?? DEFAULTS[slot]
-    return {
+    const dates = (list: unknown) => names(list).filter(day).sort()
+    // Saved before every day was kept: the streak and its last day say which ones there were
+    const lastDay = day(saved.lastDay)
+    const days = Array.isArray(saved.days) ? dates(saved.days)
+      : lastDay ? Array.from({ length: Math.min(Math.max(1, count(saved.streak)), 3660) }, (_, i) => addDays(lastDay, -i)) : []
+    return settle({
+      name: typeof saved.name === 'string' ? saved.name.slice(0, NAME_LENGTH) : '',
+      days,
       coins: count(saved.coins),
       earned: Math.max(count(saved.earned), count(saved.coins)), // saved before levels existed: all of it counts
-      streak: count(saved.streak),
+      streak: 0,
       best: count(saved.best),
-      lastDay: day(saved.lastDay),
+      lastDay,
       tunedOn: day(saved.tunedOn),
+      playedOn: day(saved.playedOn),
       lessons: names(saved.lessons),
       practisedOn: day(saved.practisedOn),
       practised: names(saved.practised),
       exercises: count(saved.exercises),
+      changes: count(saved.changes),
+      songMinutes: count(saved.songMinutes),
+      fullDays: dates(saved.fullDays),
       sets: count(saved.sets),
       tunings: count(saved.tunings),
       owned,
       using: { finish: inUse('finish'), sound: inUse('sound'), outfit: inUse('outfit') },
-    }
+    })
   } catch {
     return NOTHING_YET
   }

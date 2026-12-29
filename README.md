@@ -1,2 +1,104 @@
-# UkeSyncPractice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsUkeSync turns a recording into a ukulele lesson. Upload a song and choose how to play it, in stepPractice, lessons and tuning up earn coinswith the audio:Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins- **Strum chords:** the detected chords with a suggested strum.Practice, lessons and tuning up earn coins- **Fingerpick chords:** the same chords as picking tab, with five patterns to choose from.Practice, lessons and tuning up earn coins- **Pick the tune:** tab of the notes heard in the recording. It keeps one note at a time, so itPractice, lessons and tuning up earn coins  suits a single instrument. Strumming and full bands give a rougher result.Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsHome shows your next lesson, progress, practice for today and songs.Practice, lessons and tuning up earn coinsThe Tuner tab listens through the microphone and tunes G, C, E and A in turn.Practice, lessons and tuning up earn coinsThe Learn tab has 13 short classes to play along with, and the Chords tab shows and plays 36 chords.Practice, lessons and tuning up earn coinsThe Practice tab gives four one-minute exercises a day (`src/practice/exercises.ts`). and keep a daily streak, saved in the browser.
-Coins raise your level and unlock finishes, sounds and outfits (`src/rewards/shop.ts`).Practice, lessons and tuning up earn coinsIt all runs on your own computer, using only free, open-source software.Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins## Set upPractice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsYou need [uv](https://docs.astral.sh/uv/), Python 3.11, Node.js 24 or later, and FFmpeg.Practice, lessons and tuning up earn coinsOn Windows:Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins```powershellPractice, lessons and tuning up earn coinswinget install astral-sh.uvPractice, lessons and tuning up earn coinswinget install Python.Python.3.11Practice, lessons and tuning up earn coinswinget install OpenJS.NodeJS.LTSPractice, lessons and tuning up earn coinswinget install BtbN.FFmpeg.LGPL.9.1Practice, lessons and tuning up earn coins```Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsOpen a new terminal in this folder, then:Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins```powershellPractice, lessons and tuning up earn coinsuv syncPractice, lessons and tuning up earn coinsnpm.cmd --prefix frontend installPractice, lessons and tuning up earn coins```Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins## RunPractice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins```powershellPractice, lessons and tuning up earn coinsuv run python scripts/dev.pyPractice, lessons and tuning up earn coins```Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsOpen http://localhost:5173. This starts the API, the analysis worker and the web page, andPractice, lessons and tuning up earn coinsCtrl+C stops all three. For something to upload, make two computer-generated songs in `data/demo`:Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins```powershellPractice, lessons and tuning up earn coinsuv run python scripts/make_demo.pyPractice, lessons and tuning up earn coins```Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins## TestPractice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins```powershellPractice, lessons and tuning up earn coinsuv run pytestPractice, lessons and tuning up earn coinsnpm.cmd --prefix frontend testPractice, lessons and tuning up earn coinsuv run python scripts/evaluate_chords.py --syntheticPractice, lessons and tuning up earn coins```Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsThe last command scores chord detection with mir_eval and fails if it drops belowPractice, lessons and tuning up earn coins`evaluation/baseline.json`. Without `--synthetic` it scores your own recordings: seePractice, lessons and tuning up earn coins[evaluation/recordings/README.md](evaluation/recordings/README.md).Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsThe first analysis after installing takes about a minute while Librosa compiles. Let it finishPractice, lessons and tuning up earn coinsbefore starting another one in a second terminal: two at once can corrupt the compile cache, andPractice, lessons and tuning up earn coinsPython then crashes with an "access violation". To repair it, delete `.venv` and run `uv sync` again.Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsSynthetic scores show that the code works. They do not predict accuracy on real recordings.Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins## Where things arePractice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins| Folder | What it does |Practice, lessons and tuning up earn coins| --- | --- |Practice, lessons and tuning up earn coins| `audio_engine/` | Audio to tempo, beats, key, chords and notes |Practice, lessons and tuning up earn coins| `ukulele_engine/` | Chords and notes to frets, fingers, strumming, picking and easier keys |Practice, lessons and tuning up earn coins| `backend/` | FastAPI, SQLite, FFmpeg and the Huey worker |Practice, lessons and tuning up earn coins| `frontend/` | React fretboard, player and classes (`src/learn/classes.ts`) |Practice, lessons and tuning up earn coins| `evaluation/` | Labelled recordings and the scores to beat |Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coins`LessonEvent` is written twice, in `ukulele_engine/lesson.py` and `frontend/src/types.ts`.Practice, lessons and tuning up earn coinsChange both together.Practice, lessons and tuning up earn coinsPractice, lessons and tuning up earn coinsSongs, databases and uploads live in `data/`, which Git ignores. Deleting a song in the app alsoPractice, lessons and tuning up earn coinsdeletes its audio.Practice, lessons and tuning up earn coins
+# UkeSync
+
+UkeSync turns a recording into a ukulele lesson. Upload a song and choose how to play it, in step
+with the audio:
+
+- **Strum chords:** the detected chords with a suggested strum.
+- **Pick the tune:** tab of the notes heard in the recording. It keeps one note at a time, so it
+  suits a singer or a single instrument. Strumming with no singer gives a rougher result.
+
+Home shows your next lesson, progress, practice for today and songs.
+The Tuner tab listens through the microphone and tunes G, C, E and A in turn.
+The Learn tab has 13 short classes to play along with, and the Chords tab shows and plays 36 chords.
+The Practice tab gives four one-minute exercises a day (`src/practice/exercises.ts`).
+A minute of playing along, an exercise, a new lesson or tuning up earns coins and keeps the daily streak.
+Profile, opened from the top right corner, shows the streak calendar and four skill levels. All of it is
+saved in `data/`, so every browser on this computer shows the same.
+Coins raise your level and unlock finishes, sounds and outfits (`src/rewards/shop.ts`).
+It all runs on your own computer, using only free, open-source software.
+
+## Set up
+
+You need [uv](https://docs.astral.sh/uv/), Python 3.11, Node.js 24 or later, and FFmpeg.
+On Windows:
+
+```powershell
+winget install astral-sh.uv
+winget install Python.Python.3.11
+winget install OpenJS.NodeJS.LTS
+winget install BtbN.FFmpeg.LGPL.9.1
+```
+
+Open a new terminal in this folder, then:
+
+```powershell
+uv sync
+npm.cmd --prefix frontend install
+```
+
+## Run
+
+```powershell
+uv run python scripts/dev.py
+```
+
+Open http://localhost:5173. This starts the API, the analysis worker and the web page, and
+Ctrl+C stops all three. For something to upload, make two computer-generated songs in `data/demo`:
+
+```powershell
+uv run python scripts/make_demo.py
+```
+
+## Test
+
+```powershell
+uv run pytest
+npm.cmd --prefix frontend test
+uv run python scripts/evaluate_chords.py --synthetic
+```
+
+The last command scores chord detection with mir_eval and fails if it drops below
+`evaluation/baseline.json`. Without `--synthetic` it scores your own recordings: see
+[evaluation/recordings/README.md](evaluation/recordings/README.md).
+
+The first analysis after installing takes about a minute while Librosa compiles. Let it finish
+before starting another one in a second terminal: two at once can corrupt the compile cache, and
+Python then crashes with an "access violation". To repair it, delete `.venv` and run `uv sync` again.
+
+Synthetic scores show that the code works. They do not predict accuracy on real recordings.
+
+## Where things are
+
+| Folder | What it does |
+| --- | --- |
+| `audio_engine/` | Audio to tempo, beats, key, chords and notes |
+| `ukulele_engine/` | Chords and notes to frets, fingers, strumming, picking and easier keys |
+| `backend/` | FastAPI, SQLite, FFmpeg and the Huey worker |
+| `frontend/` | React fretboard, player and classes (`src/learn/classes.ts`) |
+| `evaluation/` | Labelled recordings and the scores to beat |
+
+`LessonEvent` is written twice, in `ukulele_engine/lesson.py` and `frontend/src/types.ts`.
+Change both together.
+
+Songs, databases and uploads live in `data/`, which Git ignores. Deleting a song in the app also
+deletes its audio.
+
+## How a song is taken apart
+
+- With more than one instrument, Demucs (`audio_engine/separate.py`) separates the singer, bass and drums.
+  Its model is downloaded once, about 80 MB, and then works offline. Without it, songs are still analysed
+  as a whole, less accurately. Analysis takes about as long as the song.
+- Chords come from everything but the singer and drums, with extra weight on the bass note.
+- The Demucs code is MIT licensed, but its authors say the licence of the model is unclear. Check it
+  before selling anything built on this.
+
+## How a tune is written down
+
+- Sung (`audio_engine/voice.py`): the singer's pitch, cut into notes at each change and syllable.
+
+- One note at a time (`audio_engine/line.py`): the pitch is followed through the recording, each real pluck
+  becomes a note, and slides are written as in printed tab (`4/9`). Chords that fit are suggested
+  (`audio_engine/harmony.py`), because none are played.
+- Anything else goes to Basic Pitch (`audio_engine/melody.py`), which gives a rougher tab.
+
+`tests/test_line.py` holds a tab written by a player. Keep it passing when you change the detection.

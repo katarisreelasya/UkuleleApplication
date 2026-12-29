@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel
 
-from .frets import HIGHEST, LOWEST, best_path
+from .frets import HIGHEST, LOWEST, best_path, line_path
 from .shapes import SHAPES
 
 MIN_SECONDS = 0.1  # shorter detections are usually noise or overtones
@@ -26,6 +26,7 @@ class TabNote(BaseModel):
     end: float
     string: int
     fret: int
+    slide: int | None = None  # fret to slide to on the same string
 
 
 G, C, E, A = range(4)
@@ -53,15 +54,6 @@ PATTERNS = [
         slots=[[G], [E], [C], [A], [G], [E], [C], [A]],
     ),
 ]
-
-
-def suggest_pattern(tempo: float) -> str:
-    """Pick something playable: rolling notes at gentle tempos, single notes at fast ones."""
-    if tempo < 90:
-        return "wave"
-    if tempo <= 125:
-        return "rising"
-    return "steps"
 
 
 def _plucked_note(moment: list[Note], earlier: list[Note]) -> Note:
@@ -118,3 +110,26 @@ def tab_from_notes(notes: list[Note], chords: list[dict] = ()) -> tuple[list[dic
             "start": round(note[0], 3), "end": round(end, 3), "string": string, "fret": fret,
         })
     return tab, shift
+
+
+def tab_from_line(notes: list[dict]) -> tuple[list[dict], int]:
+    """Tab for a tune heard one note at a time, slides included. See audio_engine/line.py."""
+
+    def reached(note: dict) -> list[int]:
+        return [note["midi"]] + ([note["slide"]] if note["slide"] is not None else [])
+
+    def fits(note: dict, shift: int) -> bool:
+        return all(LOWEST <= m + shift <= HIGHEST for m in reached(note))
+
+    shift = max((0, 12, 24, -12), key=lambda s: sum(fits(n, s) for n in notes))
+    line = [n for n in notes if fits(n, shift)]
+    places = line_path([
+        (n["midi"] + shift, None if n["slide"] is None else n["slide"] + shift) for n in line
+    ])
+    return [
+        {
+            "start": round(n["start"], 3), "end": round(n["end"], 3), "string": string, "fret": fret,
+            "slide": None if n["slide"] is None else fret + n["slide"] - n["midi"],
+        }
+        for n, (string, fret) in zip(line, places)
+    ], shift

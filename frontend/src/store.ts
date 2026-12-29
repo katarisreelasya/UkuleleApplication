@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Loop, TabNote } from './types'
 
-export type Mode = 'strum' | 'pick' | 'tune'
+export type Mode = 'strum' | 'tune'
 
 interface PlayerState {
   mode: Mode

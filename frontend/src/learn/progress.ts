@@ -10,4 +10,9 @@ export function loadDone(): string[] {
   }
 }
 
+/** In a browser that is new to UkeSync, start from the lessons finished in another one */
+export function seedDone(ids: string[]) {
+  if (localStorage.getItem(DONE_KEY) === null && ids.length) saveDone(ids)
+}
+
 export const saveDone = (ids: string[]) => localStorage.setItem(DONE_KEY, JSON.stringify(ids))

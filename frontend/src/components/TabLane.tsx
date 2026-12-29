@@ -8,6 +8,9 @@ const ROW = 34
 const TOP = 34
 const WINDOW = 4 // seconds; notes are drawn a few windows at a time
 
+/** A slide is written as in printed tab: 4/9 is pluck fret 4, then slide to 9 */
+export const fretText = (note: TabNote) => (note.slide == null ? `${note.fret}` : `${note.fret}/${note.slide}`)
+
 /** Tab that scrolls towards a fixed playhead, in time with the song. */
 export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[] }) {
   const roll = useRef<HTMLDivElement>(null)
@@ -33,7 +36,7 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
 
   return (
     <div
-      role="img" aria-label="Scrolling fingerpicking tab. Numbers are frets, and lines are the A, E, C and G strings."
+      role="img" aria-label="Scrolling tab. Numbers are frets, and lines are the A, E, C and G strings."
       className="relative overflow-hidden rounded-2xl bg-[#0e1f2f]" style={{ height: TOP + ROW * 4 + 6 }}
     >
       {['A', 'E', 'C', 'G'].map((name, row) => (
@@ -56,12 +59,12 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
           return (
             <span
               key={`${note.start}-${note.string}`}
-              className={`absolute grid size-8 -translate-x-1/2 place-items-center rounded-full text-lg font-bold transition-[scale,background-color] duration-100 ${
+              className={`absolute grid h-8 min-w-8 -translate-x-1/2 place-items-center rounded-full text-lg font-bold ${note.slide == null ? '' : 'px-2'} transition-[scale,background-color] duration-100 ${
                 sounding ? 'scale-125 bg-accent text-ink' : 'bg-brand text-white'
               }`}
               style={{ left: note.start * PER_SECOND, top: TOP + (3 - note.string) * ROW + 1 }}
             >
-              {note.fret}
+              {fretText(note)}
             </span>
           )
         })}

@@ -25,7 +25,7 @@ interface Props {
   /** Strings sounding now. A new `at` makes them ring again. */
   plucked?: { strings: number[]; at: number }
   /** A single note to point at, for tunes */
-  note?: { string: number; fret: number } | null
+  note?: { string: number; fret: number; slide?: number | null } | null
   /** Makes the strings playable with a click */
   onPluck?: (string: number) => void
 }
@@ -116,6 +116,18 @@ export function Fretboard({
               </motion.g>
             )
           })}
+        {note?.slide != null && (
+          <g>
+            <line
+              x1={fretX(note.fret)} x2={fretX(note.slide)} y1={stringY(note.string)} y2={stringY(note.string)}
+              stroke="var(--color-accent)" strokeWidth={10} strokeLinecap="round" opacity={0.7}
+            />
+            <g transform={`translate(${fretX(note.slide)} ${stringY(note.string)})`}>
+              <circle r={21} fill="var(--color-ink)" stroke="var(--color-accent)" strokeWidth={4} />
+              <text dy="0.36em" textAnchor="middle" fontSize={21} fontWeight={750} fill="#fff">{note.slide}</text>
+            </g>
+          </g>
+        )}
         {note && (
           <g transform={`translate(${fretX(note.fret)} ${stringY(note.string)})`}>
             <circle r={note.fret ? 21 : 15} fill="var(--color-accent)" stroke="#fff" strokeWidth={3} />

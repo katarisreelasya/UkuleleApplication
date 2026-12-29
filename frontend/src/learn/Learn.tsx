@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { reward } from '../rewards/store'
+import { addPlayTime, reward } from '../rewards/store'
 import { audioContext, strum } from '../sound'
 import type { Chord, PickingPattern } from '../types'
 import { ALL_LESSONS, CLASSES } from './classes'
@@ -99,7 +99,7 @@ export function Learn({ chords, patterns, onUpload, start }: Props) {
             </li>
           ))}
         </ol>
-        <Practice key={lesson.id} exercise={lesson.exercise} chords={chords} patterns={patterns} />
+        <Practice key={lesson.id} exercise={lesson.exercise} chords={chords} patterns={patterns} onPlayed={(s) => addPlayTime(s, false)} />
         <div className="relative flex flex-wrap items-center gap-2">
           {burst > 0 && finished && (
             <span key={burst} aria-hidden className="pointer-events-none absolute -top-2 left-16 flex gap-6 text-3xl text-brand">

@@ -22,6 +22,8 @@ export interface TabNote {
   /** 0-3 in G-C-E-A order */
   string: number
   fret: number
+  /** Fret to slide to on the same string */
+  slide?: number | null
 }
 
 export interface PickingPattern {
@@ -40,11 +42,13 @@ export interface Lesson {
   key: string
   beats: number[]
   strumming: { name: string; pattern: Stroke[]; label: 'suggested' }
-  /** id of the suggested PickingPattern */
-  picking: string
   /** null when this recording has not been checked for notes */
   tune: TabNote[] | null
   tune_note: string
+  /** The singer, one picked line, or the clearest of several notes at once */
+  tune_from: 'singing' | 'picking' | 'notes'
+  /** The recording is a tune on its own, and these chords were chosen to fit it */
+  chords_suggested: boolean
   transposed_by: number
   pitch_note: string
   events: LessonEvent[]

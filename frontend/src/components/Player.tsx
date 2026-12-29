@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import WaveSurfer from 'wavesurfer.js'
 import { api } from '../api'
 import { audioContext, pluck, strum, tick } from '../sound'
+import { addPlayTime } from '../rewards/store'
 import { AT_REST, usePlayer } from '../store'
 import {
   activeEventIndex, beatInBar, createCue, formatTime, lastStarted, moveLoop, strumSlot,
@@ -36,10 +37,10 @@ export function Player({ lesson }: { lesson: Lesson }) {
     const ws = WaveSurfer.create({
       container: container.current!,
       url: api.audioUrl(songId),
-      height: 84,
-      waveColor: '#87a7d0',
-      progressColor: '#27425d',
-      cursorColor: '#c18db4',
+      height: 64,
+      waveColor: '#6f8dba',
+      progressColor: '#e2cad8',
+      cursorColor: '#ffffff',
       cursorWidth: 2,
       barWidth: 3,
       barGap: 2,
@@ -57,6 +58,13 @@ export function Player({ lesson }: { lesson: Lesson }) {
     ws.on('error', () => setError('This browser cannot play the audio file. The lesson itself still works.'))
     ws.on('play', () => usePlayer.setState({ playing: true }))
     ws.on('pause', () => usePlayer.setState({ playing: false }))
+    // The recording can end before a loop that reaches its end is noticed
+    ws.on('finish', () => {
+      const { loop } = usePlayer.getState()
+      if (!loop) return
+      ws.setTime(loop.start + LOOP_NUDGE)
+      void ws.play()
+    })
 
     usePlayer.setState({
       ...AT_REST,
@@ -74,7 +82,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
       (beat) => beat,
       (beat, delay, i) => tick(soon(delay), beatInBar(latest.current.beats, i, eventAt(beat)?.start ?? 0) === 0),
     )
-    const pickingCue = createCue<TabNote>(
+    const tuneCue = createCue<TabNote>(
       (note) => note.start,
       (note, delay) => pluck(note.string, note.fret, soon(delay), 0.6),
     )
@@ -96,12 +104,17 @@ export function Player({ lesson }: { lesson: Lesson }) {
 
     let frame = 0
     let previousTime = 0
+    let previousFrame = performance.now()
     const follow = () => {
       frame = requestAnimationFrame(follow)
       const state = usePlayer.getState()
       const { events, beats } = latest.current
       let now = ws.getCurrentTime()
       const running = ws.isPlaying()
+      const frameTime = performance.now()
+      // Frames stop while the page is hidden, so that time is left out
+      if (running) addPlayTime(Math.min(1, (frameTime - previousFrame) / 1000), true)
+      previousFrame = frameTime
 
       if (running && state.loop && now >= state.loop.end) {
         now = state.loop.start + LOOP_NUDGE
@@ -129,7 +142,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
       const strumming = state.mode === 'strum'
       metronomeCue(beats, now, state.rate, running && state.metronome, jumped)
       strumCue(beats, now, state.rate, running && state.guide && strumming, jumped)
-      pickingCue(state.tab, now, state.rate, running && state.guide && !strumming, jumped)
+      tuneCue(state.tab, now, state.rate, running && state.guide && !strumming, jumped)
     }
     frame = requestAnimationFrame(follow)
 
@@ -200,22 +213,24 @@ export function Player({ lesson }: { lesson: Lesson }) {
     usePlayer.setState({ loop: moveLoop(loop, edge, edge === 'start' ? current.start : current.end, lesson.duration) })
 
   return (
-    <section aria-label="Player" className="panel p-4 sm:p-5">
-      {error && <p role="alert" className="mb-3 text-sm text-alert">{error}</p>}
-      <div className="relative">
-        <div ref={container} />
-        <Marks lesson={lesson} loop={loop} />
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex items-center gap-3">
-          <button className="button button-primary h-12 w-28 text-base" onClick={toggle} disabled={!ready}>
+    <section aria-label="Player">
+      {error && <p role="alert" className="mb-3 rounded-2xl bg-alert px-4 py-2 text-white">{error}</p>}
+      <div className="flex items-center gap-4">
+        <div className="grid shrink-0 justify-items-center gap-1">
+          <button className="button button-primary h-12 w-24 text-base" onClick={toggle} disabled={!ready}>
             {counting ? 'Cancel' : playing ? 'Pause' : 'Play'}
           </button>
-          <span className="text-sm text-muted tabular-nums">
+          <span className="text-sm text-stage-muted tabular-nums">
             {formatTime(time)} / {formatTime(lesson.duration)}
           </span>
         </div>
+        <div className="relative min-w-0 flex-1">
+          <div ref={container} />
+          <Marks lesson={lesson} loop={loop} />
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
         <div role="group" aria-label="Speed" className="flex gap-1">
           {RATES.map((r) => (
             <button key={r} className="button" aria-pressed={rate === r} onClick={() => usePlayer.setState({ rate: r })}>
@@ -242,7 +257,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
         <label className="flex items-center gap-2 text-sm">
           Song volume
           <input
-            type="range" min={0} max={1} step={0.05} value={songVolume} className="w-28 accent-brand"
+            type="range" min={0} max={1} step={0.05} value={songVolume} className="w-28 accent-accent"
             onChange={(e) => usePlayer.setState({ songVolume: Number(e.target.value) })}
           />
         </label>
@@ -264,7 +279,7 @@ function Marks({ lesson, loop }: { lesson: Lesson; loop: Loop | null }) {
         />
       )}
       {lesson.beats.filter((_, i) => i % stride === 0).map((beat) => (
-        <line key={beat} x1={percent(beat)} x2={percent(beat)} y1="88%" y2="100%" stroke="var(--color-ink)" strokeOpacity={0.4} />
+        <line key={beat} x1={percent(beat)} x2={percent(beat)} y1="88%" y2="100%" stroke="var(--color-stage-text)" strokeOpacity={0.4} />
       ))}
     </svg>
   )

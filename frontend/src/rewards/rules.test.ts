@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { currentStreak, dayOf, doneToday, earn, lastWeek, NOTHING_YET, parseRewards, practisedToday, type Rewards } from './rules'
+import { currentStreak, dayOf, doneToday, earn, merge, monthWeeks, NOTHING_YET, parseRewards, practisedToday, weeksInARow, type Rewards } from './rules'
+import { buy, ITEMS } from './shop'
+import { skillLevel } from './skills'
 
 const tune = (r: Rewards, day: string) => earn(r, { kind: 'tuning' }, day).rewards
 const lesson = (r: Rewards, id: string, day: string) => earn(r, { kind: 'lesson', id }, day).rewards
@@ -54,7 +56,7 @@ describe('practice', () => {
   })
   it('starts empty the next day', () => expect(practisedToday(one, '2027-01-02')).toEqual([]))
   it('keeps coins saved before practice existed', () => {
-    expect(parseRewards('{"coins":45,"streak":3}')).toMatchObject({ coins: 45, streak: 3, practised: [] })
+    expect(parseRewards('{"coins":45,"streak":3,"lastDay":"2027-01-01"}')).toMatchObject({ coins: 45, streak: 3, practised: [] })
   })
 })
 
@@ -81,11 +83,71 @@ describe('streak', () => {
     expect(dayOf(new Date(2027, 0, 5, 23, 59))).toBe('2027-01-05')
     expect(dayOf(new Date(2027, 0, 5, 0, 1))).toBe('2027-01-05')
   })
-  it('shows the days of the streak in the last week', () => {
-    const week = lastWeek(two, '2027-01-02')
-    expect(week.map((d) => d.done)).toEqual([false, false, false, false, true, true, false])
-    expect(week[6].day).toBe('2027-01-02')
-    expect(lastWeek(NOTHING_YET, '2027-01-02').some((d) => d.done)).toBe(false)
+  it('remembers every day played', () => {
+    const r = tune(two, '2027-01-05')
+    expect(r.days).toEqual(['2026-12-31', '2027-01-01', '2027-01-05'])
+    expect(parseRewards('{"streak":3,"best":9,"lastDay":"2027-01-02"}')).toMatchObject({
+      days: ['2026-12-31', '2027-01-01', '2027-01-02'], streak: 3, best: 9,
+    })
+  })
+})
+
+describe('playing along', () => {
+  const play = (r: Rewards, day: string, song = true) => earn(r, { kind: 'play', song }, day)
+  it('counts as a day and pays once a day, while song minutes keep adding up', () => {
+    const first = play(NOTHING_YET, '2027-01-01')
+    expect(first.gains.map((g) => g.coins)).toEqual([10, 5])
+    const second = play(first.rewards, '2027-01-01')
+    expect(second.gains).toEqual([])
+    expect(second.rewards).toMatchObject({ songMinutes: 2, coins: 15, streak: 1 })
+    expect(play(second.rewards, '2027-01-02').rewards).toMatchObject({ songMinutes: 3, streak: 2 })
+  })
+  it('counts a lesson played again', () => {
+    const r = lesson(NOTHING_YET, 'a', '2027-01-01')
+    expect(play(r, '2027-01-02', false).rewards).toMatchObject({ streak: 2, songMinutes: 0 })
+  })
+})
+
+describe('calendar', () => {
+  it('covers the month in whole weeks from Sunday', () => {
+    const weeks = monthWeeks('2026-12-29')
+    expect(weeks).toHaveLength(5)
+    expect([weeks[0][0], weeks[4][6]]).toEqual(['2026-11-29', '2027-01-02'])
+    expect(monthWeeks('2026-02-10')).toHaveLength(4) // starts on a Sunday, 28 days
+  })
+  it('counts weeks in a row, giving this week until it ends', () => {
+    const r = ['2026-12-12', '2026-12-13', '2026-12-26'].reduce(tune, NOTHING_YET)
+    expect(weeksInARow(r, '2026-12-26')).toBe(3)
+    expect(weeksInARow(r, '2026-12-29')).toBe(3)
+    expect(weeksInARow(r, '2027-01-03')).toBe(0)
+  })
+  it('keeps the days with a full set', () => {
+    const r = ['a', 'b'].reduce((r, id) => earn(r, { kind: 'practice', id, setSize: 2 }, '2027-01-01').rewards, NOTHING_YET)
+    expect(r.fullDays).toEqual(['2027-01-01'])
+  })
+})
+
+describe('two browsers', () => {
+  const monday = tune(NOTHING_YET, '2027-01-04')
+  it('joins the days into one streak', () => {
+    const both = merge(monday, tune(NOTHING_YET, '2027-01-05'))
+    expect(both).toMatchObject({ streak: 2, best: 2, lastDay: '2027-01-05' })
+  })
+  it('changes nothing when both are the same, or one is new', () => {
+    expect(merge(monday, monday)).toEqual(monday)
+    expect(merge(monday, NOTHING_YET)).toEqual(monday)
+    expect(merge(NOTHING_YET, monday)).toEqual(monday)
+  })
+  it('never gives spent coins back', () => {
+    const koa = ITEMS.find((i) => i.id === 'koa')!
+    const rich = { ...NOTHING_YET, coins: 100, earned: 100 }
+    expect(merge(rich, buy(rich, koa))).toMatchObject({ coins: 40, owned: ['koa'] })
+  })
+})
+
+describe('skill levels', () => {
+  it.each([[0, 1, 0], [1, 1, 1], [2, 2, 0], [5, 3, 0], [9, 4, 0]])('%d points', (points, level, into) => {
+    expect(skillLevel(points)).toEqual({ level, stars: level - 1, into, span: level + 1 })
   })
 })
 

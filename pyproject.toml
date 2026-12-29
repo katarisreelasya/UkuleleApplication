@@ -18,12 +18,16 @@ dependencies = [
     "onnxruntime",
     # resampy, used by Basic Pitch, still imports pkg_resources
     "setuptools<81",
+    "demucs==4.1.0",
+    "torch==2.16.0",
 ]
 
 [dependency-groups]
 dev = ["pytest", "httpx", "mir_eval"]
 
 [tool.uv]
+# Demucs needs an older PyTorch on Intel Macs, which clashes with everyone else's.
+environments = ["sys_platform != 'darwin' or platform_machine != 'x86_64'"]
 package = false
 # Basic Pitch asks for TensorFlow on 3.11, but its ONNX model runs without it.
 override-dependencies = ["tensorflow ; sys_platform == 'never'"]
