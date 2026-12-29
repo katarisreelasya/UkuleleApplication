@@ -65,6 +65,8 @@ export interface Job {
 export interface Song {
   id: string
   title: string
+  /** How hard its chords are; null until it has been analysed */
+  level: 'beginner' | 'intermediate' | 'advanced' | null
   job: Job
 }
 

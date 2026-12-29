@@ -82,7 +82,7 @@ export function HeaderStrings() {
       {ROWS.map((y, i) => (
         <path
           key={y} d={`M0 ${y} Q500 ${y} 1000 ${y}`} fill="none"
-          stroke={i === 2 ? '#e2cad8' : '#ffffff'} strokeWidth={WEIGHT[i]} vectorEffect="non-scaling-stroke"
+          stroke={i === 2 ? '#dcc4fa' : '#ffffff'} strokeWidth={WEIGHT[i]} vectorEffect="non-scaling-stroke"
         />
       ))}
     </svg>

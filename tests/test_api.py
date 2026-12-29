@@ -47,6 +47,8 @@ def test_good_file_becomes_a_lesson(song):
     lesson = client.get(f"/api/songs/{song['id']}/lesson").json()
     assert [e["chord"] for e in lesson["events"]] == ["C", "F", "G7", "C"]
     assert lesson["events"][0]["frets"] == [0, 0, 0, 3]
+    levels = {s["id"]: s["level"] for s in client.get("/api/songs").json()}
+    assert levels[song["id"]] == "beginner"
     assert not list(AUDIO_DIR.glob("*.analysis.wav"))
     assert lesson["tune"], "an upload gives tab as well as chords"
     assert client.get("/api/picking").json(), "the classes and exercises need the patterns"
@@ -162,6 +164,17 @@ def test_tempo_buttons(song):
     half = client.post(url, json={"change": "half"}).json()["tempo"]
     double = client.post(url, json={"change": "double"}).json()["tempo"]
     assert double == pytest.approx(half * 2, rel=0.05)
+
+
+def test_rename(song):
+    url = f"/api/songs/{song['id']}"
+    renamed = client.patch(url, json={"title": "  Beach   song "}).json()
+    assert renamed["title"] == "Beach song"
+    assert renamed["level"] == "beginner"
+    assert client.get(f"{url}/lesson").json()["title"] == "Beach song"
+    assert client.patch(url, json={"title": "   "}).status_code == 422
+    assert client.patch("/api/songs/nothing", json={"title": "x"}).status_code == 404
+    client.patch(url, json={"title": song["title"]})
 
 
 def test_delete_removes_the_audio(wav):

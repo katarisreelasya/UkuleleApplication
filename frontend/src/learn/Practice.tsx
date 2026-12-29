@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { FingerKey, Fretboard } from '../components/Fretboard'
 import { PickingKey, PickPattern, StrumPattern } from '../components/Patterns'
 import { SoundHole } from '../components/SoundHole'
+import { Slider } from '../components/Slider'
 import { audioContext, pluck, strum, tick } from '../sound'
 import { usePlayer } from '../store'
 import type { Chord, PickingPattern } from '../types'
@@ -125,8 +126,7 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed }: Props) {
         </button>
         <label className="flex items-center gap-3">
           Tempo
-          <input
-            type="range" min={40} max={140} step={5} value={bpm} className="w-36 accent-accent"
+          <Slider min={40} max={140} step={5} value={bpm} className="w-36"
             onChange={(e) => setBpm(Number(e.target.value))}
           />
           <span className="w-18 tabular-nums">{bpm} BPM</span>

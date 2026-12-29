@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import { usePlayer, type Mode } from '../store'
+import { useWide } from '../useWide'
 import type { Chord, Lesson, Song } from '../types'
 import { FingerKey, Fretboard } from './Fretboard'
+import { Icon } from './Icon'
 import { StrumPattern } from './Patterns'
 import { Player } from './Player'
+import { RenameSong } from './RenameSong'
+import { SongHeart, SongStars } from './SongMarks'
+import { isDemo } from './songSearch'
 import { SoundHole } from './SoundHole'
+import { Switch } from './Switch'
 import { TabLane } from './TabLane'
 import { WrittenTune } from './WrittenTune'
 
@@ -32,14 +38,16 @@ const MODES: { id: Mode; name: string }[] = [
 interface Props {
   songId: string
   chords: Chord[]
-  /** The button that opens the song list */
-  menu: React.ReactNode
   onSongChange: (song: Song) => void
+  /** Opens the list, to add a song */
+  onAdd: () => void
 }
 
-export function LessonView({ songId, chords, menu, onSongChange }: Props) {
+export function LessonView({ songId, chords, onSongChange, onAdd }: Props) {
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [simplify, setSimplify] = useState(false)
+  const [why, setWhy] = useState(false)
+  const [renaming, setRenaming] = useState(false)
   const [error, setError] = useState('')
   const mode = usePlayer((s) => s.mode)
   const slot = usePlayer((s) => s.slot)
@@ -72,103 +80,180 @@ export function LessonView({ songId, chords, menu, onSongChange }: Props) {
   }
 
   if (!lesson) {
-    return <div className="stage flex items-center gap-4 p-4 sm:p-6">{menu}<p role={error ? 'alert' : undefined}>{error || 'Loading lesson…'}</p></div>
+    return <div className="stage p-6"><p role={error ? 'alert' : undefined}>{error || 'Loading lesson…'}</p></div>
   }
 
+  const listenAgain = () => void api.findTune(songId).then(onSongChange, (e: Error) => setError(e.message))
+
   return (
-    <article aria-label={lesson.title} className="stage space-y-5 overflow-hidden p-4 sm:p-6">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        {menu}
-        <div className="min-w-0 flex-1 basis-48">
-          <h2 className="truncate text-2xl font-bold sm:text-3xl">{lesson.title}</h2>
-          <p className="text-stage-muted">{lesson.key}, {Math.round(lesson.tempo)} BPM</p>
-        </div>
-        <div role="group" aria-label="How to play" className="flex gap-1">
-          {MODES.map((m) => (
-            <button key={m.id} className="button h-11" aria-pressed={mode === m.id} onClick={() => usePlayer.setState({ mode: m.id })}>
-              {m.name}
-            </button>
-          ))}
-        </div>
-      </header>
+    <article aria-label={lesson.title} className="space-y-4">
       {error && <p role="alert" className="rounded-2xl bg-alert px-4 py-2 text-white">{error}</p>}
 
-      <Player key={songId} lesson={lesson} />
-      <ChordStrip lesson={lesson} />
-      <Stage lesson={lesson}>
-        {mode === 'strum' ? (
-          <>
-            <h3 className="text-xl font-semibold">
-              {lesson.strumming.name} <span className="text-base font-normal text-stage-muted">(suggested)</span>
-            </h3>
-            <StrumPattern pattern={lesson.strumming.pattern} slot={slot} />
-          </>
-        ) : lesson.tune ? (
-          <>
-            <h3 className="text-xl font-semibold">{TUNES[lesson.tune_from].title}</h3>
-            {tab.length ? <TabLane tab={tab} events={lesson.events} /> : <p>No clear notes were found in this recording.</p>}
-            <p className="text-stage-muted">
-              {TUNES[lesson.tune_from].about} {lesson.tune_note}
-              {lesson.transposed_by !== 0 && ' Easier chords do not change this tab.'}
-            </p>
-          </>
-        ) : (
-          <FindTune songId={songId} onSongChange={onSongChange} />
-        )}
-      </Stage>
-      <Neck lesson={lesson} mode={mode} />
-      {mode === 'tune' && tab.length > 0 && <WrittenTune tab={tab} />}
+      <Player key={songId} lesson={lesson}>
+        <header className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            {renaming ? (
+              <RenameSong
+                id={songId} title={lesson.title} onClose={() => setRenaming(false)}
+                onRenamed={(song) => { setLesson({ ...lesson, title: song.title }); onSongChange(song) }}
+              />
+            ) : <h2 className="truncate text-2xl font-bold">{lesson.title}</h2>}
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-5 text-stage-muted">
+              <p className="flex items-center gap-2"><Icon name="clock" className="size-5" />{lesson.key} • {Math.round(lesson.tempo)} BPM</p>
+              <SongStars id={songId} title={lesson.title} />
+            </div>
+          </div>
+          <SongHeart id={songId} title={lesson.title} />
+          <More
+            actions={[
+              ...(isDemo(lesson) ? [] : [{ name: 'Rename', about: 'Call this song something else', run: () => setRenaming(true) }]),
+              { name: 'Half tempo', about: 'If the beat feels twice too fast', run: () => save(api.changeTempo(songId, 'half')) },
+              { name: 'Double tempo', about: 'If the beat feels twice too slow', run: () => save(api.changeTempo(songId, 'double')) },
+              { name: 'Add another song', about: 'Get the chords and tab for a new recording', run: onAdd },
+              ...(lesson.tune ? [{ name: 'Listen again', about: 'Writes the tab and chords again. If you fixed any chords, all the chords are kept.', run: listenAgain }] : []),
+            ]}
+          />
+        </header>
+      </Player>
 
-      <div className="space-y-4 border-t border-stage-line pt-4">
+      <section aria-label="What to play" className="stage space-y-4 p-3 sm:p-4">
+        <Stage lesson={lesson} choice={
+          <div role="group" aria-label="How to play" className="flex flex-wrap gap-2">
+            {MODES.map((m) => (
+              <button key={m.id} className="button" aria-pressed={mode === m.id} onClick={() => usePlayer.setState({ mode: m.id })}>
+                {m.name}
+              </button>
+            ))}
+          </div>
+        }>
+          {mode === 'strum' ? (
+            <>
+              <h3 className="flex items-center gap-2 text-xl font-semibold">
+                <span>{lesson.strumming.name} <span className="text-lg font-normal text-stage-muted">(suggested)</span></span>
+                <button
+                  className="grid size-8 cursor-pointer place-items-center rounded-full text-stage-muted hover:bg-brand-soft" aria-expanded={why}
+                  aria-label="About this strumming" title="About this strumming" onClick={() => setWhy(!why)}
+                >
+                  <Icon name="info" className="size-5" />
+                </button>
+              </h3>
+              {why && <p className="text-stage-muted">A pattern that fits this song’s beat. The player in your recording may strum it differently.</p>}
+              <StrumPattern pattern={lesson.strumming.pattern} slot={slot} />
+            </>
+          ) : lesson.tune ? (
+            <>
+              <h3 className="text-xl font-semibold">{TUNES[lesson.tune_from].title}</h3>
+              {tab.length ? <TabLane tab={tab} events={lesson.events} /> : <p>No clear notes were found in this recording.</p>}
+              <p className="text-stage-muted">
+                {TUNES[lesson.tune_from].about} {lesson.tune_note}
+                {lesson.transposed_by !== 0 && ' Easy Mode does not change this tab.'}
+              </p>
+            </>
+          ) : (
+            <FindTune songId={songId} onSongChange={onSongChange} />
+          )}
+        </Stage>
+        <Neck lesson={lesson} mode={mode} />
         <FixChord
           lesson={lesson} chords={chords} editable={!simplify}
           onCorrect={(id, chord) => save(api.correct(songId, id, chord))}
         />
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FingerKey />
+        <Switch name="Easy Mode" on={simplify} onChange={setSimplify} title="Changes the key to one with easier chords" />
+      </div>
+
+      <section aria-label="The whole song" className="stage space-y-4 p-4 sm:p-5">
+        <h3 className="text-lg font-semibold">All the chords</h3>
+        <ChordStrip lesson={lesson} />
+        {mode === 'tune' && tab.length > 0 && <WrittenTune tab={tab} />}
         {lesson.chords_suggested && (
           <p className="text-stage-muted">This recording is a tune with no chords in it, so these are chords that go with the tune.</p>
         )}
         {simplify && (
           <p>{lesson.transposed_by === 0 ? 'These are already the easiest chords for this song.' : lesson.pitch_note}</p>
         )}
-        <div role="group" aria-label="Change this lesson" className="flex flex-wrap gap-1">
-          <button className="button" aria-pressed={simplify} onClick={() => setSimplify(!simplify)}>Easier chords</button>
-          <button className="button" onClick={() => save(api.changeTempo(songId, 'half'))}>Half tempo</button>
-          <button className="button" onClick={() => save(api.changeTempo(songId, 'double'))}>Double tempo</button>
-        </div>
-        {mode === 'tune' && lesson.tune && <ListenAgain songId={songId} onSongChange={onSongChange} />}
-      </div>
+      </section>
     </article>
   )
 }
 
+/** The three dots: changes to the lesson that are seldom needed */
+function More({ actions }: { actions: { name: string; about: string; run: () => void }[] }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+  return (
+    <div
+      ref={box} className="relative shrink-0"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return
+        setOpen(false)
+        box.current?.querySelector('button')?.focus()
+      }}
+      onBlur={(e) => { if (e.relatedTarget && !box.current?.contains(e.relatedTarget)) setOpen(false) }}
+    >
+      <button
+        className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-brand-soft" aria-expanded={open}
+        aria-label="More for this song" title="More for this song" onClick={() => setOpen(!open)}
+      >
+        <Icon name="more" className="size-6 stroke-3" />
+      </button>
+      {open && (
+        <ul className="absolute top-12 right-0 z-15 w-72 rounded-2xl border border-stage-line bg-raised p-2 shadow-2xl">
+          {actions.map((a) => (
+            <li key={a.name}>
+              <button className="w-full cursor-pointer rounded-xl px-3 py-2 text-left hover:bg-brand-soft" onClick={() => { setOpen(false); a.run() }}>
+                <span className="block font-semibold">{a.name}</span>
+                <span className="block text-sm text-stage-muted">{a.about}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 /** The chord sounding now, beside whatever the hands are doing with it */
-function Stage({ lesson, children }: { lesson: Lesson; children: React.ReactNode }) {
+function Stage({ lesson, choice, children }: { lesson: Lesson; choice: React.ReactNode; children: React.ReactNode }) {
   const { active, slot, counting, time } = usePlayer()
   const index = Math.max(active, 0)
   const current = lesson.events[index]
   const next = lesson.events.slice(index + 1).find((e) => e.frets)
 
   return (
-    <section aria-label="Now playing" className="grid items-center gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+    <section aria-label="Now playing" className="grid relative items-center gap-x-6 gap-y-4 md:grid-cols-[11.5rem_minmax(0,1fr)]">
       {current ? (
-        <div className="mx-auto w-full max-w-48">
+        <div className="mx-auto w-full max-w-36">
           <SoundHole
             label={counting ? String(counting) : current.frets ? current.label : 'Rest'}
             progress={(time - current.start) / (current.end - current.start)}
             beat={slot < 0 ? -1 : slot >> 1}
             chordKey={index}
           />
-          <p className="mt-2 text-center text-lg text-stage-muted">
-            {next ? <>then <strong className="text-stage-text">{next.label}</strong></> : 'last chord'}
+          <p className="mt-1 text-center text-lg text-stage-muted">
+            {next ? <>then <strong className="text-accent">{next.label}</strong></> : 'last chord'}
           </p>
         </div>
       ) : <p>No chords were found in this recording.</p>}
-      <div className="min-w-0 space-y-3">{children}</div>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="self-start lg:absolute lg:top-0 lg:right-0">{choice}</div>
+        {children}
+      </div>
     </section>
   )
 }
 
 function Neck({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
+  const wide = useWide()
   const { active, slot, note, tab, playing, leftHanded } = usePlayer()
   const current = lesson.events[Math.max(active, 0)]
   if (!current) return null
@@ -185,28 +270,11 @@ function Neck({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
   }
 
   return (
-    <div>
-      <Fretboard
-        frets={current.frets} fingers={current.fingers} label={current.label} leftHanded={leftHanded}
-        plucked={plucked} note={mode === 'tune' ? (sounding ?? null) : null}
-      />
-      <div className="mt-3 text-stage-muted"><FingerKey /></div>
-    </div>
-  )
-}
-
-function ListenAgain({ songId, onSongChange }: { songId: string; onSongChange: (song: Song) => void }) {
-  const [error, setError] = useState('')
-  return (
-    <p className="flex flex-wrap items-center gap-3 text-stage-muted">
-      <button
-        className="button"
-        onClick={() => api.findTune(songId).then(onSongChange, (e: Error) => setError(e.message))}
-      >
-        Listen again
-      </button>
-      {error || 'Writes the tab and chords again. If you fixed any chords, all the chords are kept.'}
-    </p>
+    <Fretboard
+      width={wide ? 1400 : 1000}
+      frets={current.frets} fingers={current.fingers} label={current.label} leftHanded={leftHanded}
+      plucked={plucked} note={mode === 'tune' ? (sounding ?? null) : null}
+    />
   )
 }
 
@@ -240,18 +308,20 @@ function FixChord({ lesson, chords, editable, onCorrect }: FixProps) {
   if (!current) return null
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose">{current.tip}</p>
+    <div className="rounded-2xl bg-brand-soft/70 px-4 py-2.5">
+      <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+          <Icon name="bulb" className="size-6 text-[#ffd451]" /><span><span className="font-semibold">Tip:</span> {current.tip}</span>
+        </p>
         {editable && !editing && (
           <button
-            className="button"
+            className="button gap-2"
             onClick={() => {
               usePlayer.getState().pause()
               setEditing({ id: current.id, label: current.label, chord: current.chord })
             }}
           >
-            Fix this chord
+            <Icon name="wrench" className="size-4.5" />Fix this chord
           </button>
         )}
       </div>

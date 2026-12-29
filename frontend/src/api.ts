@@ -38,6 +38,7 @@ export const api = {
     body.append('file', file)
     return request<Song>('/songs', { method: 'POST', body })
   },
+  rename: (songId: string, title: string) => request<Song>(`/songs/${songId}`, send('PATCH', { title })),
   remove: (songId: string) => request<void>(`/songs/${songId}`, { method: 'DELETE' }),
   correct: (songId: string, eventId: number, chord: string) =>
     request<Lesson>(`/songs/${songId}/events/${eventId}`, send('PATCH', { chord })),

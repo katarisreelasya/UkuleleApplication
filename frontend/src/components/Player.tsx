@@ -8,6 +8,9 @@ import {
   activeEventIndex, beatInBar, createCue, formatTime, lastStarted, moveLoop, strumSlot,
 } from '../timeline'
 import type { Lesson, Loop, TabNote } from '../types'
+import { Cover } from './Cover'
+import { Icon } from './Icon'
+import { Slider } from './Slider'
 
 const RATES = [0.5, 0.75, 1]
 const COUNT_IN_BEATS = 4
@@ -15,7 +18,8 @@ const soon = (delay: number) => audioContext().currentTime + delay
 const LOOP_NUDGE = 0.001 // land just inside the chord, not a rounding error before it
 const MAX_BEAT_LINES = 240
 
-export function Player({ lesson }: { lesson: Lesson }) {
+/** The recording and its controls. Its children, such as the title, go above the waveform. */
+export function Player({ lesson, children }: { lesson: Lesson; children: React.ReactNode }) {
   const container = useRef<HTMLDivElement>(null)
   const surfer = useRef<WaveSurfer | null>(null)
   const latest = useRef(lesson)
@@ -38,8 +42,8 @@ export function Player({ lesson }: { lesson: Lesson }) {
       container: container.current!,
       url: api.audioUrl(songId),
       height: 64,
-      waveColor: '#6f8dba',
-      progressColor: '#e2cad8',
+      waveColor: '#6c74e0',
+      progressColor: '#d3b2ff',
       cursorColor: '#ffffff',
       cursorWidth: 2,
       barWidth: 3,
@@ -194,6 +198,12 @@ export function Player({ lesson }: { lesson: Lesson }) {
     )
   }
 
+  const loudness = useRef(1)
+  function mute() {
+    if (songVolume) loudness.current = songVolume
+    usePlayer.setState({ songVolume: songVolume ? 0 : loudness.current })
+  }
+
   const toggleRef = useRef(toggle)
   toggleRef.current = toggle
   useEffect(() => {
@@ -215,35 +225,62 @@ export function Player({ lesson }: { lesson: Lesson }) {
   return (
     <section aria-label="Player">
       {error && <p role="alert" className="mb-3 rounded-2xl bg-alert px-4 py-2 text-white">{error}</p>}
-      <div className="flex items-center gap-4">
-        <div className="grid shrink-0 justify-items-center gap-1">
-          <button className="button button-primary h-12 w-24 text-base" onClick={toggle} disabled={!ready}>
-            {counting ? 'Cancel' : playing ? 'Pause' : 'Play'}
-          </button>
-          <span className="text-sm text-stage-muted tabular-nums">
-            {formatTime(time)} / {formatTime(lesson.duration)}
-          </span>
-        </div>
-        <div className="relative min-w-0 flex-1">
-          <div ref={container} />
-          <Marks lesson={lesson} loop={loop} />
+      <div className="stage flex gap-5 p-4 sm:p-5">
+        <Cover id={songId} className="size-32 shrink-0 self-center rounded-2xl max-md:hidden lg:size-40" />
+        <div className="min-w-0 flex-1">
+          {children}
+          <div className="relative my-3">
+            <div ref={container} />
+            <Marks lesson={lesson} loop={loop} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              className="button button-primary size-13 shrink-0 p-0" onClick={toggle} disabled={!ready}
+              aria-label={counting ? 'Cancel' : playing ? 'Pause' : 'Play'} title={counting ? 'Cancel' : playing ? 'Pause' : 'Play'}
+            >
+              <Icon name={counting ? 'close' : playing ? 'pause' : 'play'} className={`size-7 ${playing || counting ? '' : 'fill-current'}`} />
+            </button>
+            <span className="text-sm tabular-nums">{formatTime(time)} / {formatTime(lesson.duration)}</span>
+            <Slider aria-label="Place in the song" min={0} max={lesson.duration} step={0.1} value={Math.min(time, lesson.duration)}
+              className="min-w-24 flex-1" disabled={!ready} onChange={(e) => surfer.current?.setTime(Number(e.target.value))}
+            />
+            <div className="flex items-center gap-1 max-sm:w-full">
+              <button
+                className="grid size-10 cursor-pointer place-items-center rounded-full hover:bg-brand-soft"
+                aria-label="Mute the song" title="Mute the song" aria-pressed={songVolume === 0} onClick={mute}
+              >
+                <Icon name={songVolume ? 'sound' : 'mute'} className="size-5.5" />
+              </button>
+              <Slider aria-label="Song volume" title="Song volume" min={0} max={1} step={0.05} value={songVolume}
+                className="w-24 max-sm:flex-1" onChange={(e) => usePlayer.setState({ songVolume: Number(e.target.value) })}
+              />
+              {document.fullscreenEnabled && (
+                <button
+                  className="grid size-10 cursor-pointer place-items-center rounded-full hover:bg-brand-soft" aria-label="Full screen" title="Full screen"
+                  onClick={(e) => void (document.fullscreenElement ? document.exitFullscreen() : e.currentTarget.closest('article')?.requestFullscreen())}
+                >
+                  <Icon name="full" className="size-5.5" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div role="group" aria-label="Speed" className="flex gap-1">
+      <div className="mt-4 flex flex-wrap items-center gap-2 xl:[&_.button]:px-3.5">
+        <div role="group" aria-label="Speed" className="flex gap-2">
           {RATES.map((r) => (
             <button key={r} className="button" aria-pressed={rate === r} onClick={() => usePlayer.setState({ rate: r })}>
               {r}x
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Loop" className="flex flex-wrap gap-1">
+        <div role="group" aria-label="Loop" className="flex flex-wrap gap-2">
           <button className="button" disabled={!current} onClick={() => setLoopEdge('start')}>Loop from here</button>
           <button className="button" disabled={!current} onClick={() => setLoopEdge('end')}>Loop to here</button>
           {loop && <button className="button" onClick={() => usePlayer.setState({ loop: null })}>Clear loop</button>}
         </div>
-        <div role="group" aria-label="Sound" className="flex flex-wrap items-center gap-1">
+        <div role="group" aria-label="Sound" className="flex flex-wrap items-center gap-2">
           <button className="button" aria-pressed={guide} onClick={() => { audioContext(); usePlayer.setState({ guide: !guide }) }}>
             Hear the ukulele part
           </button>
@@ -254,13 +291,12 @@ export function Player({ lesson }: { lesson: Lesson }) {
             Count-in
           </button>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          Song volume
-          <input
-            type="range" min={0} max={1} step={0.05} value={songVolume} className="w-28 accent-accent"
+        <div className="ml-auto flex items-center gap-2 text-sm font-medium max-xl:hidden">
+          Song volume <Icon name="sound" className="size-5.5" />
+          <Slider aria-label="Song volume" min={0} max={1} step={0.05} value={songVolume} className="w-22"
             onChange={(e) => usePlayer.setState({ songVolume: Number(e.target.value) })}
           />
-        </label>
+        </div>
       </div>
     </section>
   )

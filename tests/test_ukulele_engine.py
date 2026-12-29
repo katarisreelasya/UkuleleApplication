@@ -1,6 +1,6 @@
 import pytest
 
-from ukulele_engine.lesson import build_lesson, easiest_shift, suggest_strumming
+from ukulele_engine.lesson import build_lesson, easiest_shift, song_level, suggest_strumming
 from ukulele_engine.shapes import (
     BEGINNER_CHORDS,
     LIBRARY_NAMES,
@@ -105,3 +105,13 @@ def test_strumming_fills_four_beats_and_is_only_suggested(tempo):
     strumming = suggest_strumming(tempo)
     assert len(strumming.pattern) == 8
     assert strumming.label == "suggested"
+
+
+@pytest.mark.parametrize("chords, level", [
+    (["C", "Am", "F", "N", "C"], "beginner"),
+    (["G", "Bm", "Em", "Bm"], "intermediate"),
+    (["Bm", "F#m", "E", "A"], "advanced"),
+    (["N"], None),
+])
+def test_song_level_counts_the_harder_chords(chords, level):
+    assert song_level(chords) == level

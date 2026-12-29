@@ -24,7 +24,7 @@ export const SKILL_BARS: SkillBar[] = [
     points: (r) => r.exercises - r.changes + r.tunings + r.lessons.filter((id) => !chordLessons.includes(id)).length,
   },
   { name: 'Songs', how: 'Minutes played along with songs', icon: 'songs', colour: 'var(--color-sky)', points: (r) => r.songMinutes },
-  { name: 'Routine', how: 'Days you played', icon: 'calendar', colour: '#a9bfde', points: (r) => r.days.length },
+  { name: 'Routine', how: 'Days you played', icon: 'calendar', colour: '#a9c6ff', points: (r) => r.days.length },
 ]
 
 /** The first level takes 2 points, and each one after that takes 1 more. Every level passed is a star. */

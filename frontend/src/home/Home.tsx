@@ -1,4 +1,5 @@
 import { DrillCard } from '../components/Card'
+import { Cover } from '../components/Cover'
 import { HeaderStrings } from '../components/HeaderStrings'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
@@ -44,7 +45,7 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
           return (
             <button
               key={c.title} onClick={() => onLesson((c.lessons.find((l) => !done.includes(l.id)) ?? c.lessons[0]).id)}
-              className="grid w-32 shrink-0 cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-page"
+              className="grid w-32 shrink-0 cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft"
             >
               <Ring part={finished / c.lessons.length} colour={RINGS[i % RINGS.length]} />
               <span className="grid min-h-10 place-content-center text-center leading-tight font-semibold">{c.title}</span>
@@ -92,7 +93,7 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
           {songs.slice(0, 3).map((song) => (
             <li key={song.id}>
               <button className="group block w-full cursor-pointer text-left" onClick={() => onSong(song.id)}>
-                <Cover title={song.title} />
+                <Cover id={song.id} className="aspect-[4/3] w-full rounded-2xl" />
                 <span className="mt-2 block truncate font-semibold group-hover:underline">{song.title}</span>
                 <span className="text-sm text-muted">
                   {song.job.status === 'completed' ? 'Ready to play' : song.job.status === 'failed' ? 'Could not analyse' : 'Analysing…'}
@@ -134,7 +135,7 @@ function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
       <div className="flex items-center overflow-x-auto px-5 py-6 [scrollbar-width:none] sm:px-8">
         <button
           onClick={() => (lesson ? onLesson(lesson.id) : onSong())}
-          className="flex min-h-44 w-full max-w-md shrink-0 cursor-pointer items-center gap-2 rounded-3xl border-4 border-blush bg-panel py-4 pr-2 pl-5 text-left text-ink transition-transform hover:-translate-y-1"
+          className="flex min-h-44 w-full max-w-md shrink-0 cursor-pointer items-center gap-2 rounded-3xl border-4 border-accent/60 bg-panel py-4 pr-2 pl-5 text-left text-snow transition-transform hover:-translate-y-1"
         >
           <span className="flex-1">
             <span className="block text-2xl leading-tight font-bold">{lesson?.title ?? 'Play your own song'}</span>
@@ -147,12 +148,12 @@ function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
         </button>
         {following.map((l) => (
           <span key={l.id} className="flex shrink-0 items-center">
-            <span className="h-1.5 w-8 bg-blush" />
+            <span className="h-1.5 w-8 bg-accent/60" />
             <button
               onClick={() => onLesson(l.id)}
-              className="grid h-28 w-32 cursor-pointer content-center gap-1 rounded-2xl border-4 border-blush bg-panel p-2 text-center text-sm leading-tight font-semibold text-ink transition-transform hover:-translate-y-1"
+              className="grid h-28 w-32 cursor-pointer content-center gap-1 rounded-2xl border-4 border-accent/60 bg-panel p-2 text-center text-sm leading-tight font-semibold text-snow transition-transform hover:-translate-y-1"
             >
-              <Icon name="learn" className="mx-auto size-6 text-brand" />
+              <Icon name="learn" className="mx-auto size-6 text-accent" />
               {l.title}
             </button>
           </span>
@@ -163,7 +164,7 @@ function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
   )
 }
 
-const RINGS = ['#e2cad8', '#c18db4', '#87a7d0', '#a9bfde', '#d6b0cb']
+const RINGS = ['#ecc9f2', '#c58cf0', '#86a5f5', '#a9c6ff', '#f0a6dc']
 
 function Ring({ part, colour }: { part: number; colour: string }) {
   const around = 2 * Math.PI * 40
@@ -172,7 +173,7 @@ function Ring({ part, colour }: { part: number; colour: string }) {
       <circle cx={48} cy={48} r={40} fill="none" stroke="var(--color-line)" strokeWidth={9} />
       {part > 0 && (
         <circle
-          cx={48} cy={48} r={40} fill="none" stroke="var(--color-brand)" strokeWidth={9} strokeLinecap="round"
+          cx={48} cy={48} r={40} fill="none" stroke="var(--color-accent)" strokeWidth={9} strokeLinecap="round"
           strokeDasharray={`${around * part} ${around}`}
         />
       )}
@@ -194,26 +195,5 @@ function Heading({ title, children }: { title: string; children?: React.ReactNod
       <span aria-hidden className="h-0.5 flex-1 rounded bg-sky/60" />
       {children}
     </div>
-  )
-}
-
-const COVERS = [['#0e1b48', '#87a7d0'], ['#27425d', '#c18db4'], ['#0e1f2f', '#c18db4'], ['#0e1b48', '#c18db4'], ['#27425d', '#e2cad8']]
-
-/** Cover art drawn from the title, so each song keeps its own look */
-function Cover({ title }: { title: string }) {
-  const seed = [...title].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7)
-  const [from, to] = COVERS[(seed >>> 7) % COVERS.length]
-  const id = `cover-${seed}`
-  return (
-    <svg viewBox="0 0 200 150" className="block w-full rounded-2xl" aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop stopColor={from} offset="0.25" /><stop stopColor={to} offset="1" /></linearGradient>
-      </defs>
-      <path d="M0 0H200V150H0Z" fill={`url(#${id})`} />
-      {Array.from({ length: 21 }, (_, i) => {
-        const height = 12 + Math.abs(Math.sin(i * (0.45 + (seed % 7) / 9) + seed)) * 74 * Math.sin(((i + 1) / 22) * Math.PI)
-        return <rect key={i} x={18 + i * 8} y={75 - height / 2} width={4} height={height} rx={2} fill="#fff" opacity={0.85} />
-      })}
-    </svg>
   )
 }

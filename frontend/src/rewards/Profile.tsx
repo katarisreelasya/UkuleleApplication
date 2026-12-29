@@ -67,7 +67,7 @@ export function Profile({ start, onRewards, onSongs }: Props) {
                     <span className="rounded-full px-3 text-sm text-ink" style={{ background: s.colour }}>Level {s.level}</span>
                   </p>
                   <div className="mt-1.5 h-3.5 overflow-hidden rounded-full bg-line" aria-hidden>
-                    <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(s.into / s.span) * 100}%` }} />
+                    <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${(s.into / s.span) * 100}%` }} />
                   </div>
                   <p className="sr-only">{s.into} of {s.span} to the next level</p>
                 </div>
@@ -81,7 +81,7 @@ export function Profile({ start, onRewards, onSongs }: Props) {
             ))}
           </ul>
         </section>
-        <div ref={streakPart} className="scroll-mt-22"><Streak rewards={rewards} onSongs={onSongs} /></div>
+        <div ref={streakPart} className="scroll-mt-5"><Streak rewards={rewards} onSongs={onSongs} /></div>
       </div>
     </main>
   )
@@ -107,10 +107,10 @@ function Player({ name, title, onLook }: { name: string; title: string; onLook: 
             Your name
             <input
               name="name" defaultValue={name} maxLength={NAME_LENGTH} required pattern=".*\S.*" title="Type a name" autoFocus autoComplete="off"
-              className="mt-1 block min-h-11 w-full rounded-full border border-line bg-panel px-4 text-ink"
+              className="mt-1 block min-h-11 w-full rounded-full border border-line bg-panel px-4 text-snow"
             />
           </label>
-          <div className="flex flex-wrap gap-1 text-ink">
+          <div className="flex flex-wrap gap-1">
             <button className="button button-primary">Save</button>
             <button type="button" className="button" onClick={() => setEditing(false)}>Cancel</button>
             <button type="button" className="button" onClick={onLook}>Change outfit</button>
@@ -120,7 +120,7 @@ function Player({ name, title, onLook }: { name: string; title: string; onLook: 
         <div className="min-w-0">
           <h2 className="truncate text-3xl font-bold">{name || 'Ukulele player'}</h2>
           <p className="text-lg">{title}</p>
-          <button className="button mt-2 text-ink" onClick={() => setEditing(true)}>Edit profile</button>
+          <button className="button mt-2" onClick={() => setEditing(true)}>Edit profile</button>
         </div>
       )}
     </div>
@@ -144,7 +144,7 @@ function Streak({ rewards, onSongs }: { rewards: Rewards; onSongs: () => void })
 
   return (
     <section>
-      <div className="mb-6 flex flex-wrap items-center gap-4 rounded-3xl bg-blush p-4">
+      <div className="mb-6 flex flex-wrap items-center gap-4 rounded-3xl hero p-4">
         <p className="flex items-center gap-2 rounded-2xl bg-panel px-5 py-2 text-4xl font-bold tabular-nums">
           <Flame lit={safe} className="size-11" />{streak}
         </p>
@@ -169,7 +169,7 @@ function Streak({ rewards, onSongs }: { rewards: Rewards; onSongs: () => void })
       <dl className="mt-4 grid grid-cols-3 gap-3 text-center text-ink">
         <Stat name="Weeks in a row" value={weeksInARow(rewards, today)} unit="week" colour="var(--color-sky)"><Icon name="calendar" className="size-7" /></Stat>
         <Stat name="Longest streak" value={rewards.best} unit="day" colour="var(--color-blush)"><Flame lit className="size-7" /></Stat>
-        <Stat name="Longest perfect streak" value={longestRun(rewards.fullDays)} unit="day" colour="#d9aecd"><Star colour="#ffd451" className="size-7" /></Stat>
+        <Stat name="Longest perfect streak" value={longestRun(rewards.fullDays)} unit="day" colour="var(--color-mauve)"><Star colour="#ffd451" className="size-7" /></Stat>
       </dl>
       <p className="mt-2 text-sm text-muted">A perfect day is one with all four exercises finished.</p>
     </section>
@@ -187,7 +187,7 @@ function Calendar({ played, today }: { played: string[]; today: string }) {
   const weeks = monthWeeks(`${shown}-01`).filter((week) => open || week.includes(today))
 
   return (
-    <div className="rounded-3xl border-2 border-brand bg-panel p-4 sm:p-5">
+    <div className="rounded-3xl border-2 border-line bg-panel p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
         <button className="button size-11 p-0" aria-label="Month before" disabled={!open} onClick={() => setBack(back + 1)}><Icon name="back" className="size-5" /></button>
         <h3 className="text-xl font-semibold" aria-live="polite">{title}</h3>

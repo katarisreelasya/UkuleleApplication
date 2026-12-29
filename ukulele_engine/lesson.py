@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from .picking import TabNote
-from .shapes import NO_CHORD, SHAPES, difficulty, display_name, transpose
+from .shapes import BEGINNER_CHORDS, NO_CHORD, SHAPES, difficulty, display_name, transpose
 
 
 class LessonEvent(BaseModel):
@@ -90,6 +90,18 @@ def describe_tune(shift: int) -> str:
         return "These notes are at the same pitch as the recording."
     octaves = f"{abs(shift) // 12} octave{'s' if abs(shift) != 12 else ''}"
     return f"Moved {octaves} {'up' if shift > 0 else 'down'} to fit the ukulele."
+
+
+Level = Literal["beginner", "intermediate", "advanced"]
+
+
+def song_level(chords: list[str]) -> Level | None:
+    """How hard a song is to strum: by how many of its chords go beyond the beginner ones."""
+    used = set(chords) - {NO_CHORD}
+    if not used:
+        return None
+    harder = len(used - set(BEGINNER_CHORDS))
+    return "beginner" if harder == 0 else "intermediate" if harder <= 2 else "advanced"
 
 
 def build_event(index: int, raw: dict, shift: int = 0) -> LessonEvent:

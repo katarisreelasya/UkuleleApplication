@@ -138,6 +138,18 @@ describe('two browsers', () => {
     expect(merge(monday, NOTHING_YET)).toEqual(monday)
     expect(merge(NOTHING_YET, monday)).toEqual(monday)
   })
+  it('keeps ratings of 1 to 5, and the first browser’s choice', () => {
+    const [ours, theirs] = ([{ a: 5 }, { a: 2, b: 1 }] as Record<string, number>[]).map((songRatings) => ({ ...NOTHING_YET, songRatings }))
+    expect(merge(ours, theirs).songRatings).toEqual({ a: 5 })
+    expect(parseRewards(JSON.stringify({ songRatings: { a: 5, b: 0, c: 6, d: '3', e: 2.5 } })).songRatings).toEqual({ a: 5 })
+    expect(parseRewards('{}').songRatings).toEqual({})
+  })
+  it('treats favourite songs the same way', () => {
+    const [ours, theirs] = [['a'], ['a', 'b']].map((favouriteSongs) => ({ ...NOTHING_YET, favouriteSongs }))
+    expect(merge(ours, theirs).favouriteSongs).toEqual(['a'])
+    expect(parseRewards(JSON.stringify(theirs)).favouriteSongs).toEqual(['a', 'b'])
+    expect(parseRewards('{}').favouriteSongs).toEqual([])
+  })
   it('takes the favourites of the first, so removing one is not undone', () => {
     const [ours, theirs] = [['C'], ['C', 'Dm7']].map((favourites) => ({ ...NOTHING_YET, favourites }))
     expect(merge(ours, theirs).favourites).toEqual(['C'])

@@ -28,12 +28,12 @@ export function SoundHole({ label, progress, beat, chordKey }: Props) {
           transition={{ duration: 0.3, ease: 'easeOut' }}
           style={{ transformOrigin: '130px 130px' }}
         >
-          <circle cx={130} cy={130} r={126} fill="#87a7d0" />
-          <circle cx={130} cy={130} r={118} fill="#0e1f2f" />
+          <circle cx={130} cy={130} r={126} fill="#86a5f5" />
+          <circle cx={130} cy={130} r={118} fill="#0a0f2a" />
           {Array.from({ length: INLAYS }, (_, i) => (
             <rect
               key={i} x={127} y={16} width={6} height={18} rx={1.5}
-              fill={i % 2 ? '#e2cad8' : '#87a7d0'} transform={`rotate(${(i * 360) / INLAYS} 130 130)`}
+              fill={i % 2 ? '#d9c2f7' : '#86a5f5'} transform={`rotate(${(i * 360) / INLAYS} 130 130)`}
             />
           ))}
         </motion.g>
@@ -42,7 +42,7 @@ export function SoundHole({ label, progress, beat, chordKey }: Props) {
           strokeDasharray={AROUND} strokeDashoffset={AROUND * (1 - Math.min(1, Math.max(0, progress)))}
           transform="rotate(-90 130 130)" opacity={0.92}
         />
-        <circle cx={130} cy={130} r={90} fill="#0e1f2f" />
+        <circle cx={130} cy={130} r={90} fill="#0a0f2a" />
         <motion.text
           key={label}
           x={130} y={130} dy="0.35em" textAnchor="middle" fontSize={size} fontWeight={750} fill="#ffffff"

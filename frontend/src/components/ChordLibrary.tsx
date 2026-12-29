@@ -7,6 +7,7 @@ import { ChordDiagram } from './ChordDiagram'
 import { FingerKey, Fretboard } from './Fretboard'
 import { Icon } from './Icon'
 import { MiniChord } from './MiniChord'
+import { Banner } from './Banner'
 
 const ROOTS = [
   ['C', 'C'], ['C#', 'C♯/D♭'], ['D', 'D'], ['D#', 'D♯/E♭'], ['E', 'E'], ['F', 'F'],
@@ -76,8 +77,8 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
   const tile = (key: string, name: string, on: boolean, onClick: () => void, wide = false, shape?: Chord) => (
     <button
       key={key} aria-pressed={on} onClick={onClick}
-      className={`grid min-h-12 cursor-pointer place-items-center content-center gap-1 rounded-2xl leading-tight sm:min-h-14 border-3 bg-panel px-1 text-lg font-semibold hover:border-sky ${wide ? 'col-span-2' : ''} ${
-        on ? 'border-mauve bg-brand-soft' : 'border-transparent'
+      className={`grid min-h-12 cursor-pointer place-items-center content-center gap-1 rounded-2xl leading-tight sm:min-h-14 border-3 px-1 text-lg font-semibold hover:border-sky ${wide ? 'col-span-2' : ''} ${
+        on ? 'border-accent bg-brand-soft' : 'border-transparent bg-raised'
       }`}
     >
       {name}
@@ -87,10 +88,10 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
 
   return (
     <main>
-      <h2 className="mb-5 text-3xl font-bold sm:text-4xl">Chord library</h2>
+      <Banner icon="chords" title="Chord library">Every shape, how it sounds, and your favourites</Banner>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2">
         <div className="space-y-4 sm:space-y-5">
-          <section aria-label="Chord" className="rounded-3xl bg-sky/25 p-4 sm:p-5">
+          <section aria-label="Chord" className="panel p-4 sm:p-5">
             <div className="mb-3 flex min-h-10 items-center justify-between gap-3">
               <h3 className="text-xl font-bold">Chord</h3>
               {across && (
@@ -119,13 +120,13 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
             )}
           </section>
 
-          {list.length > 0 && <section aria-label="Type" className="rounded-3xl bg-sky/25 p-4 sm:p-5">
+          {list.length > 0 && <section aria-label="Type" className="panel p-4 sm:p-5">
             <label className="text-xl font-bold">
               {shown === FAVOURITES ? 'Your favourites' : shown === BEGINNER ? 'Beginner chord' : 'Type'}
                 <span className="relative mt-3 block">
                   <select
                     value={list.includes(chord) ? chord.name : ''} onChange={(e) => play(chords.find((c) => c.name === e.target.value)!)}
-                    className="min-h-14 w-full cursor-pointer appearance-none rounded-2xl border-2 border-sky bg-panel px-12 text-center text-lg font-semibold"
+                    className="min-h-14 w-full cursor-pointer appearance-none rounded-2xl border-2 border-sky bg-raised px-12 text-center text-lg font-semibold"
                   >
                     {!list.includes(chord) && <option value="" disabled>Choose a chord</option>}
                     {list.map((c) => <option key={c.name} value={c.name}>{c.label} ({KINDS[c.quality]})</option>)}
@@ -136,7 +137,7 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
           </section>}
         </div>
 
-        <section aria-label="Selected chord" className="panel p-4 sm:p-6 md:sticky md:top-22">
+        <section aria-label="Selected chord" className="panel p-4 sm:p-6 md:sticky md:top-5">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-3">
@@ -151,7 +152,7 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
               <p className="mt-1 text-muted">{chord.label.slice(0, chord.root.length)} {KINDS[chord.quality]}</p>
             </div>
             <button
-              className="grid size-12 cursor-pointer place-items-center rounded-full text-alert hover:bg-brand-soft"
+              className="grid size-12 cursor-pointer place-items-center rounded-full text-danger hover:bg-brand-soft"
               aria-pressed={liked} aria-label={`${chord.label} is a favourite`} onClick={() => toggleFavourite(chord.name)}
             >
               <Icon name="heart" className={`size-8 ${liked ? 'fill-current' : ''}`} />
@@ -178,7 +179,7 @@ export function ChordLibrary({ chords, start = 'C', onPractise }: Props) {
               />
             </div>
           ) : (
-            <div className="rounded-3xl bg-sky/25 px-4 pt-5 pb-3">
+            <div className="rounded-3xl border border-line bg-stage px-4 pt-5 pb-3">
               <ChordDiagram
                 frets={chord.frets} fingers={chord.fingers} label={chord.label} leftHanded={leftHanded}
                 plucked={plucked?.strings ?? []} onPluck={pluckOne}

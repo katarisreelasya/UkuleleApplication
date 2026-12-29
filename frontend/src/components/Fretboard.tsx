@@ -11,7 +11,7 @@ export const FINGERS = [
 const INLAYS = [5, 7, 10, 12]
 
 const HEIGHT = 200
-const NUT = 64
+const NUT = 72
 const TOP = 28
 const GAP = 48
 
@@ -74,8 +74,9 @@ export function Fretboard({
             x1={across(NUT)} x2={across(width)} y1={stringY(string)} y2={stringY(string)}
             stroke={isPlucked(string) ? '#e9b9dc' : '#faf6fa'} strokeWidth={[2.2, 3.4, 2.8, 2][string]}
           />
+          <rect x={across(20) - 19} y={stringY(string) - 18} width={38} height={36} rx={14} fill="var(--color-raised)" />
           <text
-            x={across(16)} y={stringY(string)} dy="0.35em" textAnchor="middle"
+            x={across(20)} y={stringY(string)} dy="0.35em" textAnchor="middle"
             fontSize={20} fontWeight={650} fill="currentColor"
           >
             {name}
@@ -143,9 +144,9 @@ export function Fretboard({
 
 export function FingerKey() {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+    <ul className="flex flex-wrap gap-2 text-sm">
       {FINGERS.slice(1).map((finger, i) => (
-        <li key={finger!.name} className="flex items-center gap-1.5">
+        <li key={finger!.name} className="flex min-h-9 items-center gap-2 rounded-full border border-line bg-panel pr-3.5 pl-2 text-snow">
           <span
             className="grid size-5 place-items-center rounded-full text-xs font-bold"
             style={{ background: finger!.fill, color: finger!.text }}
@@ -155,7 +156,7 @@ export function FingerKey() {
           {finger!.name}
         </li>
       ))}
-      <li className="flex items-center gap-1.5">
+      <li className="flex min-h-9 items-center gap-2 rounded-full border border-line bg-panel px-3 text-snow">
         <span className="size-3.5 rounded-full border-2 border-accent" /> Open string
       </li>
     </ul>

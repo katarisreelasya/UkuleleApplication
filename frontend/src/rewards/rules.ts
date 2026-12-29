@@ -35,9 +35,12 @@ export interface Rewards {
   /** Last day with a finished exercise, and the exercises finished that day */
   practisedOn: string | null
   practised: string[]
-  /** Totals that badges are given for */
-  /** Names of the chords marked with a heart */
+  /** Names of the chords marked with a heart, and ids of the songs */
   favourites: string[]
+  favouriteSongs: string[]
+  /** Stars from 1 to 5 for each song that has been rated, by id */
+  songRatings: Record<string, number>
+  /** Totals that badges are given for */
   exercises: number
   /** How many of those were chord changes */
   changes: number
@@ -54,7 +57,7 @@ export interface Rewards {
 
 export const NOTHING_YET: Rewards = {
   name: '', days: [], coins: 0, earned: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, playedOn: null, lessons: [],
-  practisedOn: null, practised: [], favourites: [], exercises: 0, changes: 0, songMinutes: 0, fullDays: [], sets: 0, tunings: 0, owned: [], using: DEFAULTS,
+  practisedOn: null, practised: [], favourites: [], favouriteSongs: [], songRatings: {}, exercises: 0, changes: 0, songMinutes: 0, fullDays: [], sets: 0, tunings: 0, owned: [], using: DEFAULTS,
 }
 
 /** Each level takes 50 coins more than the one before: level 2 at 50, 3 at 150, 4 at 300. */
@@ -211,6 +214,8 @@ export function merge(a: Rewards, b: Rewards): Rewards {
     practisedOn,
     practised: union(a.practisedOn === practisedOn ? a.practised : [], b.practisedOn === practisedOn ? b.practised : []),
     favourites: a.favourites,
+    favouriteSongs: a.favouriteSongs,
+    songRatings: a.songRatings,
     exercises: most('exercises'),
     changes: most('changes'),
     songMinutes: most('songMinutes'),
@@ -251,6 +256,10 @@ export function parseRewards(text: string | null): Rewards {
       practisedOn: day(saved.practisedOn),
       practised: names(saved.practised),
       favourites: names(saved.favourites),
+      favouriteSongs: names(saved.favouriteSongs),
+      songRatings: Object.fromEntries(
+        Object.entries(saved.songRatings ?? {}).filter((r): r is [string, number] => [1, 2, 3, 4, 5].includes(r[1] as number)),
+      ),
       exercises: count(saved.exercises),
       changes: count(saved.changes),
       songMinutes: count(saved.songMinutes),

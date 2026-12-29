@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { Banner } from '../components/Banner'
 import { usePlayer } from '../store'
 import { IN_TUNE, judge, STRINGS, type Verdict } from './pitch'
 import { useTuner, type Reading } from './useTuner'
@@ -30,7 +31,9 @@ export function Tuner() {
     : 'Start the tuner, allow the microphone, and pluck one string at a time: G, C, E, then A.'
 
   return (
-    <main className="mx-auto max-w-3xl">
+    <main>
+      <Banner icon="tuner" title="Tuner">Get all four strings right before you play</Banner>
+      <div className="mx-auto max-w-3xl">
       <section aria-label="Tuner" className="stage p-4 text-center sm:p-6">
         <Dial reading={reading} verdict={verdict} />
         <div aria-live="polite" className="min-h-24">
@@ -71,6 +74,7 @@ export function Tuner() {
       <p className="mt-3 text-center text-sm text-muted">
         Sound is checked on this computer only. It is never recorded, and the microphone turns off when you leave this tab.
       </p>
+      </div>
     </main>
   )
 }
@@ -89,9 +93,9 @@ function Dial({ reading, verdict }: { reading: Reading | null; verdict: Verdict 
 
   return (
     <svg viewBox="0 0 500 245" className="mx-auto block w-full max-w-lg" aria-hidden>
-      <path d={arc(-72, -middle - 4)} fill="none" stroke="#87a7d0" strokeWidth={20} strokeLinecap="round" />
-      <path d={arc(middle + 4, 72)} fill="none" stroke="#c18db4" strokeWidth={20} strokeLinecap="round" />
-      <path d={arc(-middle, middle)} fill="none" stroke={good ? '#ffffff' : '#e2cad8'} strokeWidth={good ? 32 : 26} />
+      <path d={arc(-72, -middle - 4)} fill="none" stroke="#86a5f5" strokeWidth={20} strokeLinecap="round" />
+      <path d={arc(middle + 4, 72)} fill="none" stroke="var(--color-accent)" strokeWidth={20} strokeLinecap="round" />
+      <path d={arc(-middle, middle)} fill="none" stroke={good ? '#ffffff' : '#ecd0f7'} strokeWidth={good ? 32 : 26} />
       {Array.from({ length: 11 }, (_, i) => (i - 5) * 10).map((cents) => (
         <path
           key={cents} d={`M${point(angle(cents), r - 20)}L${point(angle(cents), r - (cents % 50 ? 30 : 38))}`}
@@ -111,7 +115,7 @@ function Dial({ reading, verdict }: { reading: Reading | null; verdict: Verdict 
         <circle cx={cx} cy={cy} r={r} fill="none" />
         <path d={`M${cx - 7} ${cy}L${cx} ${cy - r + 34}L${cx + 7} ${cy}Z`} fill={good ? 'var(--color-accent)' : '#ffffff'} />
       </motion.g>
-      <circle cx={cx} cy={cy} r={15} fill="#e2cad8" stroke="#0e1f2f" strokeWidth={4} />
+      <circle cx={cx} cy={cy} r={15} fill="#ecd0f7" stroke="#0a0f2a" strokeWidth={4} />
     </svg>
   )
 }
@@ -136,11 +140,11 @@ function Headstock({ string, tuned, leftHanded, onChoose }: HeadstockProps) {
   const flip = (x: number) => (leftHanded ? 500 - x : x)
   return (
     <svg viewBox="0 0 500 330" className="mx-auto my-4 block w-full max-w-lg" aria-hidden>
-      <path d="M205 232H295V330H205Z" fill="var(--uke-board)" stroke="#0e1f2f" strokeWidth={5} />
+      <path d="M205 232H295V330H205Z" fill="var(--uke-board)" stroke="#0a0f2a" strokeWidth={5} />
       <path d="M205 268H295M205 306H295" stroke="var(--uke-fret)" strokeWidth={4} />
       <path
         d="M205 236L168 196L156 48Q206 58 250 22Q294 58 344 48L332 196L295 236Z"
-        fill="var(--uke-head)" stroke="#0e1f2f" strokeWidth={6} strokeLinejoin="round"
+        fill="var(--uke-head)" stroke="#0a0f2a" strokeWidth={6} strokeLinejoin="round"
       />
       <path d="M180 74Q216 74 250 48" fill="none" stroke="var(--uke-shine)" strokeWidth={6} strokeLinecap="round" />
       <rect x={200} y={229} width={100} height={12} rx={4} fill="var(--uke-nut)" />
@@ -149,13 +153,13 @@ function Headstock({ string, tuned, leftHanded, onChoose }: HeadstockProps) {
         const left = flip(peg.x) < 250
         const x = flip(peg.x)
         const post = left ? x + 82 : x - 82
-        const colour = tuned[i] ? '#87a7d0' : active ? 'var(--color-accent)' : '#e2cad8'
+        const colour = tuned[i] ? '#86a5f5' : active ? 'var(--color-accent)' : '#ecd0f7'
         return (
           <g key={STRINGS[i].name} className="cursor-pointer" onClick={() => onChoose(i)}>
             <path d={`M${flip(peg.nut)} 330V234L${post} ${peg.y}`} fill="none" stroke={active ? 'var(--color-accent)' : '#faf6fa'} strokeWidth={active ? 4 : 2.5} />
-            <rect x={left ? x + 20 : x - 62} y={peg.y - 6} width={42} height={12} fill="#87a7d0" />
-            <circle cx={post} cy={peg.y} r={10} fill="#faf6fa" stroke="#0e1f2f" strokeWidth={4} />
-            <ellipse cx={x} cy={peg.y} rx={33} ry={29} fill={colour} stroke="#0e1f2f" strokeWidth={5} />
+            <rect x={left ? x + 20 : x - 62} y={peg.y - 6} width={42} height={12} fill="#86a5f5" />
+            <circle cx={post} cy={peg.y} r={10} fill="#faf6fa" stroke="#0a0f2a" strokeWidth={4} />
+            <ellipse cx={x} cy={peg.y} rx={33} ry={29} fill={colour} stroke="#0a0f2a" strokeWidth={5} />
             <text x={x} y={peg.y} dy="0.36em" textAnchor="middle" fontSize={28} fontWeight={750} fill="var(--color-ink)">
               {STRINGS[i].name}
             </text>
@@ -172,7 +176,7 @@ function Headstock({ string, tuned, leftHanded, onChoose }: HeadstockProps) {
           // Keyed, so the arrow arrives fresh at each new string
           <g key={`${string}-${leftHanded}`} transform={`translate(${left ? x - 42 : x + 42} ${PEGS[string].y})${left ? '' : ' scale(-1 1)'}`}>
             <motion.path
-              d="M0 0L-24 -20V-8H-58V8H-24V20Z" fill="var(--color-accent)" stroke="#0e1f2f" strokeWidth={4} strokeLinejoin="round"
+              d="M0 0L-24 -20V-8H-58V8H-24V20Z" fill="var(--color-accent)" stroke="#0a0f2a" strokeWidth={4} strokeLinejoin="round"
               animate={{ x: [-10, 0, -10] }} transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
             />
           </g>

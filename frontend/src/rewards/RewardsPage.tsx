@@ -64,7 +64,7 @@ export function LevelBar({ earned }: { earned: number }) {
   return (
     <div>
       <p className="text-3xl font-bold">Level {level}</p>
-      <div className="mt-2 h-4 max-w-md overflow-hidden rounded-full border border-line bg-white" aria-hidden>
+      <div className="mt-2 h-4 max-w-md overflow-hidden rounded-full border border-white/30 bg-page" aria-hidden>
         <div className="h-full rounded-full bg-mauve transition-[width] duration-500" style={{ width: `${(into / span) * 100}%` }} />
       </div>
       <p className="mt-1 tabular-nums">Earn {span - into} more coins to reach level {level + 1}</p>

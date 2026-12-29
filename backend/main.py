@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from audio_engine.rhythm import double_tempo, half_tempo, tempo_from_beats
-from ukulele_engine.lesson import Lesson, build_lesson
+from ukulele_engine.lesson import Lesson, Level, build_lesson, song_level
 from ukulele_engine.picking import PATTERNS, PickingPattern
 from ukulele_engine.shapes import (
     BEGINNER_CHORDS, CHORD_NAMES, LIBRARY_NAMES, NO_CHORD, SHAPES, display_name, split_chord,
@@ -33,6 +33,7 @@ class JobOut(BaseModel):
 class SongOut(BaseModel):
     id: str
     title: str
+    level: Level | None  # None until it has been analysed
     job: JobOut
 
 
@@ -46,6 +47,10 @@ class ChordOut(BaseModel):
     fingers: list[int]
     tip: str
     beginner: bool
+
+
+class NewTitle(BaseModel):
+    title: str
 
 
 class Correction(BaseModel):
@@ -62,8 +67,10 @@ def _job_out(job: Job) -> JobOut:
     )
 
 
-def _song_out(song: Song) -> SongOut:
-    return SongOut(id=song.id, title=song.title, job=_job_out(song.job))
+def _song_out(db, song: Song) -> SongOut:
+    stored = db.get(StoredLesson, song.id)
+    level = song_level([c["chord"] for c in stored.analysis["chords"]]) if stored else None
+    return SongOut(id=song.id, title=song.title, level=level, job=_job_out(song.job))
 
 
 def _find(db, model, key: str, what: str):
@@ -118,7 +125,7 @@ def picking_patterns() -> list[PickingPattern]:
 @app.get("/api/songs")
 def list_songs() -> list[SongOut]:
     with Session() as db:
-        return [_song_out(s) for s in db.scalars(select(Song).order_by(Song.created_at.desc()))]
+        return [_song_out(db, s) for s in db.scalars(select(Song).order_by(Song.created_at.desc()))]
 
 
 @app.post("/api/songs", status_code=201)
@@ -155,7 +162,19 @@ def upload_song(file: UploadFile) -> SongOut:
         raise
     analyze_song(job_id)
     with Session() as db:
-        return _song_out(db.get(Song, song_id))
+        return _song_out(db, db.get(Song, song_id))
+
+
+@app.patch("/api/songs/{song_id}")
+def rename_song(song_id: str, body: NewTitle) -> SongOut:
+    title = " ".join(body.title.split())[:200]
+    if not title:
+        raise HTTPException(422, "Give the song a name.")
+    with Session() as db:
+        song = _find(db, Song, song_id, "Song")
+        song.title = title
+        db.commit()
+        return _song_out(db, song)
 
 
 @app.delete("/api/songs/{song_id}", status_code=204)
@@ -225,7 +244,7 @@ def find_tune(song_id: str) -> SongOut:
         job_id = song.job.id
     analyze_song(job_id, only_tune=True)
     with Session() as db:
-        return _song_out(db.get(Song, song_id))
+        return _song_out(db, db.get(Song, song_id))
 
 
 @app.post("/api/songs/{song_id}/tempo")

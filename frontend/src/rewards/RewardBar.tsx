@@ -8,42 +8,45 @@ import { dismissLatest, useRewards } from './store'
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
 interface BarProps {
-  /** The profile is the page showing */
-  current: boolean
   onStreak: () => void
   onCoins: () => void
   onProfile: () => void
 }
 
-/** The right end of the header: streak and coins, then the profile */
-export function RewardBar({ current, onStreak, onCoins, onProfile }: BarProps) {
+/** Streak and coins, side by side in the header or one above the other in the slim side menu */
+export function Counters({ onStreak, onCoins, stacked }: Pick<BarProps, 'onStreak' | 'onCoins'> & { stacked?: boolean }) {
   const { rewards, latest } = useRewards()
   const today = dayOf(new Date())
   const streak = currentStreak(rewards, today)
-  const count = 'flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-2 hover:bg-brand-soft sm:px-3'
+  const count = `flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full hover:bg-brand-soft ${stacked ? 'px-1.5' : 'px-2 sm:px-3'}`
+  return (
+    <div className={`flex items-center rounded-3xl border border-line font-bold tabular-nums ${stacked ? 'justify-around max-[72rem]:flex-col' : ''}`}>
+      <button className={count} aria-label={`${days(streak)} streak`} title="Your streak" onClick={onStreak}>
+        <Flame lit={doneToday(rewards, today)} />{streak}
+      </button>
+      <button className={count} aria-label={`${rewards.coins} coins`} title="Badges and shop" onClick={onCoins}>
+        <motion.span
+          key={rewards.coins} initial={latest ? { scale: 1.35 } : false} animate={{ scale: 1 }}
+          className="flex items-center gap-1.5"
+        >
+          <Coin />{rewards.coins}
+        </motion.span>
+      </button>
+    </div>
+  )
+}
+
+/** The right end of the header: streak and coins, then the profile */
+export function RewardBar({ onStreak, onCoins, onProfile }: BarProps) {
   return (
     <div className="ml-auto flex shrink-0 items-center gap-1 font-bold sm:gap-3">
-      <div className="flex items-center rounded-full border border-line tabular-nums">
-        <button className={count} aria-label={`${days(streak)} streak`} title="Your streak" onClick={onStreak}>
-          <Flame lit={doneToday(rewards, today)} />{streak}
-        </button>
-        <button className={count} aria-label={`${rewards.coins} coins`} title="Badges and shop" onClick={onCoins}>
-          <motion.span
-            key={rewards.coins} initial={latest ? { scale: 1.35 } : false} animate={{ scale: 1 }}
-            className="flex items-center gap-1.5"
-          >
-            <Coin />{rewards.coins}
-          </motion.span>
-        </button>
-      </div>
+      <Counters onStreak={onStreak} onCoins={onCoins} />
       <button
-        aria-current={current ? 'page' : undefined} onClick={onProfile}
-        className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-2 max-sm:flex-col max-sm:gap-0 max-sm:text-xs sm:pr-4 ${
-          current ? 'bg-brand text-white' : 'hover:bg-brand-soft'
-        }`}
+        onClick={onProfile}
+        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-2 hover:bg-brand-soft max-sm:flex-col max-sm:gap-0 max-sm:text-xs sm:pr-4"
       >
         <span className="grid size-9 place-items-center rounded-full bg-brand-soft"><Mascot className="size-7" /></span>
-        Profile
+        <span className="flex items-center gap-2">Profile<Icon name="next" className="size-4 rotate-90 max-sm:hidden" /></span>
       </button>
     </div>
   )

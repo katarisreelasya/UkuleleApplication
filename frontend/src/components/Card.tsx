@@ -30,7 +30,7 @@ export function DrillCard({ drill, done, selected, onClick }: Props) {
           <span aria-hidden>✓</span><span className="sr-only">Done</span>
         </span>
       )}
-      <Icon name={icon} className="size-10 text-brand" />
+      <Icon name={icon} className="size-10 text-accent" />
       <span className="mt-1 text-lg leading-tight font-bold">{SKILLS[drill.skill].name}</span>
       <span className="text-sm text-muted">{drill.title}</span>
     </button>

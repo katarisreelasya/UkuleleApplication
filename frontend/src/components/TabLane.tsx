@@ -37,7 +37,7 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
   return (
     <div
       role="img" aria-label="Scrolling tab. Numbers are frets, and lines are the A, E, C and G strings."
-      className="relative overflow-hidden rounded-2xl bg-[#0e1f2f]" style={{ height: TOP + ROW * 4 + 6 }}
+      className="relative overflow-hidden rounded-2xl bg-stage" style={{ height: TOP + ROW * 4 + 6 }}
     >
       {['A', 'E', 'C', 'G'].map((name, row) => (
         <div
@@ -69,7 +69,7 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
           )
         })}
       </div>
-      <div className="absolute inset-y-0 left-0 w-8 bg-[#0e1f2f]">
+      <div className="absolute inset-y-0 left-0 w-8 bg-stage">
         {['A', 'E', 'C', 'G'].map((name, row) => (
           <span key={name} className="absolute w-full text-center text-sm font-semibold" style={{ top: TOP + row * ROW + 7 }}>
             {name}

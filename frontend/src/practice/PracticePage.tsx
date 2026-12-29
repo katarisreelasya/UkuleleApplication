@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Banner } from '../components/Banner'
 import { DrillCard } from '../components/Card'
 import { Practice } from '../learn/Practice'
 import { currentStreak, dayOf, practisedToday, PRACTICE_COINS, SET_COINS } from '../rewards/rules'
@@ -55,10 +56,11 @@ export function PracticePage({ chords, patterns, open, onOpen }: Props) {
 
   return (
     <main className="space-y-8">
+      <Banner icon="practice" title="Practice">A few minutes every day beats an hour once a week</Banner>
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <h2 className="text-3xl font-bold sm:text-4xl">Today’s practice</h2>
+            <h2 className="text-2xl font-bold sm:text-3xl">Today’s practice</h2>
             <p className="mt-1 text-lg text-muted">
               {next
                 ? `Four exercises, one minute each. ${PRACTICE_COINS} coins apiece, and ${SET_COINS} more for all four.`
@@ -77,7 +79,7 @@ export function PracticePage({ chords, patterns, open, onOpen }: Props) {
         </div>
       </section>
 
-      <section ref={player} className="scroll-mt-22 space-y-4">
+      <section ref={player} className="scroll-mt-5 space-y-4">
         <div className="panel flex flex-wrap items-center justify-between gap-x-8 gap-y-3 p-5">
           <div className="max-w-prose">
             <h3 className="text-2xl font-bold">{drill.title}</h3>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Banner } from '../components/Banner'
 import { addPlayTime, reward } from '../rewards/store'
 import { audioContext, strum } from '../sound'
 import type { Chord, PickingPattern } from '../types'
@@ -49,6 +50,8 @@ export function Learn({ chords, patterns, onUpload, start }: Props) {
   }
 
   return (
+    <>
+    <Banner icon="learn" title="Learn">Short lessons, from your first chord to your first song</Banner>
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <nav aria-label="Classes" className="space-y-5">
         <Progress done={done} count={count} />
@@ -85,7 +88,7 @@ export function Learn({ chords, patterns, onUpload, start }: Props) {
         ))}
       </nav>
 
-      <main ref={top} className="scroll-mt-22 space-y-4">
+      <main ref={top} className="scroll-mt-5 space-y-4">
         <header>
           <p className="text-muted">{parent.title}</p>
           <h2 className="text-4xl font-bold">{lesson.title}</h2>
@@ -102,7 +105,7 @@ export function Learn({ chords, patterns, onUpload, start }: Props) {
         <Practice key={lesson.id} exercise={lesson.exercise} chords={chords} patterns={patterns} onPlayed={(s) => addPlayTime(s, false)} />
         <div className="relative flex flex-wrap items-center gap-2">
           {burst > 0 && finished && (
-            <span key={burst} aria-hidden className="pointer-events-none absolute -top-2 left-16 flex gap-6 text-3xl text-brand">
+            <span key={burst} aria-hidden className="pointer-events-none absolute -top-2 left-16 flex gap-6 text-3xl text-accent">
               {['♪', '♫', '♩', '♬', '♪'].map((note, i) => (
                 <span
                   key={i} className="drifting"
@@ -126,6 +129,7 @@ export function Learn({ chords, patterns, onUpload, start }: Props) {
         </div>
       </main>
     </div>
+    </>
   )
 }
 

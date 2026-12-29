@@ -38,7 +38,7 @@ export const DEFAULTS: Using = { finish: 'slate', sound: 'classic', outfit: 'pla
 export const FINISHES: Record<string, React.CSSProperties> = Object.fromEntries(
   Object.entries({
     //      board      grain      frets      nut        head       shine
-    slate: ['#27425d', '#3a5a7a', '#87a7d0', '#e2cad8', '#3b5f84', '#87a7d0'],
+    slate: ['#1b2549', '#2b3768', '#6f8fe4', '#dfbfe2', '#4a4fae', '#9db4ff'],
     koa: ['#5b3620', '#7d5133', '#d8b98a', '#f4e6cc', '#9a5b30', '#d08f55'],
     rose: ['#6b3d60', '#87557b', '#e2cad8', '#fbeef5', '#a2688f', '#e2b6d2'],
     ocean: ['#145263', '#22707f', '#9fd8dc', '#eafafa', '#1f7f8f', '#7fd0d4'],

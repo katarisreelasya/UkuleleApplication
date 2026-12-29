@@ -35,18 +35,18 @@ export function ChordDiagram({ frets, fingers, label, leftHanded, plucked, onPlu
         <line key={i} x1={LEFT} x2={LEFT + GAP * 3} y1={TOP + (i + 1) * ROW} y2={TOP + (i + 1) * ROW} stroke="var(--color-sky)" strokeWidth={2.5} />
       ))}
       {first === 1
-        ? <rect x={LEFT - 8} y={TOP - 11} width={GAP * 3 + 16} height={13} rx={4} fill="var(--color-ink)" />
+        ? <rect x={LEFT - 8} y={TOP - 11} width={GAP * 3 + 16} height={13} rx={4} fill="var(--color-snow)" />
         : (
           <>
             <line x1={LEFT} x2={LEFT + GAP * 3} y1={TOP} y2={TOP} stroke="var(--color-sky)" strokeWidth={2.5} />
-            <text x={LEFT - 34} y={y(first)} dy="0.35em" textAnchor="end" fontSize={19} fontWeight={650} fill="var(--color-ink)">{first}fr</text>
+            <text x={LEFT - 34} y={y(first)} dy="0.35em" textAnchor="end" fontSize={19} fontWeight={650} fill="var(--color-snow)">{first}fr</text>
           </>
         )}
       {STRINGS.map((name, s) => (
         <g key={name}>
-          <line x1={x(s)} x2={x(s)} y1={TOP} y2={TOP + ROW * ROWS} stroke={plucked.includes(s) ? 'var(--color-accent)' : 'var(--color-ink)'} strokeWidth={[4, 7, 6, 4][s]} />
-          <text x={x(s)} y={TOP + ROW * ROWS + 30} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--color-ink)">{name}</text>
-          {!frets[s] && <circle cx={x(s)} cy={TOP - 28} r={9} fill="none" stroke="var(--color-brand)" strokeWidth={3.5} />}
+          <line x1={x(s)} x2={x(s)} y1={TOP} y2={TOP + ROW * ROWS} stroke={plucked.includes(s) ? 'var(--color-accent)' : 'var(--color-snow)'} strokeWidth={[4, 7, 6, 4][s]} />
+          <text x={x(s)} y={TOP + ROW * ROWS + 30} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--color-snow)">{name}</text>
+          {!frets[s] && <circle cx={x(s)} cy={TOP - 28} r={9} fill="none" stroke="var(--color-accent)" strokeWidth={3.5} />}
         </g>
       ))}
       {barres.map((b) => (

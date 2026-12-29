@@ -97,10 +97,19 @@ export function rename(name: string) {
   save(before, { ...before, name: name.trim().slice(0, NAME_LENGTH) }, [])
 }
 
-export function toggleFavourite(chord: string) {
+function toggle(list: 'favourites' | 'favouriteSongs', item: string) {
   const before = load()
-  const { favourites } = before
-  save(before, { ...before, favourites: favourites.includes(chord) ? favourites.filter((c) => c !== chord) : [...favourites, chord] }, [])
+  const had = before[list]
+  save(before, { ...before, [list]: had.includes(item) ? had.filter((i) => i !== item) : [...had, item] }, [])
+}
+export const toggleFavourite = (chord: string) => toggle('favourites', chord)
+export const toggleFavouriteSong = (id: string) => toggle('favouriteSongs', id)
+
+/** 0 takes the rating away */
+export function rateSong(id: string, stars: number) {
+  const before = load()
+  const { [id]: _, ...others } = before.songRatings
+  save(before, { ...before, songRatings: stars ? { ...others, [id]: stars } : others }, [])
 }
 
 export function buyItem(item: Item) {

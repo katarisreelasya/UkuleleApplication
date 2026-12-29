@@ -1,23 +1,26 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { Banner, UkuleleOutline } from './components/Banner'
 import { ChordLibrary } from './components/ChordLibrary'
 import { Icon } from './components/Icon'
 import { Mascot } from './components/Mascot'
 import { LessonView } from './components/LessonView'
-import { SongList } from './components/SongList'
+import { SongFinder } from './components/SongFinder'
 import { SoundHole } from './components/SoundHole'
+import { Switch } from './components/Switch'
 import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
 import { FAVOURITES_DRILL } from './practice/exercises'
 import { PracticePage } from './practice/PracticePage'
 import { Profile } from './rewards/Profile'
-import { RewardBar, RewardMessage } from './rewards/RewardBar'
+import { Counters, RewardBar, RewardMessage } from './rewards/RewardBar'
 import { RewardsPage } from './rewards/RewardsPage'
 import { FINISHES } from './rewards/shop'
 import { syncRewards, useRewards } from './rewards/store'
 import { setLeftHanded, usePlayer } from './store'
 import { Tuner } from './tuner/Tuner'
+import { useMinWidth, useWide } from './useWide'
 import type { Chord, PickingPattern, Song } from './types'
 
 const VIEWS = [
@@ -44,8 +47,6 @@ function readAddress(): { view: View; open?: string } {
   return { view: page === 'rewards' || page === 'profile' ? page : (VIEWS.find((v) => v.id === page)?.id ?? 'home'), open }
 }
 
-const LIST_KEY = 'ukesync-song-list'
-
 const isWorking = (song: Song) => song.job.status === 'queued' || song.job.status === 'running'
 
 export function App() {
@@ -53,12 +54,14 @@ export function App() {
   const [songs, setSongs] = useState<Song[]>([])
   const [chords, setChords] = useState<Chord[]>([])
   const [patterns, setPatterns] = useState<PickingPattern[]>([])
-  const [selected, setSelected] = useState<string | null>(null)
   const [{ view, open }, setAddress] = useState(readAddress)
   const leftHanded = usePlayer((s) => s.leftHanded)
   const finish = useRewards((s) => s.rewards.using.finish)
   const wide = useWide()
-  const [listOpen, setListOpen] = useState(() => localStorage.getItem(LIST_KEY) !== 'closed' && matchMedia('(min-width: 64rem)').matches)
+  // Home has the top bar instead of the side menu, and a bottom bar where the top one has no room for the pages
+  const side = useMinWidth(30) && view !== 'home'
+  const bottomBar = !side && !wide
+  const [visit, setVisit] = useState(0)
 
   useEffect(() => {
     const follow = () => {
@@ -73,9 +76,10 @@ export function App() {
     location.hash = item ? `${to}/${encodeURIComponent(item)}` : to
   }
 
-  function showList(open: boolean) {
-    setListOpen(open)
-    if (wide) localStorage.setItem(LIST_KEY, open ? 'open' : 'closed')
+  /** From a menu, Songs starts afresh with every song listed */
+  function openPage(to: View) {
+    if (to === 'songs') setVisit((n) => n + 1)
+    go(to)
   }
 
   // Keep trying until the API answers, then load everything once.
@@ -87,7 +91,6 @@ export function App() {
           setSongs(loadedSongs)
           setChords(loadedChords)
           setPatterns(loadedPatterns)
-          setSelected((id) => id ?? loadedSongs[0]?.id ?? null)
           setConnected(true)
           void syncRewards()
         },
@@ -105,6 +108,8 @@ export function App() {
       try {
         const jobs = await Promise.all(working.split(',').map(api.job))
         setSongs((all) => all.map((s) => ({ ...s, job: jobs.find((j) => j.id === s.job.id) ?? s.job })))
+        // A finished song now has a level too
+        if (jobs.some((j) => j.status === 'completed')) setSongs(await api.songs())
       } catch {
         setConnected(false)
       }
@@ -112,19 +117,13 @@ export function App() {
     return () => clearInterval(timer)
   }, [working])
 
-  const song = songs.find((s) => s.id === selected)
-
-  const menu = (
-    <button className="button h-11 shrink-0 gap-2" aria-expanded={listOpen} aria-controls="song-list" onClick={() => showList(!listOpen)}>
-      <Icon name="list" className="size-5" />Songs
-    </button>
-  )
+  const song = songs.find((s) => view === 'songs' && s.id === open)
 
   const links = (
     <>
       {VIEWS.map((v) => (
         <button
-          key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => go(v.id)}
+          key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => openPage(v.id)}
           className={`relative flex min-h-11 cursor-pointer items-center gap-1.5 rounded-2xl px-2.5 font-semibold xl:gap-2 xl:px-4 max-[72rem]:flex-1 max-[72rem]:flex-col max-[72rem]:gap-0.5 max-[72rem]:px-1 max-[72rem]:py-2 max-[72rem]:text-xs ${
             view === v.id ? 'text-white' : 'hover:bg-brand-soft'
           }`}
@@ -140,9 +139,10 @@ export function App() {
   )
 
   return (
-    <div className="flex min-h-dvh flex-col max-[72rem]:pb-20" style={FINISHES[finish]}>
-      <header className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
-        <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:gap-6">
+    <div className={`flex min-h-dvh flex-col ${bottomBar ? 'pb-20' : ''}`} style={FINISHES[finish]}>
+      {view === 'home' && (
+      <header className="daylight sticky top-0 z-20 border-b border-line bg-panel">
+        <div className="relative flex h-18 items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:gap-6">
           <h1 className="shrink-0">
             <button className="flex cursor-pointer items-center gap-1.5 text-xl font-bold sm:gap-2 sm:text-2xl" onClick={() => go('home')}>
               <Mascot className="size-11 sm:size-14" />
@@ -151,16 +151,20 @@ export function App() {
           </h1>
           {wide && <nav aria-label="Main" className="flex gap-1">{links}</nav>}
           <RewardBar
-            current={view === 'profile'} onStreak={() => go('profile', 'streak')} onCoins={() => go('rewards')} onProfile={() => go('profile')}
+            onStreak={() => go('profile', 'streak')} onCoins={() => go('rewards')} onProfile={() => go('profile')}
           />
         </div>
       </header>
-      {!wide && (
+      )}
+      {bottomBar && (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-line bg-panel p-2">{links}</nav>
       )}
       <RewardMessage />
 
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <div className="flex flex-1">
+      {side && <SideMenu view={view} onGo={openPage} onStreak={() => go('profile', 'streak')} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6">
         {connected === false && (
           <p role="alert" className="mb-4 rounded-2xl bg-alert px-4 py-2 text-white">
             Songs and chords are not loading because the UkeSync server is not answering. Trying again…
@@ -170,10 +174,7 @@ export function App() {
           <Home
             songs={songs} chords={chords} onTune={() => go('tuner')} onRewards={() => go('rewards')} onPractice={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
             onChord={(name) => go('chords', name)}
-            onSong={(id) => {
-              if (id) setSelected(id)
-              go('songs')
-            }}
+            onSong={(id) => go('songs', id)}
           />
         )}
         {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onUpload={() => go('songs')} />}
@@ -185,90 +186,117 @@ export function App() {
         {view === 'tuner' && <Tuner />}
         {view === 'chords' && <ChordLibrary key={open} chords={chords} start={open} onPractise={() => go('practice', FAVOURITES_DRILL)} />}
         {view === 'songs' && (
-          <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 ${listOpen ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : ''}`}>
-            <SongList
-              songs={songs} selected={selected} open={listOpen} onClose={() => showList(false)} onChange={setSongs}
-              onSelect={(id) => {
-                setSelected(id)
-                if (!wide) setListOpen(false)
-              }}
+          <>
+            <Banner icon="songs" title="Songs">Play along with your favorite songs <Icon name="heart" className="ml-1.5 inline size-5.5 align-[-0.2em] text-accent" /></Banner>
+            <SongFinder
+              key={visit} songs={songs} listing={!song} onChange={setSongs}
+              onList={() => go('songs')} onSong={(id) => go('songs', id)} onTune={(id) => go('practice', id)}
             />
-            <main>
-              {!song ? (
-                <Notice mascot menu={menu} title="Add a song to make your first lesson">
-                  UkeSync finds the chords and the notes, then shows you how to play them in time
-                  with your recording. Press Songs to add one.
-                </Notice>
-              ) : song.job.status === 'completed' ? (
+            {song && <main>
+              {song.job.status === 'completed' ? (
                 <LessonView
-                  key={song.id} songId={song.id} chords={chords} menu={menu}
+                  key={song.id} songId={song.id} chords={chords}
+                  onAdd={() => go('songs')}
                   onSongChange={(changed) => setSongs((all) => all.map((s) => (s.id === changed.id ? changed : s)))}
                 />
               ) : song.job.status === 'failed' ? (
-                <Notice label="Oops" menu={menu} title={song.title}>{song.job.error}</Notice>
+                <Notice label="Oops" title={song.title}>{song.job.error}</Notice>
               ) : (
-                <Notice label="♪" menu={menu} title={song.title} busy>
+                <Notice label="♪" title={song.title} busy>
                   {song.job.status === 'queued' ? 'Waiting for the analysis worker' : `Now ${song.job.stage}`}…
                 </Notice>
               )}
-            </main>
-          </div>
+            </main>}
+          </>
         )}
       </div>
 
-      <footer className="mt-6 border-t border-line bg-panel">
+      <footer className="mt-6 border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-4 text-sm text-muted sm:px-6">
           <p>UkeSync. Your songs and progress stay on this computer.</p>
-          <label className="flex min-h-10 cursor-pointer items-center gap-2 font-semibold text-ink">
-            <input
-              type="checkbox" checked={leftHanded} className="size-4 accent-brand"
-              onChange={(e) => setLeftHanded(e.target.checked)}
-            />
-            Left-handed view
-          </label>
+          <Switch name="Left-handed view" on={leftHanded} onChange={setLeftHanded} />
         </div>
       </footer>
+      </div>
+      </div>
     </div>
   )
 }
 
-/** True when there is room for the menu in the header. Phones get it at the bottom, within reach. */
-function useWide() {
-  const [wide, setWide] = useState(() => matchMedia('(min-width: 72rem)').matches)
-  useEffect(() => {
-    const query = matchMedia('(min-width: 72rem)')
-    const update = () => setWide(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return wide
+interface SideProps {
+  view: View
+  onGo: (to: View) => void
+  onStreak: () => void
+}
+
+/** The menu down the side of every page but Home: slim with small labels, or wide where there is room */
+function SideMenu({ view, onGo, onStreak }: SideProps) {
+  const item = 'flex w-full cursor-pointer items-center rounded-2xl font-medium max-[72rem]:min-h-14 max-[72rem]:flex-col max-[72rem]:justify-center max-[72rem]:gap-0.5 max-[72rem]:text-xs min-[72rem]:min-h-12 min-[72rem]:gap-3.5 min-[72rem]:px-3.5 max-[72rem]:[@media(max-height:52rem)]:min-h-12 min-[72rem]:[@media(max-height:52rem)]:min-h-10'
+  const look = (on: boolean) => (on ? 'bg-brand text-white' : 'hover:bg-brand-soft')
+  return (
+    <nav
+      aria-label="Main"
+      className="sticky top-0 flex h-dvh w-20 shrink-0 flex-col justify-between gap-1 overflow-y-auto border-r border-line bg-stage [scrollbar-width:none] min-[72rem]:w-40"
+    >
+      <div className="p-2 pt-4 min-[72rem]:p-3 min-[72rem]:pt-5">
+        <h1>
+          <button className="mb-4 flex w-full cursor-pointer items-center justify-center gap-1 text-xl font-bold [@media(max-height:52rem)]:mb-1" aria-label="UkeSync home" onClick={() => onGo('home')}>
+            <Mascot className="size-11 shrink-0" /><span className="max-[72rem]:hidden">UkeSync</span>
+          </button>
+        </h1>
+        <ul className="space-y-1.5 [@media(max-height:52rem)]:space-y-0.5">
+          {VIEWS.map((v) => (
+            <li key={v.id} className="relative">
+              {view === v.id && <span aria-hidden className="absolute inset-y-0 -left-2 w-1 rounded-r bg-accent min-[72rem]:-left-3" />}
+              <button aria-current={view === v.id ? 'page' : undefined} onClick={() => onGo(v.id)} className={`${item} ${look(view === v.id)}`}>
+                <Icon name={v.id} className="size-6" />{v.name}
+              </button>
+            </li>
+          ))}
+          <li className="space-y-2 border-t border-line pt-3 [@media(max-height:52rem)]:space-y-1 [@media(max-height:52rem)]:pt-1">
+            <button aria-current={view === 'profile' ? 'page' : undefined} onClick={() => onGo('profile')} className={`${item} ${look(view === 'profile')}`}>
+              <Mascot className="size-7" />Profile
+            </button>
+            <Counters stacked onStreak={onStreak} onCoins={() => onGo('rewards')} />
+          </li>
+        </ul>
+      </div>
+      <div aria-hidden className="shrink-0 bg-linear-to-t from-brand/45 to-transparent text-center text-accent">
+        <UkuleleOutline className="mx-auto w-16 drop-shadow-[0_0_10px_var(--color-brand)] min-[72rem]:w-20 min-[72rem]:[@media(min-height:52rem)]:w-28" />
+        <p className="mt-1 text-xs leading-snug min-[72rem]:text-base">Strum. Learn.<br />Play Better.</p>
+        <Icon name="heart" className="mx-auto mt-1.5 size-4 fill-current min-[72rem]:size-5" />
+        <svg viewBox="0 0 160 70" className="mt-1.5 block w-full">
+          <linearGradient id="side-wave" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="var(--color-accent)" /><stop offset="1" stopColor="var(--color-brand)" />
+          </linearGradient>
+          <path d="M0 14C34 14 46 44 82 44S130 14 160 14V70H0Z" fill="url(#side-wave)" opacity={0.8} />
+        </svg>
+      </div>
+    </nav>
+  )
 }
 
 interface NoticeProps {
   title: string
-  /** Text for the sound hole, unless the mascot is shown instead */
+  /** Text for the sound hole */
   label?: string
-  mascot?: boolean
   busy?: boolean
-  menu?: React.ReactNode
   children: React.ReactNode
 }
 
-function Notice({ label = '', mascot, title, busy, menu, children }: NoticeProps) {
+function Notice({ label = '', title, busy, children }: NoticeProps) {
   return (
     <div className="stage grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <motion.div
         animate={busy ? { rotate: 360 } : { rotate: 0 }}
         transition={busy ? { duration: 9, repeat: Infinity, ease: 'linear' } : { duration: 0 }}
       >
-        {mascot ? <Mascot className="mx-auto w-full max-w-52" />
-          : <SoundHole label={label} progress={busy ? 0.25 : 0} beat={-1} chordKey={0} />}
+        <SoundHole label={label} progress={busy ? 0.25 : 0} beat={-1} chordKey={0} />
       </motion.div>
       <div role="status">
         <h2 className="text-3xl font-bold">{title}</h2>
-        <p className="mt-2 max-w-prose text-lg text-stage-muted">{children}</p>
+        <div className="mt-2 max-w-prose text-lg text-stage-muted">{children}</div>
       </div>
-      {menu && <div>{menu}</div>}
     </div>
   )
 }
