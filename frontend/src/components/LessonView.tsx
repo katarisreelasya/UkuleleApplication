@@ -78,7 +78,7 @@ export function LessonView({ songId, chords, patterns, onSongChange }: Props) {
       </header>
       {error && <p role="alert" className="text-alert">{error}</p>}
       {simplify && (
-        <p className="rounded-2xl bg-palm-soft px-4 py-2">
+        <p className="rounded-2xl bg-brand-soft px-4 py-2">
           {lesson.transposed_by === 0 ? 'These are already the easiest chords for this song.' : lesson.pitch_note}
         </p>
       )}
@@ -326,7 +326,7 @@ function ChordStrip({ lesson }: { lesson: Lesson }) {
             aria-current={i === active ? 'true' : undefined}
             onClick={() => usePlayer.getState().seek(event.start + 0.001)}
             className={`flex h-14 w-full cursor-pointer flex-col items-start justify-center rounded-2xl border px-3 transition-[translate,background-color] duration-150 ${
-              i === active ? '-translate-y-0.5 border-sun bg-sun' : 'border-line bg-panel hover:border-palm'
+              i === active ? '-translate-y-0.5 border-accent bg-accent' : 'border-line bg-panel hover:border-brand'
             }`}
           >
             <span className="text-lg leading-tight font-semibold">{event.frets ? event.label : 'Rest'}</span>

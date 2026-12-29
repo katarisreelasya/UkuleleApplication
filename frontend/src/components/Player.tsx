@@ -37,9 +37,9 @@ export function Player({ lesson }: { lesson: Lesson }) {
       container: container.current!,
       url: api.audioUrl(songId),
       height: 84,
-      waveColor: '#8fb5a8',
-      progressColor: '#0f5c4c',
-      cursorColor: '#dc4631',
+      waveColor: '#87a7d0',
+      progressColor: '#27425d',
+      cursorColor: '#c18db4',
       cursorWidth: 2,
       barWidth: 3,
       barGap: 2,
@@ -242,7 +242,7 @@ export function Player({ lesson }: { lesson: Lesson }) {
         <label className="flex items-center gap-2 text-sm">
           Song volume
           <input
-            type="range" min={0} max={1} step={0.05} value={songVolume} className="w-28 accent-palm"
+            type="range" min={0} max={1} step={0.05} value={songVolume} className="w-28 accent-brand"
             onChange={(e) => usePlayer.setState({ songVolume: Number(e.target.value) })}
           />
         </label>
@@ -260,7 +260,7 @@ function Marks({ lesson, loop }: { lesson: Lesson; loop: Loop | null }) {
       {loop && (
         <rect
           x={percent(loop.start)} width={percent(loop.end - loop.start)} height="100%"
-          fill="var(--color-sun)" opacity={0.3}
+          fill="var(--color-accent)" opacity={0.3}
         />
       )}
       {lesson.beats.filter((_, i) => i % stride === 0).map((beat) => (

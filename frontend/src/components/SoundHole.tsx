@@ -28,24 +28,24 @@ export function SoundHole({ label, progress, beat, chordKey }: Props) {
           transition={{ duration: 0.3, ease: 'easeOut' }}
           style={{ transformOrigin: '130px 130px' }}
         >
-          <circle cx={130} cy={130} r={126} fill="#c98a45" />
-          <circle cx={130} cy={130} r={118} fill="#3a2417" />
+          <circle cx={130} cy={130} r={126} fill="#87a7d0" />
+          <circle cx={130} cy={130} r={118} fill="#0e1f2f" />
           {Array.from({ length: INLAYS }, (_, i) => (
             <rect
               key={i} x={127} y={16} width={6} height={18} rx={1.5}
-              fill={i % 2 ? '#e9d3a4' : '#8f5a2b'} transform={`rotate(${(i * 360) / INLAYS} 130 130)`}
+              fill={i % 2 ? '#e2cad8' : '#87a7d0'} transform={`rotate(${(i * 360) / INLAYS} 130 130)`}
             />
           ))}
         </motion.g>
         <circle
-          cx={130} cy={130} r={RADIUS} fill="none" stroke="var(--color-sun)" strokeWidth={20}
+          cx={130} cy={130} r={RADIUS} fill="none" stroke="var(--color-accent)" strokeWidth={20}
           strokeDasharray={AROUND} strokeDashoffset={AROUND * (1 - Math.min(1, Math.max(0, progress)))}
           transform="rotate(-90 130 130)" opacity={0.92}
         />
-        <circle cx={130} cy={130} r={90} fill="#071f1a" />
+        <circle cx={130} cy={130} r={90} fill="#0e1f2f" />
         <motion.text
           key={label}
-          x={130} y={130} dy="0.35em" textAnchor="middle" fontSize={size} fontWeight={750} fill="#fff8e6"
+          x={130} y={130} dy="0.35em" textAnchor="middle" fontSize={size} fontWeight={750} fill="#ffffff"
           initial={{ opacity: 0.2, scale: 0.86 }} animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.16 }} style={{ transformOrigin: '130px 130px' }}
         >
@@ -53,7 +53,7 @@ export function SoundHole({ label, progress, beat, chordKey }: Props) {
         </motion.text>
       </svg>
       {beat >= 0 && (
-        <div key={chordKey} aria-hidden className="pointer-events-none absolute inset-x-0 top-6 flex justify-center gap-10 text-3xl text-sun">
+        <div key={chordKey} aria-hidden className="pointer-events-none absolute inset-x-0 top-6 flex justify-center gap-10 text-3xl text-accent">
           {['♪', '♫', '♩'].map((note, i) => (
             <span
               key={note} className="drifting"

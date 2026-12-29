@@ -4,8 +4,8 @@ const STRINGS = ['G', 'C', 'E', 'A']
 const FINGERS = [
   null,
   { name: 'Index', fill: 'var(--color-index)', text: 'var(--color-ink)' },
-  { name: 'Middle', fill: 'var(--color-middle)', text: '#fff' },
-  { name: 'Ring', fill: 'var(--color-ring)', text: '#fff' },
+  { name: 'Middle', fill: 'var(--color-middle)', text: 'var(--color-ink)' },
+  { name: 'Ring', fill: 'var(--color-ring)', text: 'var(--color-ink)' },
   { name: 'Little', fill: 'var(--color-little)', text: '#fff' },
 ]
 const INLAYS = [5, 7, 10, 12]
@@ -49,30 +49,30 @@ export function Fretboard({
 
   return (
     <svg viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={description} className="block w-full select-none">
-      <rect x={leftHanded ? 0 : NUT} y={6} width={width - NUT} height={HEIGHT - 12} fill="#4a2f20" />
+      <rect x={leftHanded ? 0 : NUT} y={6} width={width - NUT} height={HEIGHT - 12} fill="#27425d" />
       {/* Grain */}
       {[24, 63, 88, 117, 149, 181].map((y, i) => (
         <path
           key={y} d={`M${leftHanded ? 0 : NUT} ${y} q ${width / 4} ${i % 2 ? 7 : -7} ${width / 2} 0 t ${width / 2 - NUT} 0`}
-          fill="none" stroke="#6b4630" strokeWidth={1.5} opacity={0.7}
+          fill="none" stroke="#3a5a7a" strokeWidth={1.5} opacity={0.7}
         />
       ))}
       {INLAYS.filter((f) => f <= fretCount).map((fret) =>
         (fret === 12 ? [TOP + GAP / 2, TOP + 2.5 * GAP] : [TOP + 1.5 * GAP]).map((y) => (
-          <circle key={`${fret}-${y}`} cx={fretX(fret)} cy={y} r={7} fill="#f1e6cf" opacity={0.6} />
+          <circle key={`${fret}-${y}`} cx={fretX(fret)} cy={y} r={7} fill="#e2cad8" opacity={0.6} />
         )),
       )}
       {Array.from({ length: fretCount }, (_, i) => (
-        <rect key={i} x={across(wire(i + 1)) - 1.5} y={6} width={3} height={HEIGHT - 12} fill="#d9c79a" />
+        <rect key={i} x={across(wire(i + 1)) - 1.5} y={6} width={3} height={HEIGHT - 12} fill="#87a7d0" />
       ))}
-      <rect x={across(NUT) - 4} y={3} width={8} height={HEIGHT - 6} rx={2} fill="#f8efd9" />
+      <rect x={across(NUT) - 4} y={3} width={8} height={HEIGHT - 6} rx={2} fill="#e2cad8" />
       {STRINGS.map((name, string) => (
         <g key={name}>
           <line
             key={isPlucked(string) ? plucked!.at : 'still'}
             className={isPlucked(string) ? 'ringing' : undefined}
             x1={across(NUT)} x2={across(width)} y1={stringY(string)} y2={stringY(string)}
-            stroke={isPlucked(string) ? '#ffe08a' : '#f4f1ea'} strokeWidth={[2.2, 3.4, 2.8, 2][string]}
+            stroke={isPlucked(string) ? '#e9b9dc' : '#faf6fa'} strokeWidth={[2.2, 3.4, 2.8, 2][string]}
           />
           <text
             x={across(16)} y={stringY(string)} dy="0.35em" textAnchor="middle"
@@ -109,8 +109,8 @@ export function Fretboard({
                   </>
                 ) : (
                   <circle
-                    r={8} fill={isPlucked(string) ? 'var(--color-sun)' : 'none'}
-                    stroke="var(--color-sun)" strokeWidth={3}
+                    r={8} fill={isPlucked(string) ? 'var(--color-accent)' : 'none'}
+                    stroke="var(--color-accent)" strokeWidth={3}
                   />
                 )}
               </motion.g>
@@ -118,7 +118,7 @@ export function Fretboard({
           })}
         {note && (
           <g transform={`translate(${fretX(note.fret)} ${stringY(note.string)})`}>
-            <circle r={note.fret ? 21 : 15} fill="var(--color-sun)" stroke="#fff" strokeWidth={3} />
+            <circle r={note.fret ? 21 : 15} fill="var(--color-accent)" stroke="#fff" strokeWidth={3} />
             <text dy="0.36em" textAnchor="middle" fontSize={21} fontWeight={750} fill="var(--color-ink)">
               {note.fret}
             </text>
@@ -144,7 +144,7 @@ export function FingerKey() {
         </li>
       ))}
       <li className="flex items-center gap-1.5">
-        <span className="size-3.5 rounded-full border-2 border-sun" /> Open string
+        <span className="size-3.5 rounded-full border-2 border-accent" /> Open string
       </li>
     </ul>
   )

@@ -8,7 +8,9 @@ with the audio:
 - **Pick the tune:** tab of the notes heard in the recording. It keeps one note at a time, so it
   suits a single instrument. Strumming and full bands give a rougher result.
 
+The Tuner tab listens through the microphone and tunes G, C, E and A in turn.
 The Learn tab has 13 short classes to play along with, and the Chords tab shows and plays 36 chords.
+Finishing lessons and tuning up earn coins and keep a daily streak, saved in the browser.
 It all runs on your own computer, using only free, open-source software.
 
 ## Set up

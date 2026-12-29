@@ -19,7 +19,7 @@ export function StrumPattern({ pattern, slot }: { pattern: Stroke[]; slot: numbe
         <li key={i} aria-label={`${COUNTS[i]}: ${STROKES[stroke]}`} className="text-center">
           <span
             className={`grid h-14 place-items-center rounded-xl text-3xl transition-colors duration-75 ${
-              i === slot ? 'bg-sun text-ink' : 'bg-stage-line/70'
+              i === slot ? 'bg-accent text-ink' : 'bg-stage-line/70'
             } ${stroke === '-' ? 'opacity-60' : ''}`}
           >
             {ARROWS[stroke]}
@@ -53,7 +53,7 @@ export function PickPattern({ slots, slot }: { slots: number[][]; slot: number }
                 {strings.includes(string) && (
                   <span
                     className={`relative grid size-7 place-items-center rounded-full text-sm font-bold ${
-                      i === slot ? 'bg-sun text-ink' : 'bg-stage-text text-ink'
+                      i === slot ? 'bg-accent text-ink' : 'bg-stage-text text-ink'
                     }`}
                   >
                     {PICKING_FINGERS[string].letter}

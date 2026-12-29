@@ -45,8 +45,8 @@ export function SongList({ songs, selected, onSelect, onChange }: Props) {
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); void upload(e.dataTransfer.files[0]) }}
-        className={`block cursor-pointer rounded-3xl border-2 border-dashed p-5 transition-colors focus-within:border-palm hover:border-palm ${
-          dragging ? 'border-palm bg-palm-soft' : 'border-line bg-panel'
+        className={`block cursor-pointer rounded-3xl border-2 border-dashed p-5 transition-colors focus-within:border-brand hover:border-brand ${
+          dragging ? 'border-brand bg-brand-soft' : 'border-line bg-panel'
         }`}
       >
         <span className="block text-lg font-bold">{uploading ? 'Uploading…' : 'Add a song'}</span>
@@ -65,7 +65,7 @@ export function SongList({ songs, selected, onSelect, onChange }: Props) {
         {songs.map((song) => (
           <li
             key={song.id}
-            className={`flex items-center rounded-2xl ${song.id === selected ? 'bg-palm-soft' : 'hover:bg-panel'}`}
+            className={`flex items-center rounded-2xl ${song.id === selected ? 'bg-brand-soft' : 'hover:bg-panel'}`}
           >
             <button
               className="min-w-0 flex-1 cursor-pointer px-3 py-2 text-left"

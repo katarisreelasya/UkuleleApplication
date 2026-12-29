@@ -5,8 +5,8 @@ import type { Chord } from '../types'
 import { FingerKey, Fretboard } from './Fretboard'
 import { SoundHole } from './SoundHole'
 
-export function ChordLibrary({ chords }: { chords: Chord[] }) {
-  const [selected, setSelected] = useState('C')
+export function ChordLibrary({ chords, start = 'C' }: { chords: Chord[]; start?: string }) {
+  const [selected, setSelected] = useState(start)
   const [plucked, setPlucked] = useState<{ strings: number[]; at: number }>()
   const leftHanded = usePlayer((s) => s.leftHanded)
   const chord = chords.find((c) => c.name === selected)

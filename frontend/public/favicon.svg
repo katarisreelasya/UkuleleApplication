@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <!-- The same character with fewer, bolder parts, so it still reads at 16 pixels -->
+  <defs>
+    <path id="b" d="M32 21C40 21 45 25 45 31C45 35 43 36 44 39C46 42 50 45 50 51C50 59 42 63 32 63C22 63 14 59 14 51C14 45 18 42 20 39C21 36 19 35 19 31C19 25 24 21 32 21Z"/>
+    <path id="n" d="M26 1H38L36 24H28Z"/>
+  </defs>
+  <g transform="translate(32 32) scale(.9) rotate(-24) translate(-32 -32)" stroke-linejoin="round">
+    <g fill="#fff" stroke="#fff" stroke-width="7"><use xlink:href="#b"/><use xlink:href="#n"/></g>
+    <g fill="#f6d9a4" stroke="#5a2a12" stroke-width="1.5"><circle cx="24" cy="5" r="3"/><circle cx="24.500" cy="11" r="3"/><circle cx="40" cy="5" r="3"/><circle cx="39.500" cy="11" r="3"/></g>
+    <use xlink:href="#b" fill="#f7a23b" stroke="#5a2a12" stroke-width="3"/>
+    <circle cx="32" cy="32" r="6.500" fill="#4a1f10" stroke="#ffd68a" stroke-width="2"/>
+    <use xlink:href="#n" fill="#8f4520" stroke="#5a2a12" stroke-width="2.500"/>
+    <g fill="#2a1410"><circle cx="23.500" cy="47" r="4.200"/><circle cx="40.500" cy="47" r="4.200"/></g>
+    <g fill="#fff"><circle cx="24.800" cy="45.500" r="1.500"/><circle cx="41.800" cy="45.500" r="1.500"/></g>
+    <path d="M27 50Q32 53 37 50Q36 57 32 57Q28 57 27 50Z" fill="#c43a2d" stroke="#2a1410" stroke-width="1.500"/>
+  </g>
+</svg>

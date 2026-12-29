@@ -115,7 +115,7 @@ function PracticeLoop({ exercise, chords, patterns }: Props) {
         <label className="flex items-center gap-3">
           Tempo
           <input
-            type="range" min={40} max={140} step={5} value={bpm} className="w-36 accent-sun"
+            type="range" min={40} max={140} step={5} value={bpm} className="w-36 accent-accent"
             onChange={(e) => setBpm(Number(e.target.value))}
           />
           <span className="w-18 tabular-nums">{bpm} BPM</span>
@@ -137,7 +137,7 @@ function PracticeLoop({ exercise, chords, patterns }: Props) {
                 <li
                   key={i}
                   className={`rounded-full px-4 py-1 text-lg font-semibold ${
-                    playing && i === bar ? 'bg-sun text-ink' : 'bg-stage-line/70'
+                    playing && i === bar ? 'bg-accent text-ink' : 'bg-stage-line/70'
                   }`}
                 >
                   {chords.find((c) => c.name === name)?.label}
@@ -181,7 +181,7 @@ function TuneTab({ notes, beat }: { notes: ([number, number] | null)[]; beat: nu
                   {note?.[0] === string && (
                     <span
                       className={`relative grid size-6 place-items-center rounded-full font-bold ${
-                        l * 8 + i === beat ? 'bg-sun text-ink' : 'bg-stage text-stage-text'
+                        l * 8 + i === beat ? 'bg-accent text-ink' : 'bg-stage text-stage-text'
                       }`}
                     >
                       {note[1]}

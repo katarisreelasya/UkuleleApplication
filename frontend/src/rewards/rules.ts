@@ -1,0 +1,96 @@
+/** What earns coins, and what keeps a streak going. */
+
+export const LESSON_COINS = 20 // the first time each lesson is finished
+export const TUNING_COINS = 5 // once a day
+const STREAK_STEP = 5 // coins per day of streak, paid on the first activity of the day
+const STREAK_FULL = 7 // days until that bonus stops growing
+
+export const streakBonus = (streak: number) => STREAK_STEP * Math.min(streak, STREAK_FULL)
+
+export interface Rewards {
+  coins: number
+  streak: number
+  best: number
+  /** Last day with an activity, as YYYY-MM-DD in local time */
+  lastDay: string | null
+  /** Last day that tuning was paid for */
+  tunedOn: string | null
+  /** Lessons already paid for, so unticking and ticking one again earns nothing */
+  lessons: string[]
+}
+
+export const NOTHING_YET: Rewards = { coins: 0, streak: 0, best: 0, lastDay: null, tunedOn: null, lessons: [] }
+
+export type Activity = { kind: 'lesson'; id: string } | { kind: 'tuning' }
+
+export interface Gain {
+  reason: string
+  coins: number
+}
+
+export function dayOf(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
+const DAY = 86_400_000
+// Both dates are read as UTC midnight, so clock changes cannot make a day shorter or longer
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
+
+/** The streak as it stands today: it survives until a whole day has been missed. */
+export const currentStreak = (r: Rewards, today: string) =>
+  r.lastDay && daysBetween(r.lastDay, today) <= 1 ? r.streak : 0
+
+export const doneToday = (r: Rewards, today: string) => r.lastDay !== null && daysBetween(r.lastDay, today) <= 0
+
+/** Work out what an activity earns. An activity already paid for earns nothing and changes nothing. */
+export function earn(r: Rewards, activity: Activity, today: string): { rewards: Rewards; gains: Gain[] } {
+  const gains: Gain[] = []
+  const next = { ...r }
+  if (activity.kind === 'lesson') {
+    if (r.lessons.includes(activity.id)) return { rewards: r, gains }
+    next.lessons = [...r.lessons, activity.id]
+    gains.push({ reason: 'Lesson finished', coins: LESSON_COINS })
+  } else {
+    if (r.tunedOn && daysBetween(r.tunedOn, today) <= 0) return { rewards: r, gains }
+    next.tunedOn = today
+    gains.push({ reason: 'Ukulele tuned', coins: TUNING_COINS })
+  }
+  if (!doneToday(r, today)) {
+    next.streak = currentStreak(r, today) + 1
+    next.best = Math.max(r.best, next.streak)
+    next.lastDay = today
+    gains.push({ reason: `Day ${next.streak} of your streak`, coins: streakBonus(next.streak) })
+  }
+  next.coins += gains.reduce((sum, g) => sum + g.coins, 0)
+  return { rewards: next, gains }
+}
+
+/** The last seven days, oldest first, and whether each belongs to the current streak. */
+export function lastWeek(r: Rewards, today: string) {
+  const streak = currentStreak(r, today)
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(Date.parse(today) - (6 - i) * DAY).toISOString().slice(0, 10)
+    const before = r.lastDay ? daysBetween(day, r.lastDay) : -1
+    return { day, done: before >= 0 && before < streak }
+  })
+}
+
+/** Read saved rewards, ignoring anything missing or damaged. */
+export function parseRewards(text: string | null): Rewards {
+  try {
+    const saved = JSON.parse(text ?? '{}') ?? {}
+    const count = (n: unknown) => (Number.isSafeInteger(n) && (n as number) > 0 ? (n as number) : 0)
+    const day = (d: unknown) => (typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : null)
+    return {
+      coins: count(saved.coins),
+      streak: count(saved.streak),
+      best: count(saved.best),
+      lastDay: day(saved.lastDay),
+      tunedOn: day(saved.tunedOn),
+      lessons: Array.isArray(saved.lessons) ? saved.lessons.filter((l: unknown) => typeof l === 'string') : [],
+    }
+  } catch {
+    return NOTHING_YET
+  }
+}

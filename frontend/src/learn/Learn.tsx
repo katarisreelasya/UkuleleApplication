@@ -1,29 +1,22 @@
 import { useRef, useState } from 'react'
+import { reward } from '../rewards/store'
 import { audioContext, strum } from '../sound'
 import type { Chord, PickingPattern } from '../types'
 import { ALL_LESSONS, CLASSES } from './classes'
 import { Practice } from './Practice'
-
-const DONE_KEY = 'ukesync-lessons-done'
-
-function loadDone(): string[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(DONE_KEY) ?? '[]')
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
-}
+import { loadDone, saveDone } from './progress'
 
 interface Props {
   chords: Chord[]
   patterns: PickingPattern[]
   onUpload: () => void
+  /** Lesson to open first. Left out, it is the first unfinished one. */
+  start?: string
 }
 
-export function Learn({ chords, patterns, onUpload }: Props) {
+export function Learn({ chords, patterns, onUpload, start }: Props) {
   const [done, setDone] = useState(loadDone)
-  const [open, setOpen] = useState(() => (ALL_LESSONS.find((l) => !done.includes(l.id)) ?? ALL_LESSONS[0]).id)
+  const [open, setOpen] = useState(() => start ?? (ALL_LESSONS.find((l) => !done.includes(l.id)) ?? ALL_LESSONS[0]).id)
   const [burst, setBurst] = useState(0)
   const [listOpen, setListOpen] = useState(false) // on narrow screens, where the list folds away
   const top = useRef<HTMLElement>(null)
@@ -43,10 +36,11 @@ export function Learn({ chords, patterns, onUpload }: Props) {
 
   function toggleDone() {
     const updated = finished ? done.filter((id) => id !== lesson.id) : [...done, lesson.id]
-    localStorage.setItem(DONE_KEY, JSON.stringify(updated))
+    saveDone(updated)
     setDone(updated)
     if (!finished) {
       setBurst((n) => n + 1)
+      reward({ kind: 'lesson', id: lesson.id })
       strum([0, 0, 0, 3])
       strum([0, 0, 0, 7], audioContext().currentTime + 0.22)
     }
@@ -69,12 +63,12 @@ export function Learn({ chords, patterns, onUpload }: Props) {
                   <button
                     onClick={() => show(l.id)} aria-current={l.id === open ? 'true' : undefined}
                     className={`flex w-full cursor-pointer items-center gap-3 rounded-full px-3 py-2 text-left ${
-                      l.id === open ? 'bg-palm text-white' : 'hover:bg-palm-soft'
+                      l.id === open ? 'bg-brand text-white' : 'hover:bg-brand-soft'
                     }`}
                   >
                     <span
                       className={`grid size-5 shrink-0 place-items-center rounded-full border-2 text-xs font-bold ${
-                        done.includes(l.id) ? 'border-sun bg-sun text-ink' : 'border-current opacity-60'
+                        done.includes(l.id) ? 'border-accent bg-accent text-ink' : 'border-current opacity-60'
                       }`}
                     >
                       {done.includes(l.id) && '✓'}
@@ -98,7 +92,7 @@ export function Learn({ chords, patterns, onUpload }: Props) {
         <ol className="panel space-y-3 p-5 sm:p-6">
           {lesson.steps.map((step, i) => (
             <li key={i} className="flex max-w-prose gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-palm-soft text-sm font-bold">{i + 1}</span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold">{i + 1}</span>
               <span className="pt-0.5">{step}</span>
             </li>
           ))}
@@ -106,7 +100,7 @@ export function Learn({ chords, patterns, onUpload }: Props) {
         <Practice key={lesson.id} exercise={lesson.exercise} chords={chords} patterns={patterns} />
         <div className="relative flex flex-wrap items-center gap-2">
           {burst > 0 && finished && (
-            <span key={burst} aria-hidden className="pointer-events-none absolute -top-2 left-16 flex gap-6 text-3xl text-palm">
+            <span key={burst} aria-hidden className="pointer-events-none absolute -top-2 left-16 flex gap-6 text-3xl text-brand">
               {['♪', '♫', '♩', '♬', '♪'].map((note, i) => (
                 <span
                   key={i} className="drifting"
@@ -138,15 +132,15 @@ function Progress({ done, count }: { done: string[]; count: number }) {
   return (
     <div>
       <p className="mb-2 font-semibold">{count} of {ALL_LESSONS.length} lessons done</p>
-      <div className="relative flex h-12 overflow-hidden rounded-lg border-l-6 border-[#f8efd9] bg-[#4a2f20]" aria-hidden>
+      <div className="relative flex h-12 overflow-hidden rounded-lg border-l-6 border-[#e2cad8] bg-[#27425d]" aria-hidden>
         {[20, 40, 60, 80].map((y) => (
-          <span key={y} className="absolute inset-x-0 h-px bg-[#f4f1ea]/70" style={{ top: `${y}%` }} />
+          <span key={y} className="absolute inset-x-0 h-px bg-[#faf6fa]/70" style={{ top: `${y}%` }} />
         ))}
         {ALL_LESSONS.map((l, i) => (
-          <span key={l.id} className="relative flex-1 border-r-2 border-[#d9c79a]">
+          <span key={l.id} className="relative flex-1 border-r-2 border-[#87a7d0]">
             {done.includes(l.id) && (
               <span
-                className="absolute left-1/2 size-3 -translate-1/2 rounded-full bg-sun"
+                className="absolute left-1/2 size-3 -translate-1/2 rounded-full bg-accent"
                 style={{ top: `${[80, 60, 40, 20][i % 4]}%` }}
               />
             )}

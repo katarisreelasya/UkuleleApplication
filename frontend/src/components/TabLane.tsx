@@ -34,7 +34,7 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
   return (
     <div
       role="img" aria-label="Scrolling fingerpicking tab. Numbers are frets, and lines are the A, E, C and G strings."
-      className="relative overflow-hidden rounded-2xl bg-[#071f1a]" style={{ height: TOP + ROW * 4 + 6 }}
+      className="relative overflow-hidden rounded-2xl bg-[#0e1f2f]" style={{ height: TOP + ROW * 4 + 6 }}
     >
       {['A', 'E', 'C', 'G'].map((name, row) => (
         <div
@@ -57,7 +57,7 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
             <span
               key={`${note.start}-${note.string}`}
               className={`absolute grid size-8 -translate-x-1/2 place-items-center rounded-full text-lg font-bold transition-[scale,background-color] duration-100 ${
-                sounding ? 'scale-125 bg-sun text-ink' : 'bg-palm text-white'
+                sounding ? 'scale-125 bg-accent text-ink' : 'bg-brand text-white'
               }`}
               style={{ left: note.start * PER_SECOND, top: TOP + (3 - note.string) * ROW + 1 }}
             >
@@ -66,14 +66,14 @@ export function TabLane({ tab, events }: { tab: TabNote[]; events: LessonEvent[]
           )
         })}
       </div>
-      <div className="absolute inset-y-0 left-0 w-8 bg-[#071f1a]">
+      <div className="absolute inset-y-0 left-0 w-8 bg-[#0e1f2f]">
         {['A', 'E', 'C', 'G'].map((name, row) => (
           <span key={name} className="absolute w-full text-center text-sm font-semibold" style={{ top: TOP + row * ROW + 7 }}>
             {name}
           </span>
         ))}
       </div>
-      <div className="absolute inset-y-0 w-0.5 bg-sun/80" style={{ left: PLAYHEAD }} />
+      <div className="absolute inset-y-0 w-0.5 bg-accent/80" style={{ left: PLAYHEAD }} />
     </div>
   )
 }

@@ -2,19 +2,29 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { ChordLibrary } from './components/ChordLibrary'
-import { HeaderStrings } from './components/HeaderStrings'
+import { Icon } from './components/Icon'
 import { LessonView } from './components/LessonView'
 import { SongList } from './components/SongList'
 import { SoundHole } from './components/SoundHole'
+import { Home } from './home/Home'
 import { Learn } from './learn/Learn'
+import { RewardBar, RewardMessage } from './rewards/RewardBar'
 import { setLeftHanded, usePlayer } from './store'
+import { Tuner } from './tuner/Tuner'
 import type { Chord, PickingPattern, Song } from './types'
 
 const VIEWS = [
-  { id: 'songs', name: 'Songs' },
+  { id: 'home', name: 'Home' },
+  { id: 'tuner', name: 'Tuner' },
   { id: 'learn', name: 'Learn' },
+  { id: 'songs', name: 'Songs' },
   { id: 'chords', name: 'Chords' },
 ] as const
+
+type View = (typeof VIEWS)[number]['id']
+
+/** The page is kept in the address, so Back, reload and bookmarks work. */
+const viewInAddress = (): View => VIEWS.find((v) => location.hash === `#${v.id}`)?.id ?? 'home'
 
 const isWorking = (song: Song) => song.job.status === 'queued' || song.job.status === 'running'
 
@@ -24,8 +34,24 @@ export function App() {
   const [chords, setChords] = useState<Chord[]>([])
   const [patterns, setPatterns] = useState<PickingPattern[]>([])
   const [selected, setSelected] = useState<string | null>(null)
-  const [view, setView] = useState<(typeof VIEWS)[number]['id']>('songs')
+  const [view, setView] = useState(viewInAddress)
   const leftHanded = usePlayer((s) => s.leftHanded)
+  const wide = useWide()
+  const [start, setStart] = useState<string>() // the lesson or chord to open on the next page
+
+  useEffect(() => {
+    const follow = () => {
+      setView(viewInAddress())
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+  }, [])
+
+  function go(to: View, open?: string) {
+    setStart(open)
+    location.hash = to
+  }
 
   // Keep trying until the API answers, then load everything once.
   useEffect(() => {
@@ -62,50 +88,69 @@ export function App() {
 
   const song = songs.find((s) => s.id === selected)
 
-  return (
-    <div className="pb-16">
-      <header className="mb-6 bg-palm text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-4 sm:px-6">
-          <h1 className="text-2xl font-bold">UkeSync</h1>
-          <nav aria-label="Main" className="flex gap-1">
-            {VIEWS.map((v) => (
-              <button
-                key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => setView(v.id)}
-                className={`relative min-h-10 cursor-pointer rounded-full px-4 font-semibold ${
-                  view === v.id ? 'text-ink' : 'hover:bg-white/15'
-                }`}
-              >
-                {view === v.id && (
-                  <motion.span layoutId="tab" className="absolute inset-0 rounded-full bg-sun" transition={{ duration: 0.2 }} />
-                )}
-                <span className="relative">{v.name}</span>
-              </button>
-            ))}
-          </nav>
-          <label className="ml-auto flex min-h-10 cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox" checked={leftHanded} className="size-4 accent-sun"
-              onChange={(e) => setLeftHanded(e.target.checked)}
-            />
-            Left-handed
-          </label>
-          <p role="status" className="flex items-center gap-2 text-sm">
-            <span className={`size-2.5 rounded-full ${connected ? 'bg-sun' : 'border-2 border-white'}`} />
-            {connected ? 'API connected' : connected === null ? 'Connecting…' : 'API not reachable, retrying'}
-          </p>
-        </div>
-        <HeaderStrings />
-      </header>
+  const links = (
+    <>
+      {VIEWS.map((v) => (
+        <button
+          key={v.id} aria-current={view === v.id ? 'page' : undefined} onClick={() => go(v.id)}
+          className={`relative flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl px-4 font-semibold max-md:flex-1 max-md:flex-col max-md:gap-0.5 max-md:px-1 max-md:py-2 max-md:text-xs ${
+            view === v.id ? 'text-white' : 'hover:bg-brand-soft'
+          }`}
+        >
+          {view === v.id && (
+            <motion.span layoutId="tab" className="absolute inset-0 rounded-2xl bg-brand" transition={{ duration: 0.2 }} />
+          )}
+          <Icon name={v.id} className="relative size-5 max-md:size-6" />
+          <span className="relative">{v.name}</span>
+        </button>
+      ))}
+    </>
+  )
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {view === 'learn' && <Learn chords={chords} patterns={patterns} onUpload={() => setView('songs')} />}
-        {view === 'chords' && <ChordLibrary chords={chords} />}
+  return (
+    <div className="flex min-h-dvh flex-col max-md:pb-20">
+      <header className="sticky top-0 z-20 border-b border-line bg-panel/95 backdrop-blur">
+        <div className="relative mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 sm:px-6">
+          <h1>
+            <button className="flex cursor-pointer items-center gap-2 text-2xl font-bold" onClick={() => go('home')}>
+              <img src="/ukulele.svg" alt="" className="size-14" />
+              UkeSync
+            </button>
+          </h1>
+          {wide && <nav aria-label="Main" className="flex gap-1">{links}</nav>}
+          <RewardBar />
+        </div>
+      </header>
+      {!wide && (
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-line bg-panel p-2">{links}</nav>
+      )}
+      <RewardMessage />
+
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        {connected === false && (
+          <p role="alert" className="mb-4 rounded-2xl bg-alert px-4 py-2 text-white">
+            Songs and chords are not loading because the UkeSync server is not answering. Trying again…
+          </p>
+        )}
+        {view === 'home' && (
+          <Home
+            songs={songs} chords={chords} onTune={() => go('tuner')} onLesson={(id) => go('learn', id)}
+            onChord={(name) => go('chords', name)}
+            onSong={(id) => {
+              if (id) setSelected(id)
+              go('songs')
+            }}
+          />
+        )}
+        {view === 'learn' && <Learn chords={chords} patterns={patterns} start={start} onUpload={() => go('songs')} />}
+        {view === 'tuner' && <Tuner />}
+        {view === 'chords' && <ChordLibrary chords={chords} start={start} />}
         {view === 'songs' && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
             <SongList songs={songs} selected={selected} onSelect={setSelected} onChange={setSongs} />
             <main>
               {!song ? (
-                <Notice label="♪" title="Add a song to make your first lesson">
+                <Notice mascot title="Add a song to make your first lesson">
                   UkeSync finds the chords and the notes, then shows you how to strum or fingerpick them in time
                   with your recording. A clean recording of one instrument works best.
                 </Notice>
@@ -125,18 +170,53 @@ export function App() {
           </div>
         )}
       </div>
+
+      <footer className="mt-6 border-t border-line bg-panel">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-4 text-sm text-muted sm:px-6">
+          <p>UkeSync. Your songs and progress stay on this computer.</p>
+          <label className="flex min-h-10 cursor-pointer items-center gap-2 font-semibold text-ink">
+            <input
+              type="checkbox" checked={leftHanded} className="size-4 accent-brand"
+              onChange={(e) => setLeftHanded(e.target.checked)}
+            />
+            Left-handed view
+          </label>
+        </div>
+      </footer>
     </div>
   )
 }
 
-function Notice({ label, title, busy, children }: { label: string; title: string; busy?: boolean; children: React.ReactNode }) {
+/** True when there is room for the menu in the header. Phones get it at the bottom, within reach. */
+function useWide() {
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 48rem)').matches)
+  useEffect(() => {
+    const query = matchMedia('(min-width: 48rem)')
+    const update = () => setWide(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return wide
+}
+
+interface NoticeProps {
+  title: string
+  /** Text for the sound hole, unless the mascot is shown instead */
+  label?: string
+  mascot?: boolean
+  busy?: boolean
+  children: React.ReactNode
+}
+
+function Notice({ label = '', mascot, title, busy, children }: NoticeProps) {
   return (
     <div className="stage grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <motion.div
         animate={busy ? { rotate: 360 } : { rotate: 0 }}
         transition={busy ? { duration: 9, repeat: Infinity, ease: 'linear' } : { duration: 0 }}
       >
-        <SoundHole label={label} progress={busy ? 0.25 : 0} beat={-1} chordKey={0} />
+        {mascot ? <img src="/ukulele.svg" alt="" className="mx-auto w-full max-w-52" />
+          : <SoundHole label={label} progress={busy ? 0.25 : 0} beat={-1} chordKey={0} />}
       </motion.div>
       <div role="status">
         <h2 className="text-3xl font-bold">{title}</h2>
