@@ -11,7 +11,7 @@ export type Exercise = { bpm: number; meter?: Meter; swing?: boolean; backing?: 
   /** Chords for the band alone. The player makes up a melody from the scale. */
   | { kind: 'jam'; chords: string[]; scale: ScaleId }
   /** One [string, fret] per beat, or null to let the last note ring. Strings 0-3 are G C E A */
-  | { kind: 'tune'; notes: ([number, number] | null)[]; /** To name the notes by */ scale?: ScaleId }
+  | { kind: 'tune'; notes: ([number, number] | null)[]; /** To name the notes by */ scale?: ScaleId; /** Two notes to a beat instead of one */ quick?: boolean; /** Semitones from C up to Sa, to name the notes as swaras */ sa?: number }
 )
 
 export interface ClassLesson {

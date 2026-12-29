@@ -29,3 +29,6 @@ it('knows the demo songs from uploads', () => {
   expect(isDemo(song('4', 'demo-in-c', null))).toBe(true)
   expect(isDemo(song('5', 'demo-of-my-band', null))).toBe(false)
 })
+it('finds a song by its film or language too', () => {
+  expect(findSongs([{ ...SONGS[0], also: 'Arya 2 Telugu' }, SONGS[1]], 'telugu arya', 'all', [], {}).map((s) => s.id)).toEqual(['1'])
+})

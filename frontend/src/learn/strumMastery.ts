@@ -2,7 +2,6 @@
 import type { Course } from './course'
 import { listen, songTasks, strum, strokes, strumTo } from './patterns'
 
-const ROW = ['C', 'F', 'G', 'Am']
 
 export const STRUM_MASTERY: Course = {
   title: 'Strum Mastery', level: 'Beginner to intermediate', songs: 'intermediate',
@@ -49,13 +48,13 @@ export const STRUM_MASTERY: Course = {
           ],
         },
         {
-          id: 'accent-groove', title: 'Song: Accent Groove', kind: 'Practice song', minutes: 9, demo: 'accent-groove',
+          id: 'accent-groove', title: 'Song: The Life of Ram', kind: 'Practice song', minutes: 9, demo: 'accent-groove',
           goal: 'Play the whole song with strong beats 1 and 3.',
-          about: ['Four chords and four downstrokes in a bar. The accents on 1 and 3 give it a steady, walking feel.'],
-          table: { head: ['Bar', 'Chord', 'Accents'], rows: ROW.map((c, i) => [`${i + 1}`, c, 'STRONG – soft – STRONG – soft']) },
-          chords: ROW, check: ROW,
-          steps: ['Count four with the band.', 'Play C, F, G and Am, one bar each.', 'Lean into beats 1 and 3.', 'Go four times round.'],
-          tasks: [...songTasks('Accent Groove', strumTo({ backing: 'jam' }, 80, 'A-s-A-s-', 'C F G Am'), 4, 'Keep the accents clear.'), listen(strumTo({ backing: 'jam' }, 80, 'A-s-A-s-', 'C F G Am'), 1, 'Once through the four chords. UkeSync listens for your accents.')],
+          about: ['The chords that open The Life of Ram, from the Telugu film Jaanu, with four downstrokes in a bar. The accents on 1 and 3 give it a steady, walking feel.'],
+          table: { head: ['Bar', 'Chord', 'Accents'], rows: ['Am', 'G', 'F', 'G'].map((c, i) => [`${i + 1}`, c, 'STRONG – soft – STRONG – soft']) },
+          chords: ['Am', 'G', 'F'], check: ['Am', 'G', 'F'],
+          steps: ['Count four with the band.', 'Play Am, G, F and G, one bar each.', 'Lean into beats 1 and 3.', 'Go four times round.'],
+          tasks: [...songTasks('The Life of Ram', strumTo({ backing: 'filmi' }, 80, 'A-s-A-s-', 'Am G F G'), 4, 'Keep the accents clear.'), listen(strumTo({ backing: 'filmi' }, 80, 'A-s-A-s-', 'Am G F G'), 1, 'Once through the four bars. UkeSync listens for your accents.')],
           tips: ['Beat 4 is soft, so use it to get your fingers moving to the next chord.'],
           quiz: [
             { ask: 'Which beats are strong in this song?', answers: ['2 and 4', '1 and 3', 'Only 4'], right: 1, because: 'STRONG, soft, STRONG, soft.' },
@@ -118,13 +117,13 @@ export const STRUM_MASTERY: Course = {
           ],
         },
         {
-          id: 'muted-rhythm-jam', title: 'Song: Muted Rhythm Jam', kind: 'Practice song', minutes: 9, demo: 'muted-rhythm-jam',
+          id: 'muted-rhythm-jam', title: 'Song: O Cheliya', kind: 'Practice song', minutes: 9, demo: 'muted-rhythm-jam',
           goal: 'Switch between ringing and muted strums without breaking the beat.',
-          about: ['Your muted strums land together with the snare drum on 2 and 4. When they line up, you can feel it.'],
-          table: { head: ['Bar', 'Chord', 'Strumming'], rows: ['C', 'Am', 'F', 'G'].map((c, i) => [`${i + 1}`, c, '↓ × ↓ ×']) },
+          about: ['The chords of O Cheliya, from the Telugu film Premikudu. Your muted strums land together with the snare drum on 2 and 4. When they line up, you can feel it.'],
+          table: { head: ['Bar', 'Chord', 'Strumming'], rows: [['1 to 4', 'C, Am, F, C', '↓ × ↓ ×'], ['5 to 8', 'C, G, F, C', '↓ × ↓ ×']] },
           chords: ['C', 'Am', 'F', 'G'], check: ['C', 'Am', 'F', 'G'],
-          steps: ['Count four with the band.', 'Play one bar each of C, Am, F and G.', 'Put your muted strums right on the snare.', 'Go four times round.'],
-          tasks: [...songTasks('Muted Rhythm Jam', strumTo({ backing: 'jam' }, 85, 'D-X-D-X-', 'C Am F G'), 4, 'Keep the mutes short and on the beat.'), listen(strumTo({ backing: 'jam' }, 85, 'D-X-D-X-', 'C Am F G'), 1, 'Once through the four chords, ringing and muted.')],
+          steps: ['Count four with the band.', 'Play one bar each of C, Am, F, C, and then C, G, F, C.', 'Put your muted strums right on the snare.', 'Go twice round.'],
+          tasks: [...songTasks('O Cheliya', strumTo({ backing: 'jam' }, 85, 'D-X-D-X-', 'C Am F C C G F C'), 2, 'Keep the mutes short and on the beat.'), listen(strumTo({ backing: 'jam' }, 85, 'D-X-D-X-', 'C Am F C C G F C'), 1, 'Once through the eight bars, ringing and muted.')],
           tips: ['The muted beat 4 hides your chord change: your fingers are loose already, so move them then.'],
           quiz: [
             { ask: 'Which drum do your muted strums land with?', answers: ['The snare', 'The bass drum', 'None'], right: 0, because: 'The snare plays on 2 and 4, just like your mutes.' },
@@ -174,13 +173,13 @@ export const STRUM_MASTERY: Course = {
           ],
         },
         {
-          id: 'triple-flow', title: 'Song: Triple Flow', kind: 'Practice song', minutes: 9, demo: 'triple-flow',
-          goal: 'Keep the triplets rolling through all four chords.',
-          about: ['A slow song with a rolling pulse. Listen to the small cymbal: it plays all three parts of every beat, so you can lay your strums right on top.'],
-          table: { head: ['Bar', 'Chord', 'On every beat'], rows: ['C', 'G', 'Am', 'F'].map((c, i) => [`${i + 1}`, c, '↓ ↑ ↓']) },
-          chords: ['C', 'G', 'Am', 'F'], check: ['C', 'G', 'Am', 'F'],
-          steps: ['Count four with the band.', 'Play four triplets on C, then G, Am and F.', 'Change chords during the last "let" of the bar.', 'Go four times round.'],
-          tasks: [...songTasks('Triple Flow', strumTo({ meter: 'triplets', backing: 'triplets' }, 60, 'DUDDUDDUDDUD', 'C G Am F'), 4, 'Keep every triplet even, right through the changes.'), listen(strumTo({ meter: 'triplets', backing: 'triplets' }, 60, 'DUDDUDDUDDUD', 'C G Am F'), 1, 'Once through the four chords, in triplets.')],
+          id: 'triple-flow', title: 'Song: Ennai Vittu Uyir Ponalum', kind: 'Practice song', minutes: 9, demo: 'triple-flow',
+          goal: 'Keep the triplets rolling through all the chords.',
+          about: ['The chords of Ennai Vittu Uyir Ponalum, from the Tamil film Love Today. Here they get a slow, rolling pulse. Listen to the small cymbal: it plays all three parts of every beat, so you can lay your strums right on top.'],
+          table: { head: ['Bar', 'Chord', 'On every beat'], rows: [['1 to 4', 'Am, G, Am, G', '↓ ↑ ↓'], ['5 to 8', 'F, C, F, C', '↓ ↑ ↓']] },
+          chords: ['Am', 'G', 'F', 'C'], check: ['Am', 'G', 'F', 'C'],
+          steps: ['Count four with the band.', 'Play four triplets on each chord: Am, G, Am, G, then F, C, F, C.', 'Change chords during the last "let" of the bar.', 'Go twice round.'],
+          tasks: [...songTasks('Ennai Vittu Uyir Ponalum', strumTo({ meter: 'triplets', backing: 'triplets' }, 60, 'DUDDUDDUDDUD', 'Am G Am G F C F C'), 2, 'Keep every triplet even, right through the changes.'), listen(strumTo({ meter: 'triplets', backing: 'triplets' }, 60, 'DUDDUDDUDDUD', 'Am G Am G F C F C'), 1, 'Once through the eight bars, in triplets.')],
           tips: ['Too much at once? Strum only on the beats for one round, then add the rest.'],
           quiz: [
             { ask: 'How many strums are in one bar of this song?', answers: ['Four', 'Eight', 'Twelve'], right: 2, because: 'Four beats, with three strums on each.' },

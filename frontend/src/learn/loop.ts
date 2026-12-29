@@ -13,6 +13,8 @@ export interface Playing {
   swing?: boolean
   /** A band to play along with */
   backing?: Backing
+  /** Semitones from C up to the note its drone is on */
+  sa?: number
   /** A tick on every beat */
   click: boolean
   /** Play the strums and notes themselves */
@@ -41,11 +43,11 @@ export function playSteps(
   const run = () => {
     frame = requestAnimationFrame(run)
     const now = ctx.currentTime
-    const { steps, bpm, meter = '4/4', swing, backing, click, sound } = settings()
+    const { steps, bpm, meter = '4/4', swing, backing, sa, click, sound } = settings()
     const { slots, beats, strong } = METERS[meter]
     if (backing !== style) {
       band?.stop()
-      band = backing && startBand(backing)
+      band = backing && startBand(backing, sa)
       style = backing
     }
     // After a pause in drawing, such as a hidden tab, carry on from here rather than catch up

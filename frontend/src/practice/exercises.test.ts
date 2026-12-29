@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { noteName, toSteps } from '../learn/steps'
 import type { Chord, PickingPattern } from '../types'
-import { dailySet, DRILLS, favouritesDrill, SKILLS } from './exercises'
+import { DAILY, dailySet, DRILLS, favouritesDrill, MIXES, SKILLS, SWITCHES } from './exercises'
+import { INDIAN_SONGS, LANGUAGES, placeOf, swaras, TRADITIONAL } from './indianSongs'
+import { LENGTH, makeQuiz } from './quiz'
+import { sameChord } from '../learn/master'
+import { frets, melody, TAB_DRILLS, TABS } from './tabs'
 
 // The beginner chords of ukulele_engine/shapes.py and the patterns of picking.py
-const CHORDS = ['C', 'Am', 'F', 'G', 'G7', 'Dm', 'A', 'D', 'Em', 'C7', 'A7', 'E7'].map(
+const CHORDS = ['C', 'Am', 'F', 'G', 'G7', 'Dm', 'Gm', 'A', 'D', 'Em', 'C7', 'A7', 'E7'].map(
   (name): Chord => ({ name, label: name, frets: [0, 0, 0, 3], fingers: [], tip: '', beginner: true, root: name, quality: '', in_songs: true }),
 )
 const PATTERNS = ['steps', 'rising', 'wave', 'pinch', 'thumb'].map(
@@ -12,11 +16,36 @@ const PATTERNS = ['steps', 'rising', 'wave', 'pinch', 'thumb'].map(
 )
 
 it('gives every exercise its own id', () => {
-  expect(new Set(DRILLS.map((d) => d.id)).size).toBe(DRILLS.length)
+  const ids = [...DRILLS, ...MIXES, ...INDIAN_SONGS, ...TAB_DRILLS.filter((d) => d.id.startsWith('tab-'))].map((d) => d.id)
+  expect(new Set(ids).size).toBe(ids.length)
 })
 
 it.each(DRILLS.map((d) => [d.id, d.exercise] as const))('%s spells out four whole bars', (_, exercise) => {
   expect(toSteps(exercise, CHORDS, PATTERNS)).toHaveLength(32)
+})
+
+describe('Indian songs', () => {
+  it('has some in every language', () => {
+    for (const language of LANGUAGES) expect(INDIAN_SONGS.filter((s) => s.language === language).length).toBeGreaterThan(5)
+  })
+  it.each(INDIAN_SONGS.map((s) => [s.id, s] as const))('%s is made of whole bars and chords we have', (_, { exercise, level }) => {
+    const known = [...CHORDS, { ...CHORDS[0], name: 'Gm' }]
+    const steps = toSteps(exercise, known, [])
+    if ('chords' in exercise) {
+      expect(steps).toHaveLength(exercise.chords.length * 8)
+      if (level === 'beginner') expect(exercise.chords.filter((c) => c === 'Em' || c.endsWith('7'))).toEqual([])
+    } else expect(steps.length % (exercise.meter === '3/4' ? 6 : 8)).toBe(0)
+  })
+  it('reads swaras, with their octaves and the Sa they are sung from', () => {
+    expect(swaras("S - G3 P S'", 0)).toEqual([[1, 0], null, [2, 0], [2, 3], [3, 3]])
+    expect(swaras('D2. S', 3)).toEqual([[1, 0], [1, 3]])
+    expect(() => swaras('X', 0)).toThrow()
+    expect(() => placeOf(59)).toThrow()
+  })
+  it('names the notes as swaras, two to a beat', () => {
+    const steps = toSteps(TRADITIONAL.find((s) => s.id === 'telugu-raravenu')!.exercise, [], [])
+    expect(steps.slice(0, 9).map((s) => s.label)).toEqual(['Sa', 'Sa', 'Sa', 'Ri', 'Ga', 'Ga', 'Pa', 'Pa', 'Dha'])
+  })
 })
 
 describe('favouritesDrill', () => {
@@ -51,6 +80,53 @@ describe('dailySet', () => {
     })
   })
   it('gets round to every exercise', () => {
-    expect(new Set(days.flatMap((d) => dailySet(d).map((x) => x.id))).size).toBe(DRILLS.length)
+    expect(new Set(days.flatMap((d) => dailySet(d).map((x) => x.id))).size).toBe(DAILY.length)
+  })
+})
+
+describe('chord switching and mixing', () => {
+  it('has the changes asked for', () => {
+    const pairs = SWITCHES.map((p) => p.join('-').toLowerCase())
+    for (const p of 'c-am a-f am-f c-g f-g am-g c-em em-am a-d d-em a-em c-dm dm-g f-gm am-dm'.split(' ')) expect(pairs).toContain(p)
+  })
+  it('mixes a pair in four orders', () => {
+    expect(MIXES.slice(0, 4).map((d) => 'chords' in d.exercise && d.exercise.chords.join(' '))).toEqual(['C Am C', 'Am C Am', 'C Am Am', 'C C Am'])
+    for (const d of MIXES) expect(toSteps(d.exercise, CHORDS, [])).toHaveLength(24)
+  })
+})
+
+describe('tabs', () => {
+  it('reads melodies and places on the neck', () => {
+    expect(melody('C2 F#1 c1 -2 Bb1')).toEqual([[1, 0], null, [2, 2], [3, 3], null, null, [3, 1]])
+    expect(frets('G0 E3*1 A2*4')).toEqual([[0, 0], null, [2, 3], [3, 2], null, null, null])
+    expect(() => melody('H2')).toThrow()
+    expect(() => frets('D1')).toThrow()
+  })
+  it('has something in every group', () => {
+    for (const g of TABS) expect(g.drills.length).toBeGreaterThan(4)
+  })
+  it.each(TAB_DRILLS.filter((d) => d.id.startsWith('tab-')).map((d) => [d.id, d.exercise] as const))('%s is made of whole bars within reach', (_, exercise) => {
+    if (exercise.kind !== 'tune') throw new Error('Not a tune')
+    expect(exercise.notes.length % (exercise.meter === '3/4' ? 6 : 8)).toBe(0)
+    for (const n of exercise.notes) if (n) expect(n[1]).toBeLessThanOrEqual(8)
+  })
+})
+
+describe('the chord quiz', () => {
+  const chords = [['C', 0, 0, 0, 3], ['Am', 2, 0, 0, 0], ['F', 2, 0, 1, 0], ['G', 0, 2, 3, 2], ['Am7', 0, 0, 0, 0], ['Dm', 2, 2, 1, 0]].map(
+    ([name, ...frets]) => ({ ...CHORDS[0], name: String(name), label: String(name), frets: frets as number[], beginner: name !== 'Am7' }))
+  it('asks ten questions with one right answer each', () => {
+    for (let i = 0; i < 30; i++) {
+      const quiz = makeQuiz('mixed', 'all', chords)
+      expect(quiz).toHaveLength(LENGTH)
+      expect(new Set(quiz.map((q) => q.kind)).size).toBe(3)
+      for (const { chord, options } of quiz) {
+        expect(options).toHaveLength(4)
+        expect(options.filter((o) => sameChord(o.frets, chord.frets))).toEqual([chord])
+      }
+    }
+  })
+  it('keeps to the first chords when asked', () => {
+    expect(makeQuiz('name', 'easy', chords).every((q) => q.chord.beginner)).toBe(true)
   })
 })

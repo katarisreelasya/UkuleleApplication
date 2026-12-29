@@ -143,28 +143,42 @@ function Onwards({ text, last, onNext }: { text: string; last: boolean; onNext: 
   )
 }
 
-function PlaceIt({ chords, onMarks }: PartProps) {
+interface NeckProps {
+  frets: number[]
+  onFrets: (frets: number[]) => void
+  /** Given once the player has answered: no more changes, and what is wrong turns red */
+  answer?: number[]
+}
+
+/** The first four frets, to put the fingers on */
+export function NeckPicker({ frets, onFrets, answer }: NeckProps) {
   const leftHanded = usePlayer((s) => s.leftHanded)
+  const strings = leftHanded ? [3, 2, 1, 0] : [0, 1, 2, 3]
+  return (
+    <div className="mx-auto grid grid-cols-4" role="group" aria-label="The neck. Press a fret for each string">
+      {strings.map((s) => <span key={s} className="pb-1 text-center text-lg font-bold">{STRINGS[s]}</span>)}
+      {[0, 1, 2, 3, 4].map((fret) => strings.map((s) => (
+        <button
+          key={`${fret} ${s}`} disabled={!!answer} aria-pressed={frets[s] === fret} aria-label={`${STRINGS[s]} string, ${fret ? `fret ${fret}` : 'open'}`}
+          onClick={() => onFrets(frets.map((f, i) => (i === s ? fret : f)))}
+          className={`relative grid h-14 w-16 cursor-pointer place-items-center border-b-3 before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:bg-snow/70 ${fret ? 'border-sky' : 'h-11 border-b-8 border-snow before:hidden'}`}
+        >
+          {frets[s] === fret && <span className={`relative rounded-full ${fret ? 'size-10 border-2 border-white bg-accent' : 'size-6 border-4 border-accent'}`} style={answer && !sameChord(frets, answer) && fret !== answer[s] ? { background: fret ? MARKS.bad : undefined, borderColor: MARKS.bad } : undefined} />}
+        </button>
+      )))}
+    </div>
+  )
+}
+
+function PlaceIt({ chords, onMarks }: PartProps) {
   const { index, name, next } = useQuestions(onMarks)
   const [frets, setFrets] = useState([0, 0, 0, 0])
   const [checked, setChecked] = useState(false)
   const chord = chordOf(name, chords)!
   const right = sameChord(frets, chord.frets)
-  const strings = leftHanded ? [3, 2, 1, 0] : [0, 1, 2, 3]
   return (
     <div className="grid items-center gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
-      <div className="mx-auto grid grid-cols-4" role="group" aria-label="The neck. Press a fret for each string">
-        {strings.map((s) => <span key={s} className="pb-1 text-center text-lg font-bold">{STRINGS[s]}</span>)}
-        {[0, 1, 2, 3, 4].map((fret) => strings.map((s) => (
-          <button
-            key={`${fret} ${s}`} disabled={checked} aria-pressed={frets[s] === fret} aria-label={`${STRINGS[s]} string, ${fret ? `fret ${fret}` : 'open'}`}
-            onClick={() => setFrets((now) => now.map((f, i) => (i === s ? fret : f)))}
-            className={`relative grid h-14 w-16 cursor-pointer place-items-center border-b-3 before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:bg-snow/70 ${fret ? 'border-sky' : 'h-11 border-b-8 border-snow before:hidden'}`}
-          >
-            {frets[s] === fret && <span className={`relative rounded-full ${fret ? 'size-10 border-2 border-white bg-accent' : 'size-6 border-4 border-accent'}`} style={checked && !right && fret !== chord.frets[s] ? { background: fret ? MARKS.bad : undefined, borderColor: MARKS.bad } : undefined} />}
-          </button>
-        )))}
-      </div>
+      <NeckPicker frets={frets} onFrets={setFrets} answer={checked ? chord.frets : undefined} />
       <div>
         <Count index={index} />
         <p className="text-3xl font-bold">Show me {chord.label}</p>
@@ -245,7 +259,7 @@ function useRecorder() {
 }
 
 /** Plays rows of chords, a bar each. The first `counted` bars of a row earn nothing, as nothing was changed yet. */
-function Bars({ chords, onMarks, runs, counted }: PartProps & { runs: string[][]; counted: number }) {
+export function Bars({ chords, onMarks, runs, counted, single = false }: PartProps & { runs: string[][]; counted: number; /** One run that can be played again and again, marked each time */ single?: boolean }) {
   const leftHanded = usePlayer((s) => s.leftHanded)
   const [run, setRun] = useState(0)
   const [heard, setHeard] = useState<BarVerdict[]>()
@@ -284,13 +298,17 @@ function Bars({ chords, onMarks, runs, counted }: PartProps & { runs: string[][]
       </p>
       {recorder.problem && <p role="alert" className="rounded-2xl bg-alert px-4 py-2.5 text-white">{recorder.problem}</p>}
       <div className="flex flex-wrap gap-2">
-        {heard && <button className="button button-primary h-12 px-6 text-base" onClick={next}>{last ? 'Finish this part' : 'Next change'}</button>}
+        {heard && !single && <button className="button button-primary h-12 px-6 text-base" onClick={next}>{last ? 'Finish this part' : 'Next change'}</button>}
         <button
-          className={`button h-12 px-6 text-base ${heard ? '' : 'button-primary'}`}
+          className={`button h-12 px-6 text-base ${heard && !single ? '' : 'button-primary'}`}
           onClick={() => {
             if (recorder.phase) return recorder.stop()
             setHeard(undefined)
-            recorder.start(toSteps({ kind: 'strum', bpm: BPM, chords: names, pattern: ['D', '-', 'D', '-', 'D', '-', 'D', '-'] }, chords, []), BPM, (take) => setHeard(judgeChanges(take, shapes.map((c) => c.frets), 60 / BPM)))
+            recorder.start(toSteps({ kind: 'strum', bpm: BPM, chords: names, pattern: ['D', '-', 'D', '-', 'D', '-', 'D', '-'] }, chords, []), BPM, (take) => {
+              const bars = judgeChanges(take, shapes.map((c) => c.frets), 60 / BPM)
+              setHeard(bars)
+              if (single) onMarks(barMarks(bars.slice(counted), 1))
+            })
           }}
         >
           {recorder.phase ? 'Stop' : heard ? 'Play it again' : 'Start'}

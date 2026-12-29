@@ -44,9 +44,9 @@ it.each(MODULES.filter((m) => m.id !== 'chord-master').map((m) => [m.title, m] a
 it('checks every chord with the microphone in each module that teaches or plays it', () => {
   const checked = Object.fromEntries(MODULES.map((m) => [`${COURSES.findIndex((c) => c.modules.includes(m)) + 1}.${m.number}`, m.lessons.flatMap((l) => l.check ?? [])]))
   expect(checked).toEqual({
-    '1.1': ['C'], '1.2': ['Am', 'F', 'G'], '2.5': ['C', 'Am', 'F', 'G'], '2.6': ['A', 'Em'], '2.7': ['C', 'G', 'Am', 'F'], '2.8': ['D', 'C', 'G', 'Am'],
+    '1.1': ['C'], '1.2': ['Am', 'F', 'G'], '2.5': ['Am', 'C', 'F', 'G'], '2.6': ['A', 'Em'], '2.7': ['C', 'G', 'Am', 'F'], '2.8': ['D', 'C', 'Em', 'G'],
     '2.9': ['Gm', 'D'], '2.10': ['C', 'F', 'G', 'Am'], '2.11': ['C', 'Am', 'F', 'G'],
-    '3.1': ['C', 'F', 'G', 'Am'], '3.2': ['C', 'Am', 'F', 'G'], '3.3': ['C', 'G', 'Am', 'F'],
+    '3.1': ['Am', 'G', 'F'], '3.2': ['C', 'Am', 'F', 'G'], '3.3': ['Am', 'G', 'F', 'C'],
     '4.1': ['Cmaj7', 'Am7', 'G7'], '4.2': ['E7', 'B7'], '4.3': ['A7', 'E7', 'A7', 'B7'], '4.4': ['Cm', 'Fm', 'D#'], '4.5': ['F#m', 'B', 'E'], '4.6': ['Bm', 'A#', 'Bm', 'A#', 'F#m', 'E'], '4.7': [],
     '5.1': ['C', 'C', 'Am', 'F', 'G'], '5.2': ['C', 'Am', 'F', 'G'], '6.1': [], '6.2': ['C', 'F', 'G'], '6.3': ['C7', 'F7', 'G7'],
   })

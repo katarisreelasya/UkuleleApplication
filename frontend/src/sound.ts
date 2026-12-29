@@ -19,9 +19,9 @@ interface Voice {
 
 /** Sounds from the shop. The music box is built differently, in chimeSound. */
 const VOICES: Record<string, Voice> = {
-  classic: { body: 4200, soft: 0.5, keep: 0.4975 },
-  mellow: { body: 1700, soft: 0.8, keep: 0.4965 },
-  bright: { body: 11000, soft: 0, keep: 0.499 },
+  classic: { body: 3000, soft: 0.68, keep: 0.4984 },
+  mellow: { body: 1500, soft: 0.84, keep: 0.4975 },
+  bright: { body: 8000, soft: 0.2, keep: 0.499 },
   'music-box': { body: 9000, soft: 0, keep: 0 },
 }
 let current = 'classic'
@@ -33,9 +33,36 @@ export function audioContext(): AudioContext {
     context = new AudioContext()
     limiter = context.createDynamicsCompressor() // stops chords clipping
     limiter.connect(context.destination)
+    // A little of everything also rings on, as in a small room
+    const room = context.createConvolver()
+    room.buffer = roomSound(context)
+    const amount = context.createGain()
+    amount.gain.value = 0.22
+    limiter.connect(room).connect(amount).connect(context.destination)
   }
   if (context.state === 'suspended') void context.resume()
   return context
+}
+
+/** Where every instrument is mixed together */
+export function mixer(): AudioNode {
+  audioContext()
+  return limiter!
+}
+
+/** The echo of a small room: noise that fades away, and gets duller as it does */
+function roomSound(ctx: AudioContext) {
+  const buffer = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.1), ctx.sampleRate)
+  for (let side = 0; side < 2; side++) {
+    const data = buffer.getChannelData(side)
+    let dull = 0
+    for (let i = 0; i < data.length; i++) {
+      const t = i / data.length
+      dull += (0.35 - 0.27 * t) * (Math.random() * 2 - 1 - dull)
+      data[i] = dull * (1 - t) ** 3 * Math.min(1, i / (ctx.sampleRate * 0.012))
+    }
+  }
+  return buffer
 }
 
 /** Takes the edge off the strings, as the wood of a real one does */
@@ -72,10 +99,12 @@ function chimeSound(ctx: AudioContext, midi: number) {
   return { buffer, hertz }
 }
 
+const LENGTH = 2.6 // seconds a string rings at most
+
 /** Karplus-Strong: a noise burst going round a delay line, losing its brightness each lap. */
 function stringSound(ctx: AudioContext, midi: number, { soft, keep }: Voice) {
   const period = Math.round(ctx.sampleRate / (440 * 2 ** ((midi - 69) / 12)))
-  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.8), ctx.sampleRate)
+  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * LENGTH), ctx.sampleRate)
   const data = buffer.getChannelData(0)
   let previous = 0
   for (let i = 0; i < period; i++) {
@@ -85,10 +114,18 @@ function stringSound(ctx: AudioContext, midi: number, { soft, keep }: Voice) {
   for (let i = period + 1; i < data.length; i++) {
     data[i] = keep * (data[i - period] + data[i - period - 1])
   }
+  // Plucked a fifth of the way along, which thins out some of the harmonics, and with a fingertip that lets go gently
+  const along = Math.round(period / 5)
+  for (let i = data.length - 1; i >= along; i--) data[i] -= 0.55 * data[i - along]
+  const attack = ctx.sampleRate * 0.004
+  for (let i = 0; i < attack; i++) data[i] *= Math.sin((Math.PI / 2) * (i / attack))
   const peak = data.reduce((most, v) => Math.max(most, Math.abs(v)), 0)
-  for (let i = 0; i < data.length; i++) data[i] *= (0.8 / peak) * Math.min(1, (data.length - i) / 2000)
+  for (let i = 0; i < data.length; i++) data[i] *= (0.8 / peak) * Math.min(1, (data.length - i) / 20000)
   return { buffer, hertz: ctx.sampleRate / (period + 0.5) }
 }
+
+/** What each string is sounding. A new note on it ends the old one, as on a real ukulele. */
+const sounding = new Map<number, { gain: GainNode; start: number }>()
 
 export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice = current, slide?: number | null, rings?: number) {
   const ctx = audioContext()
@@ -106,6 +143,9 @@ export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice 
     source.playbackRate.setValueAtTime(rate, start + 0.2)
     source.playbackRate.exponentialRampToValueAtTime(rate * 2 ** ((slide - fret) / 12), start + 0.4)
   }
+  const last = sounding.get(string)
+  if (last && last.start < start) last.gain.gain.setTargetAtTime(0, start, 0.025)
+  sounding.set(string, { gain, start })
   source.start(start)
   if (rings) gain.gain.setTargetAtTime(0, start, rings)
 }
@@ -120,7 +160,7 @@ export function strum(frets: number[], at = 0, direction: 'D' | 'U' = 'D', volum
   const start = Math.max(audioContext().currentTime, at)
   const order = direction === 'D' ? [0, 1, 2, 3] : [3, 2, 1, 0]
   order.forEach((string, i) =>
-    pluck(string, frets[string], start + i * 0.014, direction === 'D' ? volume : volume * 0.7, voice),
+    pluck(string, frets[string], start + i * 0.018, (direction === 'D' ? volume : volume * 0.62) * (0.92 + Math.random() * 0.12), voice),
   )
 }
 
@@ -129,8 +169,9 @@ export function tick(time: number, accent = false) {
   const at = Math.max(ctx.currentTime, time)
   const oscillator = ctx.createOscillator()
   const gain = ctx.createGain()
-  oscillator.frequency.value = accent ? 1600 : 1100
-  gain.gain.setValueAtTime(0.3, at)
+  oscillator.frequency.value = accent ? 1200 : 900
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.linearRampToValueAtTime(accent ? 0.2 : 0.14, at + 0.003)
   gain.gain.exponentialRampToValueAtTime(0.001, at + 0.05)
   oscillator.connect(gain).connect(ctx.destination)
   oscillator.start(at)

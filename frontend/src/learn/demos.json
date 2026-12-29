@@ -96,9 +96,9 @@
     { "say": "Make the upstroke after the gap a little stronger, and never stop your hand.", "show": { "kind": "strum" }, "play": { "chords": ["C", "C"], "pattern": "DU-UDU-U", "bpm": 65 } }
   ],
   "upstroke-jam": [
-    { "say": "This is the Upstroke Rhythm Jam. The chords are C, A minor, F and G.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-------", "bpm": 120 } },
-    { "say": "Every chord gets four downstrokes and four upstrokes.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "DUDUDUDU", "bpm": 70, "backing": "jam" } },
-    { "say": "Change on the last upstroke of each bar, and keep your hand swinging.", "show": { "kind": "chord", "chord": "C" } }
+    { "say": "Here is your first Telugu film song. The chords are A minor, C, F and G.", "show": { "kind": "chord", "chord": "Am" }, "play": { "chords": ["Am", "C", "F", "G"], "pattern": "D-------", "bpm": 120 } },
+    { "say": "Every chord gets four downstrokes and four upstrokes.", "show": { "kind": "chord", "chord": "Am" }, "play": { "chords": ["Am", "C", "F", "G"], "pattern": "DUDUDUDU", "bpm": 70, "backing": "filmi" } },
+    { "say": "Change on the last upstroke of each bar, and keep your hand swinging.", "show": { "kind": "chord", "chord": "Am" } }
   ],
   "a-major": [
     { "say": "A major takes two fingers. Place your index finger on the C string, first fret.", "show": { "kind": "chord", "chord": "A", "fingers": [1] } },
@@ -151,8 +151,8 @@
     { "say": "Then strum all four.", "show": { "kind": "chord", "chord": "D" }, "play": { "chords": ["D"], "pattern": "D-D-D-D-", "bpm": 60 } }
   ],
   "island-breeze": [
-    { "say": "Island Breeze uses C, G, D and A minor.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "D", "Am"], "pattern": "D-------", "bpm": 120 } },
-    { "say": "Each chord gets one island strum: down, down up, up down up.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "D", "Am"], "pattern": "D-DU-UDU", "bpm": 65, "backing": "island" } },
+    { "say": "This Tamil film song uses C, E minor, D and G.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Em", "D", "G"], "pattern": "D-------", "bpm": 120 } },
+    { "say": "Each chord gets one island strum: down, down up, up down up.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Em", "D", "G"], "pattern": "D-DU-UDU", "bpm": 65, "backing": "island" } },
     { "say": "Change on the last upstroke, and let the rhythm carry you.", "show": { "kind": "chord", "chord": "C" } }
   ],
   "swing": [
@@ -191,8 +191,8 @@
     { "say": "Then use the rock pattern. There is a short gap after beat four, and that is when you move.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "F", "G", "Am"], "pattern": "D-DUDUD-", "bpm": 80 } }
   ],
   "rock-it": [
-    { "say": "Rock It! has the same four chords, but it is faster.", "show": { "kind": "chord", "chord": "C" } },
-    { "say": "Listen to the drums, and hit the first beat of every bar.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "F", "G", "Am"], "pattern": "D-DUDUD-", "bpm": 90, "backing": "rock" } },
+    { "say": "This Hindi film song needs only C, G and F, but it is faster.", "show": { "kind": "chord", "chord": "C" } },
+    { "say": "Listen to the drums, and hit the first beat of every bar.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "G", "F", "G"], "pattern": "D-DUDUD-", "bpm": 90, "backing": "rock" } },
     { "say": "Start slower if you like. Have fun, and play it with energy.", "show": { "kind": "chord", "chord": "C" } }
   ],
   "finger-for-each": [
@@ -213,7 +213,7 @@
     { "say": "Play the pattern three times on each chord before you change.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "C", "C", "Am"], "pattern": "D-------", "bpm": 100, "pick": "steps" } }
   ],
   "magic-strings": [
-    { "say": "Magic Strings is slow and gentle. Pick one bar of each chord.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "G"], "pattern": "D-------", "bpm": 80, "pick": "steps", "backing": "strings" } },
+    { "say": "This Tamil film song is slow and gentle. Pick one bar of each chord.", "show": { "kind": "chord", "chord": "C" }, "play": { "chords": ["C", "Am", "F", "C"], "pattern": "D-------", "bpm": 80, "pick": "steps", "backing": "strings" } },
     { "say": "Curve your fingers, so that no string is muted by accident.", "show": { "kind": "chord", "chord": "G" } },
     { "say": "Let every note ring. This is the last song of the course, so enjoy it.", "show": { "kind": "chord", "chord": "C" } }
   ],
@@ -229,8 +229,8 @@
     {"say": "Louder never means faster. The beat stays the same.", "show": {"kind": "chord", "chord": "Am"}}
   ],
   "accent-groove": [
-    {"say": "Here is Accent Groove. Listen for the strong beats, one and three.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "F", "G", "Am"], "pattern": "A-s-A-s-", "bpm": 80, "backing": "jam"}},
-    {"say": "Check your four chords, then join the band.", "show": {"kind": "strum"}}
+    {"say": "Here is a Telugu film song. Listen for the strong beats, one and three.", "show": {"kind": "chord", "chord": "Am"}, "play": {"chords": ["Am", "G", "F", "G"], "pattern": "A-s-A-s-", "bpm": 80, "backing": "filmi"}},
+    {"say": "Check your chords, then join the band.", "show": {"kind": "strum"}}
   ],
   "left-hand-muting": [
     {"say": "First, let the chord ring.", "show": {"kind": "chord", "chord": "F"}, "play": {"chords": ["F"], "pattern": "D-D-D-D-", "bpm": 65}},
@@ -248,7 +248,7 @@
     {"say": "A cross in the pattern stands for a muted strum. Your hand keeps moving.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am"], "pattern": "D-X-D-X-", "bpm": 80}}
   ],
   "muted-rhythm-jam": [
-    {"say": "This is Muted Rhythm Jam. Your mutes land right on the snare drum.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "D-X-D-X-", "bpm": 85, "backing": "jam"}},
+    {"say": "Here is another Telugu film song. Your mutes land right on the snare drum.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "C"], "pattern": "D-X-D-X-", "bpm": 85, "backing": "jam"}},
     {"say": "Check your four chords, then play along.", "show": {"kind": "strum"}}
   ],
   "triplets": [
@@ -263,7 +263,7 @@
     {"say": "Three ways for your hand, and one rhythm for your ears.", "show": {"kind": "chord", "chord": "Am"}}
   ],
   "triple-flow": [
-    {"say": "This is Triple Flow. Follow the small cymbal, and lay your triplets on top.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "G", "Am", "F"], "pattern": "DUDDUDDUDDUD", "bpm": 60, "meter": "triplets", "backing": "triplets"}},
+    {"say": "Here is a Tamil film song in triplets. Follow the small cymbal, and lay your triplets on top.", "show": {"kind": "chord", "chord": "Am"}, "play": {"chords": ["Am", "G", "F", "C"], "pattern": "DUDDUDDUDDUD", "bpm": 60, "meter": "triplets", "backing": "triplets"}},
     {"say": "Check your chords, then let it roll.", "show": {"kind": "strum"}}
   ],
   "c-major-7": [
@@ -349,7 +349,7 @@
     {"say": "G stays open. Strum all four strings.", "show": {"kind": "chord", "chord": "D#"}, "play": {"chords": ["D#"], "pattern": "D-D-D-D-", "bpm": 65}}
   ],
   "midnight-chords": [
-    {"say": "This is Midnight Chords. Slow, dark and calm.", "show": {"kind": "chord", "chord": "Cm"}, "play": {"chords": ["Cm", "Fm", "D#", "Cm"], "pattern": "D-D-U-U-", "bpm": 65, "backing": "easy"}},
+    {"say": "Here is a Telugu film song. Slow, dark and calm.", "show": {"kind": "chord", "chord": "Cm"}, "play": {"chords": ["Cm", "Cm", "Fm", "Gm"], "pattern": "D-D-U-U-", "bpm": 65, "backing": "easy"}},
     {"say": "Take your time with the stretches. Practise the row slowly first.", "show": {"kind": "strum"}}
   ],
   "f-sharp-minor": [
@@ -399,7 +399,7 @@
     {"say": "Relax, slide, press. Back and forth.", "show": {"kind": "chord", "chord": "Bm"}, "play": {"chords": ["Bm", "A#", "Bm", "A#"], "pattern": "D-D-D-D-", "bpm": 60}}
   ],
   "chord-challenge": [
-    {"say": "This is Chord Challenge, the toughest song of the course.", "show": {"kind": "chord", "chord": "Bm"}, "play": {"chords": ["Bm", "A#", "F#m", "E"], "pattern": "D-DU-UDU", "bpm": 65, "backing": "easy"}},
+    {"say": "Here is a Tamil film song, the toughest song of the course.", "show": {"kind": "chord", "chord": "Bm"}, "play": {"chords": ["Bm", "F#m", "G", "A"], "pattern": "D-DU-UDU", "bpm": 65, "backing": "easy"}},
     {"say": "Slow and steady gets you through.", "show": {"kind": "strum"}}
   ],
   "chord-master-test": [
@@ -422,7 +422,7 @@
     {"say": "Keep the chord down, and the notes ring into each other.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C"], "pattern": "", "bpm": 60, "pick": "thumb-steps"}}
   ],
   "gentle-strings": [
-    {"say": "This is Gentle Strings, played only with the thumb.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 60, "pick": "thumb-steps", "backing": "strings"}},
+    {"say": "Here is a Hindi film song, played only with the thumb.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 60, "pick": "thumb-steps", "backing": "strings"}},
     {"say": "One string at a time, slow and even.", "show": {"kind": "chord", "chord": "C"}}
   ],
   "forward-roll": [
@@ -438,7 +438,7 @@
     {"say": "Say it aloud before you play it.", "show": {"kind": "chord", "chord": "Am"}, "play": {"chords": ["Am"], "pattern": "", "bpm": 55, "pick": "crossing"}}
   ],
   "fingerstyle-dreams": [
-    {"say": "This is Fingerstyle Dreams.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 65, "pick": "steps", "backing": "strings"}},
+    {"say": "Here is a Hindi film song, picked with the forward roll.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 65, "pick": "steps", "backing": "strings"}},
     {"say": "Later, try it with the reverse roll. It sounds like another song.", "show": {"kind": "chord", "chord": "C"}, "play": {"chords": ["C", "Am", "F", "G"], "pattern": "", "bpm": 65, "pick": "reverse", "backing": "strings"}}
   ],
   "c-major-scale": [

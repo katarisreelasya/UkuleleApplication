@@ -26,11 +26,11 @@ import type { Chord, PickingPattern, Song } from './types'
 
 const VIEWS = [
   { id: 'home', name: 'Home' },
-  { id: 'learn', name: 'Learn' },
-  { id: 'songs', name: 'Songs' },
   { id: 'tuner', name: 'Tuner' },
   { id: 'chords', name: 'Chords' },
+  { id: 'learn', name: 'Learn' },
   { id: 'practice', name: 'Practice' },
+  { id: 'songs', name: 'Songs' },
 ] as const
 
 // Profile opens from the header, and Rewards from there and from Home, so the menu stays short enough for a phone
@@ -179,7 +179,9 @@ export function App() {
         )}
         {view === 'learn' && <Learn key={open} chords={chords} patterns={patterns} start={open} onOpen={(id) => go('learn', id)} onUpload={() => go('songs')} onTune={() => go('tuner')} onChords={() => go('chords')} />}
         {view === 'practice' && (
-          <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)} />
+          <PracticePage chords={chords} patterns={patterns} open={open} onOpen={(id) => go('practice', id)}
+            songs={songs} onAdded={(song) => setSongs((all) => [song, ...all])} onSong={(id) => go('songs', id)}
+          />
         )}
         {view === 'profile' && <Profile start={open} onRewards={() => go('rewards')} onSongs={() => go('songs')} />}
         {view === 'rewards' && <RewardsPage />}

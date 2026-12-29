@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { COURSE_SONGS } from '../learn/course'
 import { DRILLS } from '../practice/exercises'
+import { INDIAN_SONGS, LANGUAGES } from '../practice/indianSongs'
 import { useRewards } from '../rewards/store'
 import type { Song } from '../types'
 import { AddSong } from './AddSong'
@@ -21,6 +22,8 @@ const FILTERS: { id: Filter; name: string; icon: IconName }[] = [
 
 // The tunes of the Practice tab. One line of melody each, so they start out as beginner.
 const TUNES: Entry[] = DRILLS.filter((d) => d.skill === 'tune').map((d) => ({ id: d.id, title: d.title, level: 'beginner' }))
+
+const INDIAN = INDIAN_SONGS.map((s) => ({ ...s, also: `${s.from} ${s.language} indian` }))
 
 interface Props {
   songs: Song[]
@@ -46,6 +49,7 @@ export function SongFinder({ songs, listing, onList, onSong, onTune, onLesson, o
   const uploaded = find(uploads)
   const demos = find(songs.filter(isDemo))
   const tunes = find(TUNES)
+  const indian = find(INDIAN)
   const lessonSongs = find(COURSE_SONGS)
   const narrowed = words.trim() !== '' || filter !== 'all'
   const nothing = filter === 'popular' && !words.trim() ? 'Press the heart on a song to keep it here.' : 'Nothing here matches.'
@@ -102,7 +106,16 @@ export function SongFinder({ songs, listing, onList, onSong, onTune, onLesson, o
             {uploaded.map(songCard)}
           </Group>
           {!narrowed && <AddSong onAdded={(song) => { onChange([song, ...songs]); onSong(song.id) }} />}
-          <Group title="Practice songs" count={demos.length + tunes.length} none={nothing}>
+          {LANGUAGES.map((language) => {
+            const list = indian.filter((s) => s.language === language)
+            if (!list.length && narrowed) return
+            return (
+              <Group key={language} title={`${language} songs`} count={list.length} none={nothing}>
+                {list.map((s) => <Card key={s.id} entry={s} about={`${levelFor(s, songRatings)}, ${s.from}`} onOpen={() => onTune(s.id)} />)}
+              </Group>
+            )
+          })}
+          <Group title="More practice songs" count={demos.length + tunes.length} none={nothing}>
             {tunes.map((t) => <Card key={t.id} entry={t} about={`${levelFor(t, songRatings)}, plays in Practice`} onOpen={() => onTune(t.id)} />)}
             {demos.map(songCard)}
           </Group>

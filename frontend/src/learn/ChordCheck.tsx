@@ -10,11 +10,13 @@ import { findPluck, fromStrum, HEAD, hearPluck, isStrum, judgeString, judgeStrum
 import { listenToRoom, openMicrophone, type Microphone } from './microphone'
 
 const STRINGS = ['G', 'C', 'E', 'A']
-export const TAKES = [
+const TAKES = [
   { name: 'Learn it', about: 'Look at the picture and put your fingers down one by one.' },
   { name: 'Let go, then place it again', about: 'Lift your fingers right off, then form the chord again.' },
   { name: 'From memory', about: 'The fingers are hidden this time. Can you find the chord without them?' },
+  { name: 'Once more from memory', about: 'The same again, so that your fingers remember it.' },
 ]
+const TIMES = ['no times', 'once', 'twice', 'three times', 'four times']
 const PATIENCE = 8 // seconds to wait for a string
 const STRUM_TAIL = 0.45
 
@@ -29,11 +31,13 @@ interface Props {
   /** Finished tasks of the lesson. A chord counts as `check-<name>`. */
   done: string[]
   onDone: (task: string) => void
+  /** How often a chord has to come out right */
+  times?: 3 | 4
 }
 export const checkId = (chord: string) => `check-${chord}`
 
-/** Each chord is played for the microphone until three takes have come out right */
-export function ChordCheck({ names, chords, done, onDone }: Props) {
+/** Each chord is played for the microphone until enough takes have come out right */
+export function ChordCheck({ names, chords, done, onDone, times = 3 }: Props) {
   const [chosen, setChosen] = useState(() => names.find((n) => !done.includes(checkId(n))) ?? names[0])
   const chord = chords.find((c) => c.name === chosen)
   const next = names.find((n) => n !== chosen && !done.includes(checkId(n)))
@@ -41,7 +45,7 @@ export function ChordCheck({ names, chords, done, onDone }: Props) {
     <section aria-label="Chord check" className="space-y-4">
       <TaskCard icon="bars" title="Chord check">
         <p className="mt-1 max-w-prose text-lg text-muted">
-          Strum the chord once, and UkeSync tells you if it is right. If not, it asks for one string at a time to find the one to fix. Get it right three times to finish a chord.
+          Strum the chord once, and UkeSync tells you if it is right. If not, it asks for one string at a time to find the one to fix. Get it right {TIMES[times]} to finish a chord.
         </p>
         {names.length > 1 && (
           <div role="group" aria-label="Chords to check" className="mt-3 flex flex-wrap gap-2">
@@ -55,7 +59,7 @@ export function ChordCheck({ names, chords, done, onDone }: Props) {
       </TaskCard>
       {chord ? (
         <Takes
-          key={chosen} chord={chord} finished={done.includes(checkId(chosen))} onDone={() => onDone(checkId(chosen))}
+          key={chosen} chord={chord} times={times} finished={done.includes(checkId(chosen))} onDone={() => onDone(checkId(chosen))}
           next={chords.find((c) => c.name === next)} onNext={() => next && setChosen(next)}
         />
       ) : <p>Loading…</p>}
@@ -68,6 +72,7 @@ export function ChordCheck({ names, chords, done, onDone }: Props) {
 
 interface TakesProps {
   chord: Chord
+  times: number
   finished: boolean
   onDone: () => void
   /** Another chord still to check */
@@ -75,7 +80,7 @@ interface TakesProps {
   onNext: () => void
 }
 
-function Takes({ chord, finished, onDone, next, onNext }: TakesProps) {
+function Takes({ chord, times, finished, onDone, next, onNext }: TakesProps) {
   const leftHanded = usePlayer((s) => s.leftHanded)
   const [phase, setPhase] = useState<Phase>('ready')
   const [results, setResults] = useState<Result[]>([]) // the four strings, then the strum
@@ -190,18 +195,18 @@ function Takes({ chord, finished, onDone, next, onNext }: TakesProps) {
     if (scoreOf(all) >= PASS) {
       tick(0, true)
       setPassed(passed + 1)
-      if (passed + 1 >= TAKES.length) onDone()
+      if (passed + 1 >= times) onDone()
     } else setFailed(failed + 1)
   }
 
   const listening = phase !== 'ready' && phase !== 'result'
   const score = scoreOf(results)
   const right = phase === 'result' && score >= PASS
-  const complete = passed >= TAKES.length
+  const complete = passed >= times
   // The take on show. A result still belongs to the one just played.
-  const number = Math.min(TAKES.length - 1, right ? passed - 1 : passed)
+  const number = Math.min(times - 1, right ? passed - 1 : passed)
   const { name, about } = TAKES[number]
-  const hidden = number === 2 && phase !== 'result' && !peek && !complete
+  const hidden = number >= 2 && phase !== 'result' && !peek && !complete
   const worst = results.findIndex((r) => r.grade === 'bad')
 
   const title = phase === 'opening' ? 'Allow the microphone'
@@ -214,7 +219,7 @@ function Takes({ chord, finished, onDone, next, onNext }: TakesProps) {
     : phase === 'room' ? 'Hold the chord down and let the room go still.'
     : phase === 'strum' ? 'Brush down across all four strings, and let them ring.'
     : typeof phase === 'number' ? hint || 'Something was off, so let us find the string. Pluck only this one, and keep the chord held down.'
-    : phase === 'result' ? (right ? (worst >= 0 && worst < 4 ? `It counts, but the ${STRINGS[worst]} string still needs work.` : complete ? `You passed ${chord.label} three times.` : 'Let go, shake out your hand, and go again.') : worst >= 0 && worst < 4 ? `Look at the ${STRINGS[worst]} string, shown in red.` : 'Read the notes below, then try again.')
+    : phase === 'result' ? (right ? (worst >= 0 && worst < 4 ? `It counts, but the ${STRINGS[worst]} string still needs work.` : complete ? `You passed ${chord.label} ${TIMES[times]}.` : 'Let go, shake out your hand, and go again.') : worst >= 0 && worst < 4 ? `Look at the ${STRINGS[worst]} string, shown in red.` : 'Read the notes below, then try again.')
     : about
 
   return (
@@ -233,7 +238,7 @@ function Takes({ chord, finished, onDone, next, onNext }: TakesProps) {
 
       <div className="flex min-w-0 flex-col">
         <ol aria-label="Takes" className="mb-4 flex gap-2">
-          {TAKES.map((t, i) => (
+          {TAKES.slice(0, times).map((t, i) => (
             <li key={t.name} className={`flex-1 rounded-xl px-2 py-1.5 text-center text-sm font-semibold ${i < passed || finished && !passed ? 'bg-brand text-white' : i === passed ? 'bg-stage-line' : 'bg-stage-line/40 text-stage-muted'}`}>
               {i < passed || finished && !passed ? '✓ ' : ''}Attempt {i + 1}
             </li>

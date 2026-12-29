@@ -7,6 +7,7 @@ import { nameIn } from './scales'
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 const OPEN = [7, 0, 4, 9]
+const SWARA_NAMES = ['Sa', 'Ri', 'Ri', 'Ga', 'Ga', 'Ma', 'Ma', 'Pa', 'Dha', 'Dha', 'Ni', 'Ni']
 
 /** What to play in one half-beat of an exercise. */
 export interface Step {
@@ -40,13 +41,12 @@ export function toSteps(exercise: Exercise, chords: Chord[], patterns: PickingPa
   if (exercise.kind === 'strings') return []
   if (exercise.kind === 'tune') {
     let label = ''
+    const { sa } = exercise
     return exercise.notes.flatMap((note) => {
-      if (note) label = (exercise.scale && nameIn(exercise.scale, OPEN[note[0]] + note[1])) ?? noteName(...note)
+      if (note) label = sa !== undefined ? SWARA_NAMES[(OPEN[note[0]] + note[1] - sa + 12) % 12] : (exercise.scale && nameIn(exercise.scale, OPEN[note[0]] + note[1])) ?? noteName(...note)
       const played = note ? [{ string: note[0], fret: note[1] }] : []
-      return [
-        { chord: null, label, stroke: null, notes: played },
-        { chord: null, label, stroke: null, notes: [] },
-      ]
+      const step: Step = { chord: null, label, stroke: null, notes: played }
+      return exercise.quick ? [step] : [step, { ...step, notes: [] }]
     })
   }
   return exercise.chords.flatMap((name, bar) => {

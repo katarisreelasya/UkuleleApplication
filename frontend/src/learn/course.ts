@@ -364,13 +364,13 @@ export const COURSES: Course[] = [
             ],
           },
           {
-            id: 'four-chord-stroll', title: 'Song: Four Chord Stroll', kind: 'Practice song', minutes: 8, demo: 'four-chord-stroll',
+            id: 'four-chord-stroll', title: 'Song: Papa Kehte Hain', kind: 'Practice song', minutes: 8, demo: 'four-chord-stroll',
             goal: 'Play your four chords with two kinds of strumming.',
-            about: ['The same four chords as in the last lesson, but now it is a song. It starts calmly, with strums on 1 and 3, and then picks up with four in a bar and a few upstrokes.'],
+            about: ['The same four chords as in the last lesson, but now they are a song: Papa Kehte Hain, from the Hindi film Qayamat Se Qayamat Tak. Our version starts calmly, with strums on 1 and 3, and then picks up with four in a bar and a few upstrokes.'],
             table: { head: ['Bars', 'Chords', 'Strumming'], rows: [['1 to 4', 'C, Am, F, G', '↓ • ↓ •'], ['5 to 8', 'C, Am, F, G', '↓ ↓ ↓ ↓↑']] },
             chords: ['C', 'Am', 'F', 'G'],
             steps: ['Wait for the count of four.', 'Play C, Am, F and G, strumming on 1 and 3.', 'Play them again with four downstrokes, and an upstroke at the end of each bar.', 'Go twice round.'],
-            tasks: songTasks('Four Chord Stroll', { ...strum(70, DOWNS, 'C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'), backing: 'easy', patterns: [...Array(4).fill(ONE_AND_THREE), ...Array(4).fill(strokes('D-D-D-DU'))] }, 2, 'Do not stop, even if a change goes wrong.'),
+            tasks: songTasks('Papa Kehte Hain', { ...strum(70, DOWNS, 'C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'), backing: 'easy', patterns: [...Array(4).fill(ONE_AND_THREE), ...Array(4).fill(strokes('D-D-D-DU'))] }, 2, 'Do not stop, even if a change goes wrong.'),
             tips: ['The last upstroke may ring on open strings while your fingers are already moving.'],
             quiz: [
               { ask: 'How does the song begin?', answers: ['With strums on 1 and 3', 'With eight quick strums', 'With upstrokes only'], right: 0, because: 'Two strums in a bar, so there is plenty of time to change.' },

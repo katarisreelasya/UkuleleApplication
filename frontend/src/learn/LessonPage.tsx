@@ -310,50 +310,64 @@ function Hear({ exercise, chords }: { exercise: Exercise; chords: Chord[] }) {
     return playSteps(() => ({ steps, bpm, meter, swing, backing, click: true, sound: true }), 0, () => {}, { after: steps.length, done: () => setPlaying(false) })
   }, [playing])
   return (
-    <button className="button button-primary mb-3 gap-2 text-base" onClick={() => { audioContext(); setPlaying(!playing) }}>
+    <button type="button" className="button button-primary mb-3 gap-2 text-base" onClick={() => { audioContext(); setPlaying(!playing) }}>
       <Icon name={playing ? 'pause' : 'sound'} className="size-5" />{playing ? 'Stop' : 'Listen'}
     </button>
   )
 }
 
-/** Every question can be tried until it is right. `picks` holds what was pressed for each. */
+/** Choose an answer to every question, then submit them together. Wrong ones can be changed and submitted again. */
 export function Quiz({ questions, chords, done, onDone }: { questions: Question[]; chords: Chord[]; done: boolean; onDone: () => void }) {
-  const [picks, setPicks] = useState<number[][]>(() => questions.map((q) => (done ? [q.right] : [])))
-  function pick(question: number, answer: number) {
-    const updated = picks.map((p, i) => (i === question ? [...p, answer] : p))
-    setPicks(updated)
-    if (updated.every((p, i) => p.includes(questions[i].right))) onDone()
+  const [chosen, setChosen] = useState<(number | undefined)[]>(() => questions.map((q) => (done ? q.right : undefined)))
+  /** The answers as last submitted */
+  const [marked, setMarked] = useState<(number | undefined)[]>(() => (done ? questions.map((q) => q.right) : []))
+  const right = questions.filter((q, i) => marked[i] === q.right).length
+  const passed = right === questions.length
+  const missing = chosen.filter((c) => c === undefined).length
+  // An answer marked wrong has to be changed before it is worth submitting again
+  const changed = questions.every((q, i) => marked[i] === undefined || marked[i] === q.right || chosen[i] !== marked[i])
+  function submit() {
+    setMarked(chosen)
+    if (questions.every((q, i) => chosen[i] === q.right)) onDone()
   }
   return (
-    <section className="panel space-y-6 p-5 sm:p-6">
-      <h3 className="text-2xl font-bold">Quick quiz</h3>
+    <form className="panel space-y-6 p-5 sm:p-6" onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <div>
+        <h3 className="text-2xl font-bold">Quick quiz</h3>
+        <p className="mt-1 text-muted">Choose an answer to each question, then submit.</p>
+      </div>
       {questions.map((q, i) => {
-        const solved = picks[i].includes(q.right)
+        const solved = marked[i] === q.right
+        const wrong = marked[i] !== undefined && !solved && chosen[i] === marked[i]
         return (
           <fieldset key={q.ask}>
-            <legend className="mb-2.5 text-lg font-semibold">{q.ask}</legend>
+            <legend className="mb-2.5 text-lg font-semibold">{i + 1}. {q.ask}</legend>
             {q.hear && <Hear exercise={q.hear} chords={chords} />}
             <div className="flex flex-wrap gap-2">
               {q.answers.map((answer, a) => {
-                const picked = picks[i].includes(a)
+                const mine = chosen[i] === a
                 return (
                   <button
-                    key={answer} disabled={solved || picked} onClick={() => pick(i, a)}
-                    className={`button h-auto min-h-11 py-2 text-base whitespace-normal ${picked ? 'disabled:opacity-100' : ''} ${
-                      picked ? (a === q.right ? 'border-brand bg-brand font-semibold text-white' : 'border-danger text-danger') : ''
-                    }`}
+                    type="button" key={answer} disabled={solved} aria-pressed={mine && !wrong} onClick={() => setChosen(chosen.map((c, k) => (k === i ? a : c)))}
+                    className={`button h-auto min-h-11 py-2 text-base whitespace-normal ${mine ? 'disabled:opacity-100' : ''} ${mine && wrong ? 'border-danger text-danger' : ''}`}
                   >
-                    {picked && (a === q.right ? '✓ ' : '✗ ')}{answer}
+                    {mine && (solved ? '✓ ' : wrong ? '✗ ' : '')}{answer}
                   </button>
                 )
               })}
             </div>
-            <p aria-live="polite" className="mt-2 min-h-6 text-muted">
-              {solved ? q.because : picks[i].length > 0 && 'Not quite. Try another.'}
-            </p>
+            <p aria-live="polite" className="mt-2 min-h-6 text-muted">{solved ? q.because : wrong && 'Not quite. Choose another answer.'}</p>
           </fieldset>
         )
       })}
-    </section>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5">
+        {!passed && <button className="button button-primary h-13 gap-2.5 px-8 text-base" disabled={missing > 0 || !changed}><Icon name="check" className="size-5" />{marked.length ? 'Submit again' : 'Submit answers'}</button>}
+        <p role="status" className="text-lg">
+          {passed ? <strong>✓ All {questions.length} right. Well done!</strong>
+            : marked.length && !changed ? `${right} of ${questions.length} right. Change the ones marked ✗.`
+            : missing ? `${missing} ${missing === 1 ? 'question' : 'questions'} left to answer` : 'Ready to submit'}
+        </p>
+      </div>
+    </form>
   )
 }

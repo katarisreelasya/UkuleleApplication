@@ -12,6 +12,7 @@ import type { Chord, PickingPattern } from '../types'
 import type { Task } from './course'
 import { pitchName } from './hear'
 import { barSeconds, METERS } from './meter'
+import { TuneTab } from './Practice'
 import { isRest, pickOf, toDue, toSteps } from './steps'
 import { judgeJam, judgePicking, judgeStrumming, type JamVerdict, type Take, type Verdict } from './rhythm'
 import { nameIn, SCALES, type ScaleId } from './scales'
@@ -126,7 +127,7 @@ export function Listen({ task: { exercise, rounds }, chords, patterns, onDone }:
     : phase === 'room' ? 'Let the room and your strings go still.'
     : phase === 'playing' ? (headphones ? 'Follow the beat in your headphones.' : 'The clicks stop after the count-in, so follow the lights.')
     : phase === 'result' ? (jamming ? 'Any melody is right here. This is only about how it was played.' : verdict!.advice)
-    : `${exercise.kind === 'jam' ? 'Make up a melody' : 'Play the pattern'} for ${Math.round(seconds)} seconds. UkeSync counts you in, then listens.`
+    : `${exercise.kind === 'jam' ? 'Make up a melody' : exercise.kind === 'tune' ? 'Play the tab' : 'Play the pattern'} for ${Math.round(seconds)} seconds. UkeSync counts you in, then listens.`
 
   return (
     <section aria-label="Play it for UkeSync" className="stage overflow-hidden p-4 sm:p-6">
@@ -154,6 +155,7 @@ export function Listen({ task: { exercise, rounds }, chords, patterns, onDone }:
           </div>
           {problem && <p role="alert" className="rounded-2xl bg-alert px-4 py-2.5 text-white">{problem}</p>}
           {exercise.kind === 'strum' && <StrumPattern pattern={isRest(step.chord) ? strumming.map(() => '-') : strumming} slot={slot} counts={counts} />}
+          {exercise.kind === 'tune' && <TuneTab notes={exercise.notes} perLine={slots === 6 ? 6 : 8} beat={playing ? (exercise.quick ? index : index >> 1) : -1} />}
           {picking && <><PickPattern slots={picking.slots} slot={slot} thumb={'thumb' in picking} /><PickingKey thumb={'thumb' in picking} /></>}
         </div>
       </div>

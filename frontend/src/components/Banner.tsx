@@ -1,15 +1,19 @@
 import { Icon, type IconName } from './Icon'
+import { Scene, type SceneId } from './Scenes'
 
 /** The ukulele at the right end of a banner, fading into it */
 export const BannerPhoto = () => (
   <img src="/pictures/hero.webp" alt="" className="absolute inset-y-0 right-0 h-full w-3/5 [mask-image:linear-gradient(to_right,transparent,#000_30%)] object-cover object-[70%_50%] max-sm:w-full max-sm:opacity-35 lg:w-1/2" />
 )
 
-/** The top of a page: what it is, with a ukulele leaning in */
-export function Banner({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+/** Each page has colours to go with its picture */
+const SHADES: Record<SceneId, string> = { home: '#3b2a86', songs: '#4a1a78', tuner: '#0d2f5c', chords: '#182260', practice: '#4d1b58' }
+
+/** The top of a page: what it is, and a picture of its own */
+export function Banner({ icon, title, children }: { icon: SceneId; title: string; children: React.ReactNode }) {
   return (
-    <section className="glow relative mb-6 flex items-center gap-4 overflow-hidden rounded-3xl border border-stage-line p-4 text-white sm:min-h-44 sm:gap-7 sm:px-8">
-      <BannerPhoto />
+    <section style={{ background: `linear-gradient(100deg, #12163f, ${SHADES[icon]} 60%)` }} className="relative mb-6 flex items-center gap-4 overflow-hidden rounded-3xl border border-stage-line p-4 text-white sm:min-h-44 sm:gap-7 sm:px-8">
+      <Scene of={icon} />
       <span className="tile relative grid size-16 shrink-0 place-items-center rounded-2xl sm:size-24"><Icon name={icon} className="size-9 sm:size-14" /></span>
       <div className="relative min-w-0 sm:max-w-[50%]">
         <h2 className="text-3xl font-bold sm:text-5xl">{title}</h2>

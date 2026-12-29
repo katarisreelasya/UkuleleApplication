@@ -42,6 +42,8 @@ interface Props {
   onPlayed?: (seconds: number) => void
   /** Told each time the whole exercise has gone round once */
   onRound?: () => void
+  /** Told which bar is playing, counted on through every round, or -1 */
+  onBar?: (bar: number) => void
   /** Stop by itself after this many rounds, as a song does */
   rounds?: number
   /** Start without UkeSync's own ukulele, so that the player is on their own */
@@ -76,7 +78,7 @@ function OpenStrings() {
   )
 }
 
-function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, solo = false }: Props) {
+function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, onBar, rounds, solo = false }: Props) {
   const { meter = '4/4', swing } = exercise
   const { slots, counts, beats } = METERS[meter]
   const leftHanded = usePlayer((s) => s.leftHanded)
@@ -85,7 +87,7 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
   const [sound, setSound] = useState(!solo)
   const [band, setBand] = useState(true)
   const steps = useMemo(() => toSteps(exercise, chords, patterns), [exercise, chords, patterns])
-  const { position, start, stop } = usePracticeLoop({ steps, bpm, meter, swing, backing: band ? exercise.backing : undefined, click, sound }, rounds, () => onRound?.())
+  const { position, start, stop } = usePracticeLoop({ steps, bpm, meter, swing, backing: band ? exercise.backing : undefined, sa: exercise.kind === 'tune' ? exercise.sa : undefined, click, sound }, rounds, () => onRound?.())
   const counted = useRef(-1)
   useEffect(() => {
     if (position === null || position < 0) counted.current = -1
@@ -96,6 +98,8 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
       counted.current = position
     }
   }, [position])
+  const barNow = position === null || position < 0 ? -1 : Math.floor(position / slots)
+  useEffect(() => onBar?.(barNow), [barNow])
   if (!steps.length) return <p>Loading…</p>
 
   const index = position === null || position < 0 ? 0 : position % steps.length
@@ -162,7 +166,7 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
           {isRest(step.chord) && <p className="text-lg">Lift your fingers, then put the chord back for the next bar.</p>}
           {pattern && <><PickPattern slots={pattern.slots} slot={slot} thumb={'thumb' in pattern} /><PickingKey thumb={'thumb' in pattern} /></>}
           {scale && <p className="text-lg">The band plays the chords. You make up the melody from the {scale.name}. Press a note below to hear it.</p>}
-          {exercise.kind === 'tune' && <TuneTab notes={exercise.notes} beat={playing ? index >> 1 : -1} />}
+          {exercise.kind === 'tune' && <TuneTab notes={exercise.notes} perLine={slots === 6 ? 6 : 8} beat={playing ? (exercise.quick ? index : index >> 1) : -1} />}
         </div>
       </div>
 
@@ -184,19 +188,19 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, rounds, s
 }
 
 /** One line of tab at a time. It follows the music, and can be leafed through while stopped. */
-function TuneTab({ notes, beat }: { notes: ([number, number] | null)[]; beat: number }) {
+export function TuneTab({ notes, beat, perLine }: { notes: ([number, number] | null)[]; beat: number; perLine: number }) {
   const [chosen, setChosen] = useState(0)
-  const count = Math.ceil(notes.length / 8)
+  const count = Math.ceil(notes.length / perLine)
   const playing = beat >= 0
-  const shown = playing ? Math.floor(beat / 8) : chosen
-  const line = notes.slice(shown * 8, shown * 8 + 8)
+  const shown = playing ? Math.floor(beat / perLine) : chosen
+  const line = notes.slice(shown * perLine, (shown + 1) * perLine)
   const spoken = line.map((n) => (n ? `${noteName(...n)}, ${['G', 'C', 'E', 'A'][n[0]]} string fret ${n[1]}` : 'hold')).join('; ')
   return (
     <div className="max-w-lg space-y-3">
       <motion.div
         key={shown} role="img" aria-label={`Tab, line ${shown + 1} of ${count}: ${spoken}`}
         initial={{ opacity: 0.2 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}
-        className="grid grid-cols-[1.5rem_repeat(8,minmax(0,1fr))]"
+        className="grid" style={{ gridTemplateColumns: `1.5rem repeat(${perLine}, minmax(0, 1fr))` }}
       >
         {[3, 2, 1, 0].map((string) => (
           <div key={string} className="contents">
@@ -209,7 +213,7 @@ function TuneTab({ notes, beat }: { notes: ([number, number] | null)[]; beat: nu
                 {note?.[0] === string && (
                   <span
                     className={`relative grid size-9 place-items-center rounded-full text-lg font-bold ${
-                      shown * 8 + i === beat ? 'bg-accent text-ink' : 'bg-stage text-stage-text'
+                      shown * perLine + i === beat ? 'bg-accent text-ink' : 'bg-stage text-stage-text'
                     }`}
                   >
                     {note[1]}
@@ -221,10 +225,10 @@ function TuneTab({ notes, beat }: { notes: ([number, number] | null)[]; beat: nu
         ))}
       </motion.div>
       {count > 1 && (
-        <div role="group" aria-label="Lines of the tune" className="flex gap-2 pl-6">
+        <div role="group" aria-label="Lines of the tune" className="flex flex-wrap gap-2 pl-6">
           {Array.from({ length: count }, (_, i) => (
             <button key={i} className="button" aria-pressed={i === shown} disabled={playing && i !== shown} onClick={() => setChosen(i)}>
-              Line {i + 1}
+              {count > 4 ? <><span className="sr-only">Line </span>{i + 1}</> : `Line ${i + 1}`}
             </button>
           ))}
         </div>

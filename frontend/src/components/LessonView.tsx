@@ -9,6 +9,7 @@ import { Icon } from './Icon'
 import { StrumPattern } from './Patterns'
 import { Player } from './Player'
 import { RenameSong } from './RenameSong'
+import { SongWords } from './SongWords'
 import { SongHeart, SongStars } from './SongMarks'
 import { isDemo } from './songSearch'
 import { SoundHole } from './SoundHole'
@@ -116,6 +117,8 @@ export function LessonView({ songId, chords, onSongChange, onAdd }: Props) {
           />
         </header>
       </Player>
+
+      <SongWords key={`words-${songId}`} id={songId} title={lesson.title} />
 
       <section aria-label="What to play" className="stage space-y-4 p-3 sm:p-4">
         <Stage lesson={lesson} choice={
