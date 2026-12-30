@@ -1,8 +1,8 @@
 import { useId } from 'react'
 
 const SKIES = [
-  ['#5b4bc4', '#c77bd0', '#ffb09c'], ['#3b3fa6', '#8f6be0', '#f59ac0'], ['#2f5bb7', '#7fa4ee', '#ffc9a8'],
-  ['#48288f', '#b257c9', '#ff9d86'], ['#24408f', '#6d7fe6', '#e7a6e6'],
+  ['#6d1550', '#e2495c', '#ffb35c'], ['#8a1548', '#f0703a', '#ffd27a'], ['#0b4a55', '#1f9c97', '#ffd98a'],
+  ['#3a1660', '#c2307a', '#ff9f5a'], ['#7a2a12', '#e8802c', '#ffe08a'],
 ]
 const LEAVES = [[-30, 4], [-26, -12], [-12, -20], [6, -21], [22, -13], [29, 2], [18, 12], [-18, 13]]
 
@@ -24,8 +24,8 @@ export function Cover({ id: song, className = '' }: { id: string; className?: st
       </defs>
       <path d="M0 0H160V160H0Z" fill={`url(#${id})`} />
       <circle cx={46 + pick(4, 60)} cy={96} r={17} fill="#fff1d6" opacity={0.75} />
-      <path d="M0 116Q34 98 74 112T160 104V160H0Z" fill="#5a3b8c" opacity={0.6} />
-      <g fill="#1c1444">
+      <path d="M0 116Q34 98 74 112T160 104V160H0Z" fill="#7a1f4a" opacity={0.6} />
+      <g fill="#35092b">
         {palms.map((p) => (
           <g key={p.x} transform={`translate(${p.x} ${p.y}) scale(${p.size})`}>
             <path d="M-2 0Q4 40 0 110H6Q8 40 2 0Z" />

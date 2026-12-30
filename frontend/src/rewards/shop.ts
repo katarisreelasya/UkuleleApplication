@@ -12,7 +12,7 @@ export interface Item {
 }
 
 export const ITEMS: Item[] = [
-  { id: 'slate', slot: 'finish', name: 'Slate', price: 0 },
+  { id: 'slate', slot: 'finish', name: 'Mahogany', price: 0 },
   { id: 'koa', slot: 'finish', name: 'Koa wood', price: 60 },
   { id: 'rose', slot: 'finish', name: 'Rose', price: 100 },
   { id: 'ocean', slot: 'finish', name: 'Ocean', price: 150 },
@@ -38,7 +38,7 @@ export const DEFAULTS: Using = { finish: 'slate', sound: 'classic', outfit: 'pla
 export const FINISHES: Record<string, React.CSSProperties> = Object.fromEntries(
   Object.entries({
     //      board      grain      frets      nut        head       shine
-    slate: ['#1b2549', '#2b3768', '#6f8fe4', '#dfbfe2', '#4a4fae', '#9db4ff'],
+    slate: ['#3d1722', '#5a2831', '#e0b45c', '#fff0d0', '#8a3a26', '#ffb84d'],
     koa: ['#5b3620', '#7d5133', '#d8b98a', '#f4e6cc', '#9a5b30', '#d08f55'],
     rose: ['#6b3d60', '#87557b', '#e2cad8', '#fbeef5', '#a2688f', '#e2b6d2'],
     ocean: ['#145263', '#22707f', '#9fd8dc', '#eafafa', '#1f7f8f', '#7fd0d4'],

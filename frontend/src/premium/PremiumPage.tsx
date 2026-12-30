@@ -84,6 +84,7 @@ function Reference() {
   const [number, setNumber] = useState('')
   const problem = usePremium((s) => s.problem)
   const [sending, setSending] = useState(false)
+  const [sample, setSample] = useState(false)
   async function send(e: React.FormEvent) {
     e.preventDefault()
     setSending(true)
@@ -93,7 +94,10 @@ function Reference() {
   return (
     <form className="space-y-3" onSubmit={send}>
       {problem && <p role="alert" className="rounded-2xl bg-alert px-4 py-2 text-white">{problem}</p>}
-      <p className="text-muted">Your UPI app shows a 12-digit number for the payment, called UTR, UPI Ref No. or UPI transaction ID.</p>
+      <p className="text-muted">Your UPI app shows a 12-digit number for the payment, called UTR, UPI Ref No. or UPI transaction ID.{' '}
+        <button type="button" className="min-h-10 cursor-pointer font-semibold text-accent underline" aria-expanded={sample} aria-controls="sample" onClick={() => setSample(!sample)}>{sample ? 'Hide the sample' : 'See a sample'}</button>
+      </p>
+      {sample && <Sample />}
       <label className="block font-semibold">
         12-digit payment number
         <input
@@ -103,5 +107,27 @@ function Reference() {
       </label>
       <button className="button button-primary h-12 px-6 text-base" disabled={number.length !== 12 || sending}>I have paid</button>
     </form>
+  )
+}
+
+/** Where a UPI app shows the number. No app in particular: they all look a little different. */
+function Sample() {
+  return (
+    <figure id="sample" className="max-w-sm rounded-2xl border border-line bg-stage p-4">
+      <figcaption className="mb-3 text-sm text-muted">A sample. Open the payment in your UPI app’s history to see yours.</figcaption>
+      <p className="flex items-center gap-2 font-semibold"><Icon name="check" className="size-5 text-accent" />₹{PRICE} paid to UkeSync</p>
+      <dl className="mt-3 space-y-2">
+        <div className="rounded-xl border-2 border-accent p-3">
+          <dt className="text-sm text-muted">UTR / UPI Ref No. / UPI transaction ID</dt>
+          <dd className="text-lg font-bold tracking-wider tabular-nums">123456789012</dd>
+          <dd className="text-sm font-semibold text-accent">Type this one: 12 digits, no letters</dd>
+        </div>
+        <div className="p-3">
+          <dt className="text-sm text-muted">The app’s own transaction ID</dt>
+          <dd className="tracking-wider">T26AB12CD34EF</dd>
+          <dd className="text-sm text-muted">Not this one: it has letters in it</dd>
+        </div>
+      </dl>
+    </figure>
   )
 }

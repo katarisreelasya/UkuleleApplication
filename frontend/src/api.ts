@@ -33,10 +33,10 @@ const send = (method: string, body: unknown): RequestInit => ({
 })
 
 export const api = {
-  session: () => request<{ user: Person | null; google_client_id: string | null; fresh: boolean }>('/session'),
-  signUp: (account: { phone: string; password: string; name: string }) => request<Person>('/accounts', send('POST', account)),
-  signIn: (account: { phone: string; password: string }) => request<Person>('/session', send('POST', account)),
-  signInWithGoogle: (credential: string) => request<Person>('/session/google', send('POST', { credential })),
+  session: () => request<{ user: Person | null; fresh: boolean; old: boolean }>('/session'),
+  /** For accounts from before Firebase. `who` is a phone number or an email address. */
+  signIn: (account: { who: string; password: string }) => request<Person>('/session', send('POST', account)),
+  signInWithFirebase: (token: string) => request<Person>('/session/firebase', send('POST', { token })),
   signOut: () => request<void>('/session', { method: 'DELETE' }),
   /** Streak, coins and the rest, kept by UkeSync so that every browser shows the same */
   progress: () => request<object>('/progress'),

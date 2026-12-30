@@ -7,12 +7,12 @@ export const BannerPhoto = () => (
 )
 
 /** Each page has colours to go with its picture */
-const SHADES: Record<SceneId, string> = { home: '#3b2a86', songs: '#4a1a78', tuner: '#0d2f5c', chords: '#182260', practice: '#4d1b58' }
+const SHADES: Record<SceneId, string> = { home: '#6d1550', songs: '#6d1550', tuner: '#0b4a55', chords: '#6d1243', practice: '#6a1a45' }
 
 /** The top of a page: what it is, and a picture of its own */
 export function Banner({ icon, title, children }: { icon: SceneId; title: string; children: React.ReactNode }) {
   return (
-    <section style={{ background: `linear-gradient(100deg, #12163f, ${SHADES[icon]} 60%)` }} className="relative mb-6 flex items-center gap-4 overflow-hidden rounded-3xl border border-stage-line p-4 text-white sm:min-h-44 sm:gap-7 sm:px-8">
+    <section style={{ background: `linear-gradient(100deg, #3a1030, ${SHADES[icon]} 60%)` }} className="relative mb-6 flex items-center gap-4 overflow-hidden rounded-3xl border border-stage-line p-4 text-white sm:min-h-44 sm:gap-7 sm:px-8">
       <Scene of={icon} />
       <span className="tile relative grid size-16 shrink-0 place-items-center rounded-2xl sm:size-24"><Icon name={icon} className="size-9 sm:size-14" /></span>
       <div className="relative min-w-0 sm:max-w-[50%]">
@@ -45,7 +45,7 @@ export function TaskCard({ icon, title, children }: { icon: IconName; title: str
     <div className="glow relative overflow-hidden rounded-3xl border border-stage-line p-5 sm:p-6">
       <UkuleleOutline className="absolute top-1/2 right-6 w-32 -translate-y-1/2 text-accent/80 max-xl:hidden" />
       <div className="flex gap-5 xl:pr-40">
-        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#7a3fe4] to-[#9355f2] text-white max-sm:hidden"><Icon name={icon} className="size-9" /></span>
+        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#b8175f] to-[#c2410c] text-white max-sm:hidden"><Icon name={icon} className="size-9" /></span>
         <div className="min-w-0 flex-1">
           <h3 className="text-2xl font-bold">{title}</h3>
           {children}

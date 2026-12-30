@@ -5,7 +5,7 @@ import { usePlayer } from '../store'
 import type { Stroke } from '../types'
 import { PARTS, type HoldFocus, type PartId } from './demos'
 
-const INK = '#0a0f2a'
+const INK = '#1f0b1b'
 const SKIN = '#dfa27c'
 const BODY = 'M0-92C40-92 62-74 62-46C62-22 50-14 50 0C50 16 84 28 84 74C84 116 48 136 0 136C-48 136-84 116-84 74C-84 28-50 16-50 0C-50-14-62-22-62-46C-62-74-40-92 0-92Z'
 
@@ -41,7 +41,7 @@ export function PartsPicture({ part, named, onPin }: PartsProps) {
 
       {/* The pegs sit behind the headstock */}
       {[[72, 1], [124, 1], [72, -1], [124, -1]].map(([x, side]) => (
-        <g key={`${x} ${side}`} fill={paint('pegs', '#ecd0f7')} stroke={INK} strokeWidth={3}>
+        <g key={`${x} ${side}`} fill={paint('pegs', '#ffd98a')} stroke={INK} strokeWidth={3}>
           <rect x={x - 5} y={side > 0 ? 238 : 122} width={10} height={40} />
           <ellipse cx={x} cy={200 + side * 92} rx={19} ry={15} />
         </g>
@@ -121,9 +121,9 @@ export function HoldPicture({ focus, wrong = false, tick, cross }: { focus?: Hol
   return (
     <svg viewBox="0 0 500 420" className="mx-auto block w-full max-w-md" role="img" aria-label={wrong ? 'Leaning over, with the neck of the ukulele dropping' : 'Sitting straight, with the ukulele held against the chest'}>
       <g transform={leftHanded ? 'translate(500 0) scale(-1 1)' : undefined} strokeLinecap="round" strokeLinejoin="round">
-        <rect x={150} y={352} width={200} height={26} rx={13} fill="#5a4b9c" />
-        <path d="M222 338L176 366V420M278 338L324 366V420" fill="none" stroke="#34449a" strokeWidth={46} />
-        <path d={`M${190 + lean} ${shoulder - 14}Q${250 + lean} ${shoulder - 30} ${310 + lean} ${shoulder - 14}Q332 ${shoulder} 324 ${shoulder + 30}L304 350H196L176 ${shoulder + 30}Q168 ${shoulder} ${190 + lean} ${shoulder - 14}Z`} fill="#8a50ea" />
+        <rect x={150} y={352} width={200} height={26} rx={13} fill="#8a3560" />
+        <path d="M222 338L176 366V420M278 338L324 366V420" fill="none" stroke="#7a1548" strokeWidth={46} />
+        <path d={`M${190 + lean} ${shoulder - 14}Q${250 + lean} ${shoulder - 30} ${310 + lean} ${shoulder - 14}Q332 ${shoulder} 324 ${shoulder + 30}L304 350H196L176 ${shoulder + 30}Q168 ${shoulder} ${190 + lean} ${shoulder - 14}Z`} fill="#c2185b" />
         <path d={`M${250 + lean} ${shoulder - 14}V${shoulder - 46}`} stroke={SKIN} strokeWidth={32} />
         <g transform={`translate(${250 + lean * 1.6} ${98 + slump * 14}) rotate(${slump * 16})`}>
           <circle r={46} fill={SKIN} />
@@ -131,7 +131,7 @@ export function HoldPicture({ focus, wrong = false, tick, cross }: { focus?: Hol
           <circle cx={-15} cy={6} r={4} fill={INK} /><circle cx={17} cy={6} r={4} fill={INK} />
           <path d={slump > 0.5 ? 'M-12 28Q2 18 15 28' : 'M-13 20Q2 34 17 20'} fill="none" stroke={INK} strokeWidth={4} />
         </g>
-        <path d={`M322 ${shoulder + 14}L398 ${300 + slump * 14}`} stroke="#7440cf" strokeWidth={36} />
+        <path d={`M322 ${shoulder + 14}L398 ${300 + slump * 14}`} stroke="#c2185b" strokeWidth={36} />
         <path d={`M398 ${300 + slump * 14}L${hand[0]} ${hand[1] + 6}`} stroke={SKIN} strokeWidth={24} />
         <circle cx={hand[0]} cy={hand[1] + 4} r={17} fill={SKIN} />
 
@@ -148,7 +148,7 @@ export function HoldPicture({ focus, wrong = false, tick, cross }: { focus?: Hol
           const [from, to] = [along(152 + d, 13), along(150 + d, -2)]
           return <path key={d} d={`M${from}L${to}`} stroke={SKIN} strokeWidth={9} />
         })}
-        <path d={`M178 ${shoulder + 14}L112 ${290 + slump * 8}`} stroke="#7440cf" strokeWidth={36} />
+        <path d={`M178 ${shoulder + 14}L112 ${290 + slump * 8}`} stroke="#c2185b" strokeWidth={36} />
         <path d={`M112 ${290 + slump * 8}L${strummer}`} stroke={SKIN} strokeWidth={26} />
         <circle cx={strummer[0]} cy={strummer[1]} r={18} fill={SKIN} />
         {focus && spots[focus].map(([x, y, r]) => (

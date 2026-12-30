@@ -103,6 +103,8 @@ export interface PremiumState {
 export interface Person {
   id: number
   name: string
-  /** Their phone number or email address */
+  /** Their email address, or the phone number of an old account */
   signed_in_with: string
+  /** It still has a password of its own, from before Firebase */
+  old: boolean
 }

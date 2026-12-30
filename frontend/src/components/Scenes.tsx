@@ -13,17 +13,17 @@ function Evening() {
   return (
     <>
       <defs>
-        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#4a2f9e" /><stop offset=".45" stopColor="#c0589f" /><stop offset=".75" stopColor="#ff9a6b" /></linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d9718f" /><stop offset="1" stopColor="#3d2a80" /></linearGradient>
+        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#6d1550" /><stop offset=".45" stopColor="#d2405a" /><stop offset=".75" stopColor="#ffa94f" /></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e8704a" /><stop offset="1" stopColor="#4a1040" /></linearGradient>
         <radialGradient id="sun"><stop stopColor="#fff3cf" /><stop offset=".4" stopColor="#ffd98a" /><stop offset="1" stopColor="#ffb06b" stopOpacity="0" /></radialGradient>
       </defs>
       <path d="M0 0H640V200H0Z" fill="url(#dusk)" />
       <circle cx={370} cy={122} r={92} fill="url(#sun)" /><circle cx={370} cy={122} r={27} fill="#fff1c9" />
-      <path d="M60 136Q150 92 235 124T420 116T640 98V150H60Z" fill="#7a3f95" opacity={0.65} />
+      <path d="M60 136Q150 92 235 124T420 116T640 98V150H60Z" fill="#8a2a55" opacity={0.65} />
       <path d="M0 138H640V200H0Z" fill="url(#sea)" />
       <path d="M322 148H418M334 157H404M346 166H394M356 175H384" stroke="#ffe0a3" strokeWidth={3} strokeLinecap="round" opacity={0.75} />
-      <g fill="none" stroke="#3a1f5e" strokeWidth={2.500} strokeLinecap="round"><path d="M236 50q8-8 14 0q6-8 14 0M280 34q6-6 11 0q5-6 11 0" /></g>
-      <g fill="#1d1040">
+      <g fill="none" stroke="#3f0f35" strokeWidth={2.500} strokeLinecap="round"><path d="M236 50q8-8 14 0q6-8 14 0M280 34q6-6 11 0q5-6 11 0" /></g>
+      <g fill="#35092b">
         <path d="M410 200Q520 156 640 170V200Z" />
         {[[556, 38, 1.15], [612, 74, 0.8]].map(([x, y, size]) => (
           <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
@@ -59,7 +59,7 @@ function Tabla() {
   return (
     <>
       <defs>
-        <linearGradient id="fest" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#5b1f8a" /><stop offset=".6" stopColor="#a52c86" /><stop offset="1" stopColor="#e0673f" /></linearGradient>
+        <linearGradient id="fest" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#6d1550" /><stop offset=".6" stopColor="#b8245f" /><stop offset="1" stopColor="#e0673f" /></linearGradient>
         <linearGradient id="sheesham"><stop stopColor="#4f2414" /><stop offset=".35" stopColor="#b0643a" /><stop offset=".6" stopColor="#8a4826" /><stop offset="1" stopColor="#3a180e" /></linearGradient>
         <linearGradient id="copper"><stop stopColor="#6d3a24" /><stop offset=".3" stopColor="#ffd2a6" /><stop offset=".5" stopColor="#d98a55" /><stop offset="1" stopColor="#5b2a1c" /></linearGradient>
       </defs>
@@ -69,7 +69,7 @@ function Tabla() {
         {Array.from({ length: 16 }, (_, i) => <path key={i} d="M0-60Q17-92 0-126Q-17-92 0-60M0-126V-138" transform={`translate(470 104) rotate(${i * 22.5})`} />)}
         <circle cx={470} cy={104} r={56} /><circle cx={470} cy={104} r={148} strokeDasharray="2 9" strokeWidth={5} strokeLinecap="round" />
       </g>
-      <ellipse cx={476} cy={186} rx={170} ry={13} fill="#2a0c3c" opacity={0.55} />
+      <ellipse cx={476} cy={186} rx={170} ry={13} fill="#2a0c22" opacity={0.55} />
       <path d="M326 82C312 124 338 180 392 184C446 180 472 124 458 82Z" fill="url(#copper)" />
       <path d={straps(328, 456, 82, 158, 0.72, 7)} fill="none" stroke="#f7e6c8" strokeWidth={3} strokeLinejoin="round" />
       {drum(392, 80, 68, 23, 13)}
@@ -88,13 +88,13 @@ function Head() {
   return (
     <>
       <defs>
-        <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#0c3a6b" /><stop offset="1" stopColor="#12808a" /></linearGradient>
+        <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#0b4a55" /><stop offset="1" stopColor="#0f8f80" /></linearGradient>
         <linearGradient id="head" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e2a873" /><stop offset=".5" stopColor="#b8733f" /><stop offset="1" stopColor="#824524" /></linearGradient>
         <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff" /><stop offset=".5" stopColor="#b7c6d8" /><stop offset="1" stopColor="#6c7f97" /></linearGradient>
       </defs>
       <path d="M0 0H640V200H0Z" fill="url(#deep)" />
       <g fill="none" strokeLinecap="round" strokeWidth={3}>
-        <path d={wave(64, 96)} stroke="#7ff0dc" opacity={0.75} /><path d={wave(40, 96)} stroke="#7fc4ff" opacity={0.5} /><path d={wave(94, 96)} stroke="#c7fff2" opacity={0.2} />
+        <path d={wave(64, 96)} stroke="#7ff0dc" opacity={0.75} /><path d={wave(40, 96)} stroke="#9fe8d8" opacity={0.5} /><path d={wave(94, 96)} stroke="#c7fff2" opacity={0.2} />
       </g>
       <g transform="translate(468 100) rotate(68)">
         <path d="M-25 60H25V220H-25Z" fill="#33202a" /><path d="M-25 92H25M-25 128H25M-25 168H25" stroke="#e5cfa8" strokeWidth={3} />
@@ -114,13 +114,13 @@ function Head() {
 
 /** Chords: a neck going off into the distance, with fingers glowing on it */
 function Neck() {
-  const dots: [number, number, string, string][] = [[262, 142, 'var(--color-index)', '1'], [340, 108, 'var(--color-middle)', '2'], [406, 84, 'var(--color-ring)', '3'], [398, 132, 'var(--color-mauve)', '4']]
+  const dots: [number, number, string, string][] = [[262, 142, 'var(--color-index)', '1'], [340, 108, 'var(--color-middle)', '2'], [406, 84, 'var(--color-ring)', '3'], [398, 132, 'var(--color-little)', '4']]
   return (
     <>
       <defs>
-        <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#17215e" /><stop offset="1" stopColor="#4b35b8" /></linearGradient>
+        <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#6d1243" /><stop offset="1" stopColor="#c2410c" /></linearGradient>
         <linearGradient id="rosewood" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#5b3030" /><stop offset="1" stopColor="#24131f" /></linearGradient>
-        <radialGradient id="lamp"><stop stopColor="#8f7bff" stopOpacity=".8" /><stop offset="1" stopColor="#8f7bff" stopOpacity="0" /></radialGradient>
+        <radialGradient id="lamp"><stop stopColor="#ffb84d" stopOpacity=".7" /><stop offset="1" stopColor="#ffb84d" stopOpacity="0" /></radialGradient>
       </defs>
       <path d="M0 0H640V200H0Z" fill="url(#ink)" /><ellipse cx={350} cy={110} rx={260} ry={130} fill="url(#lamp)" />
       <path d="M70 232L70 142L640 4V84Z" fill="#c98d5b" /><path d="M70 224L70 148L640 10V78Z" fill="url(#rosewood)" />
@@ -128,9 +128,9 @@ function Neck() {
       <g fill="#f4ecff" opacity={0.8}><circle cx={468} cy={86} r={5} /><circle cx={577} cy={59} r={4} /></g>
       <g stroke="#fff" strokeWidth={2}><path d="M70 162L640 20M70 179L640 36M70 196L640 52M70 212L640 68" /></g>
       {dots.map(([x, y, colour, finger]) => (
-        <g key={finger}><circle cx={x} cy={y} r={25} fill={colour} opacity={0.3} /><circle cx={x} cy={y} r={16} fill={colour} stroke="#fff" strokeWidth={2.500} /><text x={x} y={y} dy=".36em" textAnchor="middle" fontSize={18} fontWeight={750} fill="var(--color-ink)">{finger}</text></g>
+        <g key={finger}><circle cx={x} cy={y} r={25} fill={colour} opacity={0.3} /><circle cx={x} cy={y} r={16} fill={colour} stroke="#fff" strokeWidth={2.500} /><text x={x} y={y} dy=".36em" textAnchor="middle" fontSize={18} fontWeight={750} fill={finger === '4' ? '#fff' : 'var(--color-ink)'}>{finger}</text></g>
       ))}
-      <Notes at={[[200, 66, 0.8], [292, 48, 0.6]]} colour="#cdbcff" />
+      <Notes at={[[200, 66, 0.8], [292, 48, 0.6]]} colour="#ffe0a8" />
     </>
   )
 }
@@ -140,7 +140,7 @@ function Beat() {
   return (
     <>
       <defs>
-        <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#5a1f63" /><stop offset=".6" stopColor="#a8374f" /><stop offset="1" stopColor="#ee8a3c" /></linearGradient>
+        <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#6a1a45" /><stop offset=".6" stopColor="#a8374f" /><stop offset="1" stopColor="#ee8a3c" /></linearGradient>
         <linearGradient id="walnut"><stop stopColor="#5a2b18" /><stop offset=".4" stopColor="#bd7440" /><stop offset="1" stopColor="#4a2012" /></linearGradient>
         <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0b8" /><stop offset=".5" stopColor="#e3ad45" /><stop offset="1" stopColor="#94621a" /></linearGradient>
       </defs>

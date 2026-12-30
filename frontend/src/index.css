@@ -3,36 +3,37 @@
 @theme {
   --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
 
-  /* Night sky, violet and lavender. Ink is for writing on the light colours, snow for writing on the dark ones. */
-  --color-navy: #0b1030;
-  --color-mauve: #c58cf0;
-  --color-blush: #ecc9f2;
-  --color-sky: #86a5f5;
-  --color-brand: #8a50ea;
-  --color-ink: #0b0f2b;
-  --color-snow: #f4f2ff;
+  /* A warm evening: aubergine and maroon, with marigold, rani pink and peacock. Ink is for writing on the light
+     colours, snow for writing on the dark ones. */
+  --color-navy: #2a0d20;
+  --color-mauve: #ffb84d;
+  --color-blush: #ffdcae;
+  --color-sky: #4fc9c4;
+  --color-brand: #c2185b;
+  --color-ink: #2a0d20;
+  --color-snow: #fff6ec;
 
-  --color-page: #080c22;
-  --color-panel: #141a3e;
-  --color-raised: #202758;
-  --color-line: #2d3568;
-  --color-muted: #adb4dc;
-  --color-brand-soft: #2b2766;
-  --color-accent: #bb90fa;
-  --color-alert: #bd2c52;
-  --color-danger: #ff8fab;
+  --color-page: #180815;
+  --color-panel: #2c1128;
+  --color-raised: #45193b;
+  --color-line: #5c2a4c;
+  --color-muted: #e2c3cf;
+  --color-brand-soft: #521a40;
+  --color-accent: #ffb84d;
+  --color-alert: #b3261e;
+  --color-danger: #ff9b8f;
 
   /* The stage: where the music is shown */
-  --color-stage: #0a0f2a;
-  --color-stage-line: #38427c;
-  --color-stage-text: #f4f2ff;
-  --color-stage-muted: #b3bae2;
+  --color-stage: #1f0b1b;
+  --color-stage-line: #7a3d62;
+  --color-stage-text: #fff6ec;
+  --color-stage-muted: #e6c9d3;
 
   /* One colour per finger of the fretting hand, used everywhere a finger is shown */
-  --color-index: #86a5f5;
-  --color-middle: #f28fd0;
-  --color-ring: #ecd0f7;
-  --color-little: #4250b8;
+  --color-index: #4fc9c4;
+  --color-middle: #ff8fb8;
+  --color-ring: #ffd98a;
+  --color-little: #7a3fb0;
 }
 
 :root {
@@ -56,36 +57,36 @@ body {
   .button[aria-pressed='true'],
   .button-primary {
     @apply border-brand font-semibold text-white hover:border-snow;
-    background: linear-gradient(100deg, #7a3fe4, #9355f2);
+    background: linear-gradient(100deg, #b8175f, #c2410c);
   }
   .stage {
     @apply rounded-3xl border border-line text-stage-text;
-    background: linear-gradient(150deg, #1a2150, #10153a);
+    background: linear-gradient(150deg, #3a1534, #250d22);
   }
-  /* Cards that catch a little violet light from one side */
+  /* Cards that catch a little rani pink light from one side */
   .glow {
-    background: linear-gradient(100deg, #12163f, #1b1a56 55%, #15174a);
+    background: linear-gradient(100deg, #2e1029, #481639 55%, #38122f);
   }
   /* The menu down the side */
   .side {
-    background: linear-gradient(180deg, #10123c, #0c0e35 45%, #2a1a78);
+    background: linear-gradient(180deg, #2e0f2a, #240a20 45%, #7a1548);
   }
   .script {
     font-family: 'Segoe Script', 'Bradley Hand', 'Comic Sans MS', cursive;
   }
-  /* A switch among the practice controls: filled with lavender while on */
+  /* A switch among the practice controls: filled with marigold while on */
   .toggle[aria-pressed='true'] {
     @apply border-mauve font-semibold text-ink hover:border-snow;
-    background: #cfa4ff;
+    background: #ffc970;
   }
   .toggle[aria-pressed='false'] {
     @apply border-mauve bg-transparent;
   }
   .hero {
-    background: linear-gradient(105deg, #2b2473 5%, #4038a3 50%, #4a62c6 105%);
+    background: linear-gradient(105deg, #6d1243 5%, #a81d5c 50%, #c44a22 105%);
   }
   .tile {
-    background: linear-gradient(150deg, #7a72f2, #b75cc8);
+    background: linear-gradient(150deg, #ff9d2e, #d3215f);
   }
   .panel {
     @apply rounded-3xl border border-line bg-panel;
@@ -96,16 +97,16 @@ body {
   }
   .slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
   .slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
-  .slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #d3b2ff; }
-  .slider::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #d3b2ff; }
+  .slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #ffc970; }
+  .slider::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #ffc970; }
   /* The header stays light: the same names, with daytime colours */
   .daylight {
-    --color-panel: #ffffff;
-    --color-line: #dfdaf3;
-    --color-brand: #35278f;
-    --color-brand-soft: #ece7ff;
-    --color-accent: #35278f;
-    --color-snow: #10143a;
+    --color-panel: #fff8ec;
+    --color-line: #f0d9ba;
+    --color-brand: #a5174f;
+    --color-brand-soft: #ffe7cb;
+    --color-accent: #a5174f;
+    --color-snow: #2a0d20;
     color: var(--color-snow);
     color-scheme: light;
   }

@@ -37,8 +37,8 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
     phone: Mapped[str | None] = mapped_column(unique=True, default=None)
-    password: Mapped[str | None] = mapped_column(default=None)  # salted and hashed
-    google: Mapped[str | None] = mapped_column(unique=True, default=None)  # Google's number for the person
+    password: Mapped[str | None] = mapped_column(default=None)  # only accounts from before Firebase: salted and hashed
+    firebase: Mapped[str | None] = mapped_column("google", unique=True, default=None)  # Firebase's name for the person
     email: Mapped[str | None] = mapped_column(default=None)
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
 

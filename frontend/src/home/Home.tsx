@@ -4,14 +4,15 @@ import { Cover } from '../components/Cover'
 import { HeaderStrings } from '../components/HeaderStrings'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { COURSES, EVERY_LESSON, GROUPS } from '../learn/course'
-import { lockOf, nextOpen } from '../learn/locks'
+import { EVERY_LESSON, GROUPS } from '../learn/course'
+import { nextOpen } from '../learn/locks'
 import { useOwned } from '../premium/store'
 import { loadDone } from '../learn/progress'
 import { dailySet } from '../practice/exercises'
 import { dayOf, practisedToday } from '../rewards/rules'
 import { BADGES, hasBadge } from '../rewards/badges'
 import { LevelBar } from '../rewards/RewardsPage'
+import { SKILL_BARS, skillLevel } from '../rewards/skills'
 import { useRewards } from '../rewards/store'
 import type { Chord, Song } from '../types'
 
@@ -20,13 +21,14 @@ interface Props {
   chords: Chord[]
   onTune: () => void
   onRewards: () => void
+  onProfile: () => void
   onPractice: (id?: string) => void
   onLesson: (id: string) => void
   onChord: (name: string) => void
   onSong: (id?: string) => void
 }
 
-export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, onChord, onSong }: Props) {
+export function Home({ songs, chords, onTune, onRewards, onProfile, onPractice, onLesson, onChord, onSong }: Props) {
   const done = loadDone()
   const waiting = EVERY_LESSON.filter((l) => !done.includes(l.id))
   const today = dayOf(new Date())
@@ -42,24 +44,24 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
   return (
     <main className="space-y-10">
       <Banner icon="home" title={rewards.name ? `Hello, ${rewards.name}!` : 'Welcome!'}>Small instrument. Big possibilities.</Banner>
-      <NextLesson lesson={lesson} owned={owned} done={done} following={lesson ? waiting.slice(waiting.indexOf(lesson) + 1).slice(0, 4) : []} onLesson={onLesson} onSong={() => onSong()} />
+      <NextLesson lesson={lesson} following={lesson ? waiting.slice(waiting.indexOf(lesson) + 1).slice(0, 4) : []} onLesson={onLesson} onSong={() => onSong()} />
 
-      <section aria-label="Your progress" className="panel flex gap-1 overflow-x-auto p-4 [scrollbar-color:var(--color-stage-line)_transparent] [scrollbar-width:thin]">
-        {COURSES.flatMap((course) => course.modules).map((c, i) => {
-          const finished = c.lessons.map((l) => l.id).filter((id) => done.includes(id)).length
-          return (
-            <button
-              key={c.title} onClick={() => onLesson((c.lessons.map((l) => l.id).find((id) => !done.includes(id)) ?? c.lessons[0].id))}
-              className="grid w-28 grow shrink-0 cursor-pointer grid-rows-[auto_1fr_auto] justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft"
-            >
-              <Ring part={finished / c.lessons.length} colour={RINGS[i % RINGS.length]} />
-              <span className="grid min-h-10 place-content-center text-center leading-tight font-semibold">{c.title}</span>
-              <span className="rounded-full bg-brand-soft px-3 py-0.5 text-sm font-semibold">
-                {finished} of {c.lessons.length}
-              </span>
-            </button>
-          )
-        })}
+      <section>
+        <Heading title="Your skills" />
+        <ul className="panel grid grid-cols-2 gap-2 p-4 sm:grid-cols-4">
+          {SKILL_BARS.map((bar) => {
+            const { level, into, span } = skillLevel(bar.points(rewards))
+            return (
+              <li key={bar.name}>
+                <button onClick={onProfile} title={bar.how} className="grid w-full cursor-pointer justify-items-center gap-2 rounded-2xl p-2 hover:bg-brand-soft">
+                  <Ring part={into / span} colour={bar.colour} />
+                  <span className="text-lg font-semibold">{bar.name}</span>
+                  <span className="rounded-full bg-brand-soft px-3 py-0.5 text-sm font-semibold">Level {level}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </section>
 
       <section>
@@ -124,14 +126,12 @@ export function Home({ songs, chords, onTune, onRewards, onPractice, onLesson, o
 interface NextLessonProps {
   lesson?: (typeof EVERY_LESSON)[number]
   following: typeof EVERY_LESSON
-  done: string[]
-  owned: string[]
   onLesson: (id: string) => void
   onSong: () => void
 }
 
 /** The lesson to play now, with the ones after it strung along a line */
-function NextLesson({ lesson, following, done, owned, onLesson, onSong }: NextLessonProps) {
+function NextLesson({ lesson, following, onLesson, onSong }: NextLessonProps) {
   const parent = GROUPS.find((c) => c.lessons.some((l) => l.id === lesson?.id))
   return (
     <section className="hero overflow-hidden rounded-3xl text-white">
@@ -157,10 +157,10 @@ function NextLesson({ lesson, following, done, owned, onLesson, onSong }: NextLe
           <span key={l.id} className="flex shrink-0 items-center">
             <span className="h-1.5 w-8 bg-accent/60" />
             <button
-              onClick={() => onLesson(l.id)} disabled={!!lockOf(l.id, done, owned)}
-              className="grid h-28 w-32 cursor-pointer content-center gap-1 rounded-2xl border-4 border-accent/60 bg-panel p-2 text-center text-sm leading-tight font-semibold text-snow transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed disabled:text-muted"
+              onClick={() => onLesson(l.id)}
+              className="grid h-28 w-32 cursor-pointer content-center gap-1 rounded-2xl border-4 border-accent/60 bg-panel p-2 text-center text-sm leading-tight font-semibold text-snow transition-transform hover:-translate-y-1"
             >
-              <Icon name={lockOf(l.id, done, owned) ? 'lock' : 'learn'} className="mx-auto size-6 text-accent" />
+              <Icon name="learn" className="mx-auto size-6 text-accent" />
               {l.title}
             </button>
           </span>
@@ -170,8 +170,6 @@ function NextLesson({ lesson, following, done, owned, onLesson, onSong }: NextLe
     </section>
   )
 }
-
-const RINGS = ['#ecc9f2', '#c58cf0', '#86a5f5', '#a9c6ff', '#f0a6dc']
 
 function Ring({ part, colour }: { part: number; colour: string }) {
   const around = 2 * Math.PI * 40

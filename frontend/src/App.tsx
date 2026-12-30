@@ -5,6 +5,7 @@ import { useAccount } from './account/store'
 import { api } from './api'
 import { Banner } from './components/Banner'
 import { ChordLibrary } from './components/ChordLibrary'
+import { Lotus } from './components/Festive'
 import { Icon } from './components/Icon'
 import { Mascot } from './components/Mascot'
 import { LessonView } from './components/LessonView'
@@ -188,7 +189,7 @@ export function App() {
         )}
         {view === 'home' && (
           <Home
-            songs={songs} chords={chords} onTune={() => go('tuner')} onRewards={() => go('rewards')} onPractice={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
+            songs={songs} chords={chords} onTune={() => go('tuner')} onRewards={() => go('rewards')} onProfile={() => go('profile')} onPractice={(id) => go('practice', id)} onLesson={(id) => go('learn', id)}
             onChord={(name) => go('chords', name)}
             onSong={(id) => go('songs', id)}
           />
@@ -257,7 +258,7 @@ interface SideProps {
 /** The menu down the side of every page: slim with small labels, or wide where there is room */
 function SideMenu({ view, onGo, onStreak }: SideProps) {
   const item = 'flex w-full cursor-pointer items-center rounded-2xl font-medium max-[72rem]:min-h-14 max-[72rem]:flex-col max-[72rem]:justify-center max-[72rem]:gap-0.5 max-[72rem]:text-xs min-[72rem]:min-h-12 min-[72rem]:gap-3.5 min-[72rem]:px-3.5 max-[72rem]:[@media(max-height:52rem)]:min-h-12 min-[72rem]:[@media(max-height:52rem)]:min-h-10'
-  const look = (on: boolean) => (on ? 'bg-linear-to-r from-[#3d2fa8] to-[#7a3fe4] text-white shadow-[inset_0_0_0_1px_#8f6df0]' : 'hover:bg-brand-soft')
+  const look = (on: boolean) => (on ? 'bg-linear-to-r from-[#8a1548] to-[#b8175f] text-white shadow-[inset_0_0_0_1px_#ffb84d]' : 'hover:bg-brand-soft')
   return (
     <nav
       aria-label="Main"
@@ -292,8 +293,8 @@ function SideMenu({ view, onGo, onStreak }: SideProps) {
       </div>
       <div aria-hidden className="shrink-0 bg-linear-to-t from-brand/45 to-transparent text-center text-accent">
         <p className="script -rotate-6 text-xs leading-relaxed min-[72rem]:text-lg">Strum.<br />Learn.<br />Play Better.</p>
-        <Icon name="heart" className="mx-auto mt-2 size-5 min-[72rem]:size-7" />
-        <svg viewBox="0 0 160 70" className="mt-1.5 block w-full">
+        <Lotus className="mx-auto mt-3 w-12 min-[72rem]:w-20" />
+        <svg viewBox="0 0 160 70" className="-mt-1 block w-full">
           <linearGradient id="side-wave" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="var(--color-accent)" /><stop offset="1" stopColor="var(--color-brand)" />
           </linearGradient>

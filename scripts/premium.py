@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backend.accounts import clean_phone  # noqa: E402
+from backend.accounts import find_people  # noqa: E402
 from backend.db import Premium, Session, User  # noqa: E402
 
 
@@ -26,10 +26,14 @@ def main(args: list[str]) -> int:
                 if not found:
                     print("Nobody has sent in a payment yet.")
             case ["gift", who]:
-                user = db.query(User).filter(User.email == who if "@" in who else User.phone == clean_phone(who)).first()
-                if not user:
+                people = find_people(db, who)
+                if not people:
                     print("Nobody has an account with that. scripts/accounts.py lists them all.")
                     return 1
+                if len(people) > 1:
+                    print("Two accounts have that email, an old one and a new one. Ask them for the old phone number, or to send in a payment number.")
+                    return 1
+                user = people[0]
                 db.merge(Premium(reference=f"gift-{user.id}", approved=True, owner=user.id))
                 print(f"Premium is on for {user.name}.")
             case ["approve" | "remove" as what, reference]:

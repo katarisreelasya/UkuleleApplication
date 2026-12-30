@@ -110,7 +110,7 @@ function Rows({ lessons, done, current, onOpen, children }: RowsProps) {
           <li key={l.id}>
             <button
               aria-current={here ? 'true' : undefined} disabled={closed} onClick={() => onOpen(l.id)}
-              className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${here ? 'bg-linear-to-r from-[#6a33d6] to-[#9355f2] text-white' : 'hover:bg-brand-soft'}`}
+              className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${here ? 'bg-linear-to-r from-[#b8175f] to-[#c2410c] text-white' : 'hover:bg-brand-soft'}`}
             >
               <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${finished ? 'border-accent bg-accent text-ink' : 'border-current'}`}>
                 {finished ? '✓' : i + 1}

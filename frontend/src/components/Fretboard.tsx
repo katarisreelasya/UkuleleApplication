@@ -75,7 +75,7 @@ export function Fretboard({
             key={isPlucked(string) ? plucked!.at : 'still'}
             className={isPlucked(string) ? 'ringing' : undefined}
             x1={across(NUT)} x2={across(width)} y1={stringY(string)} y2={stringY(string)}
-            stroke={isPlucked(string) ? '#e9b9dc' : '#faf6fa'} strokeWidth={[2.2, 3.4, 2.8, 2][string]}
+            stroke={isPlucked(string) ? '#ffd98a' : '#faf6fa'} strokeWidth={[2.2, 3.4, 2.8, 2][string]}
           />
           <rect x={across(20) - 19} y={stringY(string) - 18} width={38} height={36} rx={14} fill="var(--color-raised)" />
           <text

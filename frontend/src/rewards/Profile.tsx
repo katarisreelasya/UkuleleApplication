@@ -43,7 +43,7 @@ export function Profile({ start, onRewards, onSongs }: Props) {
 
       {user && (
         <section aria-label="Your account" className="panel flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
-          <p>Signed in with <strong>{user.signed_in_with}</strong></p>
+          <p className="mr-auto min-w-0 [overflow-wrap:anywhere]">Signed in with <strong>{user.signed_in_with}</strong></p>
           <LogOut className="button h-11 gap-2 px-6" />
         </section>
       )}

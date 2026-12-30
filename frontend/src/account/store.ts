@@ -9,16 +9,16 @@ interface Account {
   user: Person | null
   /** Nobody has an account in this copy of UkeSync yet */
   fresh: boolean
-  /** Left out until Google sign-in is set up */
-  google: string | null
+  /** Someone still has a password from before Firebase */
+  old: boolean
 }
-export const useAccount = create<Account>(() => ({ known: false, user: null, fresh: false, google: null }))
+export const useAccount = create<Account>(() => ({ known: false, user: null, fresh: false, old: false }))
 
 export async function loadAccount() {
   try {
-    const { user, fresh, google_client_id } = await api.session()
+    const { user, fresh, old } = await api.session()
     if (user) enter(user)
-    useAccount.setState({ known: true, fresh, google: google_client_id })
+    useAccount.setState({ known: true, fresh, old })
   } catch {
     // The server is away. AccountGate asks again.
   }

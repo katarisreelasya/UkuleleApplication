@@ -6,14 +6,18 @@ import soundfile as sf
 from fastapi.testclient import TestClient
 
 from audio_engine.synth import render, render_line
-from backend import main
+from backend import accounts, db, main
 from backend.config import AUDIO_DIR, FFMPEG
 from scripts import premium
 
 
-def join(phone: str) -> TestClient:
+def join(who: str) -> TestClient:
+    """An account from before Firebase, as those need no internet"""
+    with db.Session() as session:
+        session.add(db.User(name="Test", phone=accounts.clean_phone(who), password=accounts.hash_password("a test password")))
+        session.commit()
     joined = TestClient(main.app)
-    joined.post("/api/accounts", json={"phone": phone, "password": "a test password", "name": "Test"}).raise_for_status()
+    joined.post("/api/session", json={"who": who, "password": "a test password"}).raise_for_status()
     return joined
 
 
@@ -67,7 +71,7 @@ def test_progress_is_shared_between_browsers():
     for coins in (5, 40):
         assert client.put("/api/progress", json={"coins": coins, "days": ["2026-12-29"]}).status_code == 204
     second = TestClient(main.app)
-    second.post("/api/session", json={"phone": "9111111111", "password": "a test password"})
+    second.post("/api/session", json={"who": "9111111111", "password": "a test password"})
     assert second.get("/api/progress").json() == {"coins": 40, "days": ["2026-12-29"]}
     assert client.put("/api/progress", json={"name": "x" * 600_000}).status_code == 413
     assert client.put("/api/progress", json=[1]).status_code == 422

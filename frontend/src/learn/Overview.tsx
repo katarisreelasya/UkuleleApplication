@@ -16,13 +16,13 @@ type Group = (typeof GROUPS)[number]
 /** One colour, and one name for its level, per course */
 const LOOKS = [
   { level: 'Beginner', badge: '#5fe0a4', tick: '#4fd6a0' },
-  { level: 'Beginner+', badge: '#7db8ff', tick: '#4fd6a0' },
-  { level: 'Intermediate', badge: '#cf8ff7', tick: '#c58cf0' },
-  { level: 'Intermediate+', badge: '#ef86cf', tick: '#c58cf0' },
-  { level: 'Intermediate', badge: '#7db8ff', tick: '#63cdf0' },
+  { level: 'Beginner+', badge: '#4fc9c4', tick: '#4fd6a0' },
+  { level: 'Intermediate', badge: '#ff9fc2', tick: '#ffb84d' },
+  { level: 'Intermediate+', badge: '#ff8fb8', tick: '#ffb84d' },
+  { level: 'Intermediate', badge: '#4fc9c4', tick: '#4fc9c4' },
   { level: 'Creative', badge: '#ffb067', tick: '#5fdcc0' },
 ]
-const EXTRA = { level: 'Extra', badge: '#ecc9f2', tick: '#ecc9f2' }
+const EXTRA = { level: 'Extra', badge: '#ffdcae', tick: '#ffdcae' }
 /** Modules shown before the rest are asked for */
 const FIRST = 3
 
@@ -45,7 +45,7 @@ export function Overview({ onOpen, onTune, onChords }: Props) {
         <BannerPhoto />
         <div className="relative px-5 py-7 sm:px-9 sm:py-8">
           <p className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-stage-line bg-brand-soft/80 py-1.5 pr-4 pl-3 text-sm font-medium"><Icon name="star" className="size-5 fill-[#ffc53d] text-[#ffc53d]" />Your Learning Journey</p>
-          <h2 className="text-4xl font-bold sm:text-6xl">Learn <span className="bg-linear-to-r from-[#8f7bff] to-[#ee86dc] bg-clip-text text-transparent">Ukulele</span></h2>
+          <h2 className="text-4xl font-bold sm:text-6xl">Learn <span className="bg-linear-to-r from-[#ffb84d] to-[#ff7fb0] bg-clip-text text-transparent">Ukulele</span></h2>
           <p className="mt-2 flex items-center gap-3 text-lg sm:text-xl">Small instrument. Big possibilities.<Icon name="heart" className="size-8 text-mauve" /></p>
           <button className="button button-primary mt-5 h-13 gap-2.5 px-7 text-lg" onClick={() => onOpen((next ?? EVERY_LESSON[0]).id)}>
             <Icon name="play" className="size-6 fill-current" />{done.length ? 'Continue Learning' : 'Start Learning'}
@@ -78,7 +78,7 @@ export function Overview({ onOpen, onTune, onChords }: Props) {
         </section>
       </div>
 
-      <div className="relative flex min-h-24 items-center gap-5 overflow-hidden rounded-3xl border border-stage-line bg-linear-to-r from-[#4a259e] to-[#1b1c74] px-5 sm:px-8">
+      <div className="relative flex min-h-24 items-center gap-5 overflow-hidden rounded-3xl border border-stage-line bg-linear-to-r from-[#8a1548] to-[#3b1336] px-5 sm:px-8">
         <img src="/pictures/footer.webp" alt="" className="absolute inset-y-0 right-0 h-full w-52 [mask-image:linear-gradient(to_right,transparent,#000_35%)] object-cover max-sm:opacity-40" />
         <Icon name="heart" className="relative size-10 text-mauve" />
         <p className="relative text-lg font-medium italic">Keep practising — you’re doing great!</p>
@@ -126,7 +126,7 @@ function CourseCard({ name, about, groups, picture, look, done, onOpen, state = 
     <article className="glow grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 rounded-3xl border border-line p-2 max-xl:pb-4 sm:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1.6fr)]">
       <div className="relative min-h-40 overflow-hidden rounded-2xl xl:min-h-44">
         {picture ? <img src={picture} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
-          : <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-[#5b46d8] to-[#b75cc8]"><Icon name="songs" className="size-20 text-white" /></div>}
+          : <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-[#b8175f] to-[#e8602c]"><Icon name="songs" className="size-20 text-white" /></div>}
       </div>
       <div className="flex flex-col items-start justify-center px-3 sm:px-0">
         <span className="rounded-full px-3.5 py-0.5 text-sm font-semibold text-ink" style={{ background: look.badge }}>{look.level}</span>
