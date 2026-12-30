@@ -5,6 +5,8 @@ import type { Step } from './steps'
 
 const LOOKAHEAD = 0.12
 const FORCE = { strong: 0.6, soft: 0.17 } // volume
+/** The pulse of a bar: its strong beats lead, and what falls between the beats is lighter */
+const PULSE = { strong: 0.37, beat: 0.32, between: 0.26 }
 
 export interface Playing {
   steps: Step[]
@@ -59,8 +61,9 @@ export function playSteps(
         const { chord, stroke, force, muted, notes, under } = steps[step % steps.length]
         band?.play(slot, chord ?? under ?? null, at, barSeconds(bpm, meter))
         if (sound) {
-          if (stroke && chord) (muted ? chuck(chord.frets, at) : strum(chord.frets, at, stroke, force && FORCE[force]))
-          notes.forEach((n) => pluck(n.string, n.fret, at, 0.6))
+          const pulse = PULSE[strong.includes(slot) ? 'strong' : beats.includes(slot) ? 'beat' : 'between']
+          if (stroke && chord) (muted ? chuck(chord.frets, at) : strum(chord.frets, at, stroke, force ? FORCE[force] : pulse))
+          notes.forEach((n) => pluck(n.string, n.fret, at, 0.3 + pulse * 0.8))
         }
       }
       due.push({ step, at })

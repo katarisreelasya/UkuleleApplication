@@ -43,9 +43,11 @@ interface Props {
   onSongChange: (song: Song) => void
   /** Opens the list, to add a song */
   onAdd: () => void
+  /** Shown within a song's own page, which has its heart and stars */
+  marked?: boolean
 }
 
-export function LessonView({ songId, chords, onSongChange, onAdd }: Props) {
+export function LessonView({ songId, chords, onSongChange, onAdd, marked }: Props) {
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [simplify, setSimplify] = useState(false)
   const [why, setWhy] = useState(false)
@@ -102,10 +104,10 @@ export function LessonView({ songId, chords, onSongChange, onAdd }: Props) {
             ) : <h2 className="truncate text-2xl font-bold">{lesson.title}</h2>}
             <div className="mt-0.5 flex flex-wrap items-center gap-x-5 text-stage-muted">
               <p className="flex items-center gap-2"><Icon name="clock" className="size-5" />{lesson.key} • {Math.round(lesson.tempo)} BPM</p>
-              <SongStars id={songId} title={lesson.title} />
+              {!marked && <SongStars id={songId} title={lesson.title} />}
             </div>
           </div>
-          <SongHeart id={songId} title={lesson.title} />
+          {!marked && <SongHeart id={songId} title={lesson.title} />}
           <More
             actions={[
               ...(isDemo(lesson) ? [] : [{ name: 'Rename', about: 'Call this song something else', run: () => setRenaming(true) }]),

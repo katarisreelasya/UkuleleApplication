@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Banner } from '../components/Banner'
 import { DrillCard } from '../components/Card'
 import { Icon } from '../components/Icon'
+import { FavouriteButton, SongHeart } from '../components/SongMarks'
 import { Listen } from '../learn/Listen'
 import { Bars } from '../learn/MasterTest'
 import { Practice } from '../learn/Practice'
@@ -15,6 +16,7 @@ import { AreaCards, DrillList, isList, listOf } from './Drills'
 import { dailySet, DRILLS, favouritesDrill, GOAL, MIXES, SKILLS, type Drill } from './exercises'
 import { INDIAN_SONGS, LANGUAGES, type Language } from './indianSongs'
 import { BASIC_SONGS } from './basicSongs'
+import { builtInSong } from './builtIn'
 import { markDone, useMarks } from './marks'
 import { SongPlay } from './SongPage'
 import { TAB_DRILLS } from './tabs'
@@ -75,6 +77,7 @@ export function PracticePage({ chords, patterns, open, onOpen, songs, onAdded, o
           <div className="max-w-prose">
             <h2 className="text-2xl font-bold whitespace-pre-wrap">{drill.title}</h2>
             <p className="text-muted">{drill.about ?? SKILLS[drill.skill].about}</p>
+            {builtInSong(drill.id) && <div className="mt-3"><FavouriteButton id={drill.id} title={drill.title} /></div>}
           </div>
           {inSet && drillDone ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -177,10 +180,10 @@ function Songs({ onOpen }: { onOpen: (id: string) => void }) {
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
         {list.map((s) => (
-          <li key={s.id}>
+          <li key={s.id} className="flex items-center gap-1 rounded-2xl border border-line bg-panel pr-2 hover:border-accent">
             <button
               onClick={() => onOpen(s.id)}
-              className="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border border-line bg-panel p-3 text-left hover:border-accent"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-2xl p-3 text-left"
             >
               <span className="tile grid size-12 shrink-0 place-items-center rounded-xl"><Icon name={s.skill === 'tune' ? 'songs' : 'strum'} className="size-6" /></span>
               <span className="min-w-0 flex-1">
@@ -189,6 +192,7 @@ function Songs({ onOpen }: { onOpen: (id: string) => void }) {
               </span>
               <Tag id={s.id} open={canPlay(s.id)} />
             </button>
+            <SongHeart id={s.id} title={s.title} />
           </li>
         ))}
       </ul>

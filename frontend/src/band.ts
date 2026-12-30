@@ -50,12 +50,17 @@ export function startBand(style: Backing, key = 0) {
   const ctx = audioContext()
   const out = ctx.createGain()
   const groove: Groove = GROOVES[style]
-  out.gain.value = 0.46 * (groove.loud ?? 1)
-  out.connect(mixer())
+  out.gain.value = 0.36 * (groove.loud ?? 1)
+  // Rounds off the drums and the bass, so that they stay behind the ukulele
+  const warm = ctx.createBiquadFilter()
+  warm.type = 'lowpass'
+  warm.frequency.value = 3800
+  warm.Q.value = 0.5
+  out.connect(warm).connect(mixer())
   /** The note the tabla is tuned to: the first chord's root, or C for tunes */
   let sa = 0
 
-  function fade(at: number, volume: number, length: number, attack = 0.004) {
+  function fade(at: number, volume: number, length: number, attack = 0.007) {
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(0.0001, at)
     gain.gain.linearRampToValueAtTime(volume, at + attack)
@@ -86,16 +91,16 @@ export function startBand(style: Backing, key = 0) {
   /** The right-hand drum rings on a clear note; the left-hand one swoops up from below. */
   function tabla(bol: Bol, at: number) {
     if (bol === 'Dha' || bol === 'Na') {
-      ;[[0, 0.26, 0.3], [12.2, 0.09, 0.16], [19.3, 0.035, 0.1]].forEach(([up, volume, length]) => tone('sine', sa + up, at, volume, length))
-      hiss('bandpass', 2400, at, 0.09, 0.03)
+      ;[[0, 0.26, 0.3], [12.2, 0.09, 0.16], [19.3, 0.035, 0.1]].forEach(([up, volume, length]) => tone('sine', sa + up, at, volume * 0.85, length * 1.25))
+      hiss('bandpass', 2000, at, 0.045, 0.03)
     }
     if (bol === 'Dhin' || bol === 'Tin') {
-      ;[[0, 0.26, 0.5], [12.2, 0.04, 0.24]].forEach(([up, volume, length]) => tone('sine', sa - 1 + up, at, volume, length, 0.004))
+      ;[[0, 0.26, 0.5], [12.2, 0.04, 0.24]].forEach(([up, volume, length]) => tone('sine', sa - 1 + up, at, volume * 0.85, length * 1.2, 0.008))
     }
-    if (bol === 'Ti') hiss('bandpass', 1400, at, 0.17, 0.045)
-    if (bol === 'Ka') hiss('bandpass', 480, at, 0.3, 0.06)
+    if (bol === 'Ti') hiss('bandpass', 1200, at, 0.1, 0.05)
+    if (bol === 'Ka') hiss('bandpass', 440, at, 0.2, 0.07)
     if (bol === 'Dha' || bol === 'Dhin' || bol === 'Ge') {
-      const low = tone('sine', 38, at, bol === 'Ge' ? 0.45 : 0.55, 0.38)
+      const low = tone('sine', 38, at, bol === 'Ge' ? 0.4 : 0.48, 0.5, 0.012)
       low.frequency.setValueAtTime(74, at)
       low.frequency.exponentialRampToValueAtTime(bol === 'Ge' ? 108 : 92, at + 0.2)
     }
@@ -103,6 +108,7 @@ export function startBand(style: Backing, key = 0) {
 
   return {
     play(slot: number, chord: Chord | null, at: number, barSeconds: number) {
+      at += Math.random() * 0.008 // people never land on the very same instant
       sa ||= 72 + (chord ? Math.max(0, ROOTS.indexOf(chord.root)) - (ROOTS.indexOf(chord.root) > 6 ? 12 : 0) : key - (key > 6 ? 12 : 0))
       if (groove.tabla) tabla(groove.tabla[slot], at)
       if (groove.drone && slot % 2 === 0) {

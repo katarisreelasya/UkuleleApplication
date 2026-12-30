@@ -5,7 +5,7 @@ import { COURSE_SONGS } from '../learn/course'
 import { jamTune } from './jamTune'
 import { builtInSong } from './builtIn'
 import { DAILY, dailySet, DRILLS, favouritesDrill, MIXES, SKILLS, SWITCHES } from './exercises'
-import { INDIAN_SONGS, LANGUAGES, placeOf, swaras, TRADITIONAL } from './indianSongs'
+import { FILM_SONGS, higher, INDIAN_SONGS, LANGUAGES, placeOf, swaras, TRADITIONAL } from './indianSongs'
 import { LENGTH, makeQuiz } from './quiz'
 import { sameChord } from '../learn/master'
 import { basic, BASIC_SONGS } from './basicSongs'
@@ -40,6 +40,10 @@ describe('Indian songs', () => {
       expect(steps).toHaveLength(exercise.chords.length * 8)
       if (level === 'beginner') expect(exercise.chords.filter((c) => c === 'Em' || c.endsWith('7'))).toEqual([])
     } else expect(steps.length % (exercise.meter === '3/4' ? 6 : 8)).toBe(0)
+  })
+  it('moves the chords to the key of the recording', () => {
+    expect(higher(['C', 'Am', 'F', 'G7'], 3)).toEqual(['D#', 'Cm', 'G#', 'A#7'])
+    for (const s of FILM_SONGS) expect(s.up).toBeGreaterThanOrEqual(0)
   })
   it('reads swaras, with their octaves and the Sa they are sung from', () => {
     expect(swaras("S - G3 P S'", 0)).toEqual([[1, 0], null, [2, 0], [2, 3], [3, 3]])

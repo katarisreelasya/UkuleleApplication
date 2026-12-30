@@ -4,7 +4,7 @@ import { courseOf, IN_ORDER } from '../learn/locks'
 import { BASIC_SONGS } from '../practice/basicSongs'
 import { DRILLS, mixesOf, MIXES, SWITCHES } from '../practice/exercises'
 import { INDIAN_SONGS } from '../practice/indianSongs'
-import { TAB_DRILLS } from '../practice/tabs'
+import { CLASSICS, TAB_DRILLS } from '../practice/tabs'
 
 const FREE_INDIAN = [
   'telugu-samba-sivayanave', 'telugu-uppenantha', 'telugu-life-of-ram', 'telugu-o-cheliya',
@@ -25,7 +25,7 @@ export const isFreeChord = (chord: { quality: string }) => FREE_KINDS.includes(c
 export const FREE_CHORDS = 12 * FREE_KINDS.length
 export const ALL_CHORDS = 12 * 13
 
-const songIds = [...BASIC_SONGS, ...INDIAN_SONGS, ...COURSE_SONGS].map((s) => s.id)
+const songIds = [...BASIC_SONGS, ...INDIAN_SONGS, ...COURSE_SONGS, ...CLASSICS].map((s) => s.id)
 const drillIds = [...new Set([...DRILLS, ...MIXES, ...TAB_DRILLS].map((d) => d.id))]
 const first = (skill: string, count: number) => DRILLS.filter((d) => d.skill === skill).slice(0, count)
 

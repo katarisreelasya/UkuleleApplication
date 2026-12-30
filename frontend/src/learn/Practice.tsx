@@ -125,7 +125,7 @@ function PracticeLoop({ exercise, chords, patterns, onPlayed, onRound, onBar, ro
         </button>
         <label className="flex items-center gap-3 sm:border-l sm:border-stage-line sm:pl-5">
           Tempo
-          <Slider min={40} max={140} step={5} value={bpm} className="w-36"
+          <Slider min={40} max={140} step={1} value={bpm} className="w-36"
             onChange={(e) => setBpm(Number(e.target.value))}
           />
           <span className="w-24 rounded-full border border-stage-line bg-raised py-1.5 text-center text-sm font-semibold tabular-nums">{bpm} BPM</span>

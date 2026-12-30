@@ -4,7 +4,7 @@
 export const OPEN_MIDI = [67, 60, 64, 69] // G C E A
 
 let context: AudioContext | null = null
-let limiter: AudioNode | null = null
+let limiter: GainNode | null = null
 const bodies = new Map<string, AudioNode>()
 const strings = new Map<string, { buffer: AudioBuffer; hertz: number }>()
 
@@ -19,9 +19,9 @@ interface Voice {
 
 /** Sounds from the shop. The music box is built differently, in chimeSound. */
 const VOICES: Record<string, Voice> = {
-  classic: { body: 3000, soft: 0.68, keep: 0.4984 },
-  mellow: { body: 1500, soft: 0.84, keep: 0.4975 },
-  bright: { body: 8000, soft: 0.2, keep: 0.499 },
+  classic: { body: 2100, soft: 0.84, keep: 0.4989 },
+  mellow: { body: 1250, soft: 0.9, keep: 0.4984 },
+  bright: { body: 4800, soft: 0.5, keep: 0.4991 },
   'music-box': { body: 9000, soft: 0, keep: 0 },
 }
 let current = 'classic'
@@ -31,14 +31,21 @@ export const setVoice = (voice: string) => { current = voice in VOICES ? voice :
 export function audioContext(): AudioContext {
   if (!context) {
     context = new AudioContext()
-    limiter = context.createDynamicsCompressor() // stops chords clipping
-    limiter.connect(context.destination)
+    const catcher = context.createDynamicsCompressor() // stops chords clipping, and leaves everything quieter alone
+    catcher.threshold.value = -10
+    catcher.knee.value = 10
+    catcher.ratio.value = 6
+    catcher.attack.value = 0.008
+    catcher.release.value = 0.3
+    limiter = context.createGain()
+    limiter.gain.value = 0.64
+    limiter.connect(catcher).connect(context.destination)
     // A little of everything also rings on, as in a small room
     const room = context.createConvolver()
     room.buffer = roomSound(context)
     const amount = context.createGain()
-    amount.gain.value = 0.22
-    limiter.connect(room).connect(amount).connect(context.destination)
+    amount.gain.value = 0.3
+    catcher.connect(room).connect(amount).connect(context.destination)
   }
   if (context.state === 'suspended') void context.resume()
   return context
@@ -52,7 +59,7 @@ export function mixer(): AudioNode {
 
 /** The echo of a small room: noise that fades away, and gets duller as it does */
 function roomSound(ctx: AudioContext) {
-  const buffer = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.1), ctx.sampleRate)
+  const buffer = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.6), ctx.sampleRate)
   for (let side = 0; side < 2; side++) {
     const data = buffer.getChannelData(side)
     let dull = 0
@@ -72,7 +79,14 @@ function bodyOf(ctx: AudioContext, voice: string) {
     const filter = ctx.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.value = VOICES[voice].body
-    filter.connect(limiter!)
+    filter.Q.value = 0.5 // no bump where it starts to cut
+    // The air inside the instrument, which makes it sound round
+    const air = ctx.createBiquadFilter()
+    air.type = 'peaking'
+    air.frequency.value = 330
+    air.Q.value = 0.8
+    air.gain.value = 3
+    filter.connect(air).connect(limiter!)
     bodies.set(voice, (body = filter))
   }
   return body
@@ -99,7 +113,7 @@ function chimeSound(ctx: AudioContext, midi: number) {
   return { buffer, hertz }
 }
 
-const LENGTH = 2.6 // seconds a string rings at most
+const LENGTH = 3.4 // seconds a string rings at most
 
 /** Karplus-Strong: a noise burst going round a delay line, losing its brightness each lap. */
 function stringSound(ctx: AudioContext, midi: number, { soft, keep }: Voice) {
@@ -117,10 +131,10 @@ function stringSound(ctx: AudioContext, midi: number, { soft, keep }: Voice) {
   // Plucked a fifth of the way along, which thins out some of the harmonics, and with a fingertip that lets go gently
   const along = Math.round(period / 5)
   for (let i = data.length - 1; i >= along; i--) data[i] -= 0.55 * data[i - along]
-  const attack = ctx.sampleRate * 0.004
-  for (let i = 0; i < attack; i++) data[i] *= Math.sin((Math.PI / 2) * (i / attack))
+  const attack = ctx.sampleRate * 0.009
+  for (let i = 0; i < attack; i++) data[i] *= Math.sin((Math.PI / 2) * (i / attack)) ** 2
   const peak = data.reduce((most, v) => Math.max(most, Math.abs(v)), 0)
-  for (let i = 0; i < data.length; i++) data[i] *= (0.8 / peak) * Math.min(1, (data.length - i) / 20000)
+  for (let i = 0; i < data.length; i++) data[i] *= (0.8 / peak) * Math.min(1, (data.length - i) / 40000)
   return { buffer, hertz: ctx.sampleRate / (period + 0.5) }
 }
 
@@ -144,7 +158,7 @@ export function pluck(string: number, fret: number, at = 0, volume = 0.5, voice 
     source.playbackRate.exponentialRampToValueAtTime(rate * 2 ** ((slide - fret) / 12), start + 0.4)
   }
   const last = sounding.get(string)
-  if (last && last.start < start) last.gain.gain.setTargetAtTime(0, start, 0.025)
+  if (last && last.start < start) last.gain.gain.setTargetAtTime(0, start, 0.06) // the old note melts into the new one
   sounding.set(string, { gain, start })
   source.start(start)
   if (rings) gain.gain.setTargetAtTime(0, start, rings)
@@ -156,12 +170,13 @@ export function chuck(frets: number[], at = 0, volume = 0.45) {
   frets.forEach((fret, string) => pluck(string, fret, start + string * 0.008, volume, current, null, 0.018))
 }
 
+/** The hand rolls over the strings, never twice quite the same. An upstroke brushes the nearest three. */
 export function strum(frets: number[], at = 0, direction: 'D' | 'U' = 'D', volume = 0.35, voice = current) {
   const start = Math.max(audioContext().currentTime, at)
-  const order = direction === 'D' ? [0, 1, 2, 3] : [3, 2, 1, 0]
-  order.forEach((string, i) =>
-    pluck(string, frets[string], start + i * 0.018, (direction === 'D' ? volume : volume * 0.62) * (0.92 + Math.random() * 0.12), voice),
-  )
+  const order = direction === 'D' ? [0, 1, 2, 3] : [3, 2, 1]
+  const roll = (direction === 'D' ? 0.024 : 0.017) * (0.85 + Math.random() * 0.3)
+  const hand = (direction === 'D' ? volume : volume * 0.55) * (0.9 + Math.random() * 0.2)
+  order.forEach((string, i) => pluck(string, frets[string], start + i * roll, hand * (0.86 + i * 0.04 + Math.random() * 0.08), voice))
 }
 
 export function tick(time: number, accent = false) {

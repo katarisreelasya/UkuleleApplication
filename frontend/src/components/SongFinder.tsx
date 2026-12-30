@@ -3,6 +3,7 @@ import { api } from '../api'
 import { COURSE_SONGS } from '../learn/course'
 import { BASIC_SONGS } from '../practice/basicSongs'
 import { INDIAN_SONGS, LANGUAGES } from '../practice/indianSongs'
+import { CLASSICS } from '../practice/tabs'
 import { useCanPlay } from '../premium/access'
 import { openFirst } from '../premium/free'
 import { PremiumStrip, Tag } from '../premium/parts'
@@ -17,7 +18,7 @@ import { findSongs, isDemo, levelFor, type Entry, type Filter } from './songSear
 
 const FILTERS: { id: Filter; name: string; icon: IconName }[] = [
   { id: 'all', name: 'All', icon: 'grid' },
-  { id: 'popular', name: 'Popular', icon: 'star' },
+  { id: 'popular', name: 'Favourites', icon: 'heart' },
   { id: 'beginner', name: 'Beginner', icon: 'star' },
   { id: 'intermediate', name: 'Intermediate', icon: 'bars' },
   { id: 'advanced', name: 'Advanced', icon: 'gem' },
@@ -25,6 +26,8 @@ const FILTERS: { id: Filter; name: string; icon: IconName }[] = [
 
 // Whole tunes, one note at a time, so they start out as beginner
 const BASICS: Entry[] = BASIC_SONGS.map((d) => ({ id: d.id, title: d.title, level: 'beginner', also: 'basic english' }))
+
+const CLASSIC: Entry[] = CLASSICS.map((d) => ({ id: d.id, title: d.title, level: 'intermediate', also: 'classic english' }))
 
 const INDIAN = INDIAN_SONGS.map((s) => ({ ...s, also: `${s.from} ${s.language} indian` }))
 
@@ -50,6 +53,7 @@ export function SongFinder({ songs, listing, onList, onSong, onChange }: Props) 
   const uploaded = find(uploads)
   const demos = find(songs.filter(isDemo))
   const basics = find(BASICS)
+  const classics = openFirst(find(CLASSIC), canPlay)
   const indian = openFirst(find(INDIAN), canPlay)
   const lessonSongs = openFirst(find(COURSE_SONGS), canPlay)
   const narrowed = words.trim() !== '' || filter !== 'all'
@@ -120,6 +124,11 @@ export function SongFinder({ songs, listing, onList, onSong, onChange }: Props) 
               </Group>
             )
           })}
+          {(classics.length > 0 || !narrowed) && (
+            <Group title="Classic tunes" count={classics.length} none={nothing}>
+              {classics.map((s) => <Card key={s.id} entry={s} open={canPlay(s.id)} about={`${levelFor(s, songRatings)}, pick the tune`} onOpen={() => onSong(s.id)} />)}
+            </Group>
+          )}
           {demos.length > 0 && <Group title="More practice songs" count={demos.length} none={nothing}>{demos.map(songCard)}</Group>}
           <Group title="Course songs" count={lessonSongs.length} none={nothing}>
             {lessonSongs.map((s) => <Card key={s.id} entry={s} open={canPlay(s.id)} about={`${levelFor(s, songRatings)}, ${s.about}`} onOpen={() => onSong(s.id)} />)}

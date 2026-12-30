@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Icon, type IconName } from '../components/Icon'
+import { FavouriteButton } from '../components/SongMarks'
 import { Mascot } from '../components/Mascot'
 import { LESSON_COINS } from '../rewards/rules'
 import { openPremium } from '../premium/parts'
@@ -9,7 +10,7 @@ import { addPlayTime, reward, unlockCourse, useRewards } from '../rewards/store'
 import { audioContext, strum } from '../sound'
 import type { Chord, PickingPattern } from '../types'
 import type { ClassLesson } from './classes'
-import { COURSES, EVERY_LESSON, GROUPS, taught, type CourseLesson } from './course'
+import { COURSE_SONGS, COURSES, EVERY_LESSON, GROUPS, taught, type CourseLesson } from './course'
 import { ChordCheck, checkId } from './ChordCheck'
 import { Demo } from './Demo'
 import { courseBefore, courseState, lockOf } from './locks'
@@ -233,6 +234,7 @@ function Lesson({ lesson, part, chords, patterns, onUpload, onOpen }: Omit<Props
             <h1 className="text-3xl font-bold sm:text-5xl">{lesson.title}</h1>
             <p className="mt-1 text-lg">Goal: {lesson.goal}</p>
           </div>
+          {COURSE_SONGS.some((s) => s.id === lesson.id) && <FavouriteButton id={lesson.id} title={lesson.title} />}
           {inCourse && (
             <button className="button h-13 gap-2.5 px-7 text-lg font-semibold" aria-haspopup="dialog" onClick={() => setNotes(true)}>
               <Icon name="list" className="size-6 text-accent" />Notes

@@ -1,15 +1,25 @@
 import { rateSong, toggleFavouriteSong, useRewards } from '../rewards/store'
 import { Icon } from './Icon'
 
-/** Heart for a song. Popular lists the songs that have one. */
+/** Heart for a song. Favourites, in the Songs tab, lists the songs that have one. */
 export function SongHeart({ id, title }: { id: string; title: string }) {
   const liked = useRewards((s) => s.rewards.favouriteSongs.includes(id))
   return (
     <button
       className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-raised ${liked ? 'text-danger' : ''}`}
-      aria-pressed={liked} aria-label={`${title} is a favourite`} title="Favourite" onClick={() => toggleFavouriteSong(id)}
+      aria-pressed={liked} aria-label={`${title} is a favourite`} title={liked ? 'Take out of favourites' : 'Add to favourites'} onClick={() => toggleFavouriteSong(id)}
     >
       <Icon name="heart" className={`size-6 ${liked ? 'fill-current' : ''}`} />
+    </button>
+  )
+}
+
+/** The heart with its name, for the top of a song's own page */
+export function FavouriteButton({ id, title }: { id: string; title: string }) {
+  const liked = useRewards((s) => s.rewards.favouriteSongs.includes(id))
+  return (
+    <button className="button h-12 shrink-0 gap-2 px-5 text-base" aria-pressed={liked} aria-label={`${title} is a favourite`} onClick={() => toggleFavouriteSong(id)}>
+      <Icon name="heart" className={`size-5.5 ${liked ? 'fill-current' : ''}`} />{liked ? 'In your favourites' : 'Add to favourites'}
     </button>
   )
 }

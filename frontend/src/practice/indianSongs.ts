@@ -10,20 +10,31 @@ export interface IndianSong extends Drill {
   /** The film, or who made the tune */
   from: string
   level: NonNullable<Song['level']>
+  /** Semitones from the easy chords written here up to the key of the recording. Only film songs have one. */
+  up?: number
 }
 
 const PATTERNS = { island: 'D-DU-UDU', ballad: 'D-D-DUDU', lively: 'D-DUDUDU', slow: 'D---D-DU' }
 
 /**
  * Chords to strum under a film song: only their order, from published chord charts, and moved to an easy key.
+ * The tempo and the key are those measured from the film recordings by Tunebat, SongBPM, Chordify and ChordU. Where they
+ * count a slow song at double speed, this is the slower count, which keeps time with the recording just as well.
  * The charts have no bar lines, so a bar to each chord is our layout. The words and the melody are not here.
  */
 const strum = (
-  language: Language, id: string, title: string, from: string, level: IndianSong['level'], bpm: number, chords: string, pattern: keyof typeof PATTERNS, note = '',
+  language: Language, id: string, title: string, from: string, level: IndianSong['level'], bpm: number, up: number, chords: string, pattern: keyof typeof PATTERNS, note = '',
 ): IndianSong => ({
-  id: `${language.toLowerCase()}-${id}`, skill: 'strumming', title, language, from, level,
-  about: `${from}. Chords to strum while you sing, from a published chord chart, in an easy key. ${note || 'Set the tempo to suit your voice.'}`,
+  id: `${language.toLowerCase()}-${id}`, skill: 'strumming', title, language, from, level, up,
+  about: `${from}. Chords to strum while you sing, from a published chord chart, at the speed of the recording.${note && ` ${note}`}`,
   exercise: { kind: 'strum', bpm, backing: 'filmi', chords: chords.split(' '), pattern: [...PATTERNS[pattern]] as Beat[] },
+})
+
+const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+/** The same chords some semitones higher, for playing in the key of the recording */
+export const higher = (chords: string[], up: number) => chords.map((name) => {
+  const [, root, kind] = /^([A-G]#?)(.*)$/.exec(name)!
+  return ROOTS[(ROOTS.indexOf(root) + up) % 12] + kind
 })
 
 const LOW = [60, 64, 69]
@@ -45,42 +56,42 @@ export const swaras = (text: string, sa: number): Extract<Exercise, { kind: 'tun
   })
 
 export const FILM_SONGS: IndianSong[] = [
-  strum('Telugu', 'vachindamma', 'Vachindamma', 'Geetha Govindam', 'intermediate', 80, 'C Em Am G', 'island'),
-  strum('Telugu', 'inthandham', 'Inthandham', 'Sita Ramam', 'intermediate', 75, 'C Em Am G C Em Am G', 'ballad'),
-  strum('Telugu', 'uppenantha', 'Uppenantha', 'Arya 2', 'beginner', 80, 'Am C F G', 'ballad'),
-  strum('Telugu', 'adiga-adiga', 'Adiga Adiga', 'Ninnu Kori', 'intermediate', 70, 'Am F C G Am F C E7', 'slow'),
-  strum('Telugu', 'telisane-na-nuvve', 'Telisane Na Nuvve', 'Arjun Reddy', 'intermediate', 80, 'Am F Dm Am Am F Dm G', 'island'),
-  strum('Telugu', 'life-of-ram', 'The Life of Ram', 'Jaanu', 'beginner', 80, 'Am G F G', 'lively', 'This is the loop of the opening.'),
+  strum('Telugu', 'vachindamma', 'Vachindamma', 'Geetha Govindam', 'intermediate', 124, 3, 'C Em Am G', 'island'),
+  strum('Telugu', 'inthandham', 'Inthandham', 'Sita Ramam', 'intermediate', 100, 4, 'C Em Am G C Em Am G', 'ballad'),
+  strum('Telugu', 'uppenantha', 'Uppenantha', 'Arya 2', 'beginner', 86, 0, 'Am C F G', 'ballad'),
+  strum('Telugu', 'adiga-adiga', 'Adiga Adiga', 'Ninnu Kori', 'intermediate', 65, 10, 'Am F C G Am F C E7', 'slow'),
+  strum('Telugu', 'telisane-na-nuvve', 'Telisane Na Nuvve', 'Arjun Reddy', 'intermediate', 61, 8, 'Am F Dm Am Am F Dm G', 'island'),
+  strum('Telugu', 'life-of-ram', 'The Life of Ram', 'Jaanu', 'beginner', 90, 7, 'Am G F G', 'lively', 'This is the loop of the opening.'),
 
-  strum('Telugu', 'o-cheliya', 'O Cheliya', 'Premikudu', 'beginner', 85, 'C Am F C C G F C', 'island', 'These are the chords the verse opens with.'),
-  strum('Telugu', 'new-york-nagaram', 'New York Nagaram', 'Nuvvu Nenu Prema', 'beginner', 75, 'Am F C G', 'slow'),
-  strum('Telugu', 'gali-valuga', 'Gali Valuga', 'Agnyaathavaasi', 'intermediate', 90, 'Am Am Dm Em', 'island'),
+  strum('Telugu', 'o-cheliya', 'O Cheliya', 'Premikudu', 'beginner', 129, 3, 'C Am F C C G F C', 'island', 'These are the chords the verse opens with.'),
+  strum('Telugu', 'new-york-nagaram', 'New York Nagaram', 'Nuvvu Nenu Prema', 'beginner', 127, 0, 'Am F C G', 'slow'),
+  strum('Telugu', 'gali-valuga', 'Gali Valuga', 'Agnyaathavaasi', 'intermediate', 110, 3, 'Am Am Dm Em', 'island'),
 
-  strum('Hindi', 'raabta', 'Raabta', 'Agent Vinod', 'beginner', 80, 'C Am C Am F F G G', 'ballad'),
-  strum('Hindi', 'papa-kehte-hain', 'Papa Kehte Hain', 'Qayamat Se Qayamat Tak', 'beginner', 90, 'C Am F G', 'lively'),
-  strum('Hindi', 'tum-hi-ho', 'Tum Hi Ho', 'Aashiqui 2', 'intermediate', 80, 'Am Am F F G G Em F', 'slow'),
-  strum('Hindi', 'channa-mereya', 'Channa Mereya', 'Ae Dil Hai Mushkil', 'beginner', 80, 'Am Am F F Dm Dm C G', 'island'),
-  strum('Hindi', 'give-me-some-sunshine', 'Give Me Some Sunshine', '3 Idiots', 'beginner', 80, 'C G C G C G F G', 'island'),
-  strum('Hindi', 'baarishein', 'Baarishein', 'Anuv Jain', 'beginner', 85, 'C C Am Am F F Dm G', 'island'),
-  strum('Hindi', 'dil-diyan-gallan', 'Dil Diyan Gallan', 'Tiger Zinda Hai', 'beginner', 75, 'C F G C', 'ballad'),
-  strum('Hindi', 'kal-ho-naa-ho', 'Kal Ho Naa Ho', 'Kal Ho Naa Ho', 'intermediate', 75, 'C Em C Em F C F C', 'ballad', 'One quick passing chord, Gm7 before the last C, is left out.'),
-  strum('Hindi', 'tujhe-kitna-chahne-lage', 'Tujhe Kitna Chahne Lage', 'Kabir Singh', 'intermediate', 70, 'G Em C D', 'ballad'),
-  strum('Hindi', 'ae-dil-hai-mushkil', 'Ae Dil Hai Mushkil', 'Ae Dil Hai Mushkil', 'intermediate', 70, 'Am F Dm Em', 'slow'),
-  strum('Hindi', 'mile-ho-tum', 'Mile Ho Tum Humko', 'Fever', 'beginner', 65, 'Am G F Am', 'slow'),
-  strum('Hindi', 'gulabi-aankhen', 'Gulabi Aankhen', 'The Train', 'intermediate', 95, 'Am G F E7', 'lively'),
-  strum('Hindi', 'pehla-nasha', 'Pehla Nasha', 'Jo Jeeta Wohi Sikandar', 'beginner', 75, 'C Am F G', 'ballad', 'These are the chords of the music between the verses.'),
+  strum('Hindi', 'raabta', 'Raabta', 'Agent Vinod', 'beginner', 118, 0, 'C Am C Am F F G G', 'ballad'),
+  strum('Hindi', 'papa-kehte-hain', 'Papa Kehte Hain', 'Qayamat Se Qayamat Tak', 'beginner', 91, 0, 'C Am F G', 'lively'),
+  strum('Hindi', 'tum-hi-ho', 'Tum Hi Ho', 'Aashiqui 2', 'intermediate', 94, 8, 'Am Am F F G G Em F', 'slow'),
+  strum('Hindi', 'channa-mereya', 'Channa Mereya', 'Ae Dil Hai Mushkil', 'beginner', 90, 0, 'Am Am F F Dm Dm C G', 'island'),
+  strum('Hindi', 'give-me-some-sunshine', 'Give Me Some Sunshine', '3 Idiots', 'beginner', 98, 0, 'C G C G C G F G', 'island'),
+  strum('Hindi', 'baarishein', 'Baarishein', 'Anuv Jain', 'beginner', 79, 2, 'C C Am Am F F Dm G', 'island'),
+  strum('Hindi', 'dil-diyan-gallan', 'Dil Diyan Gallan', 'Tiger Zinda Hai', 'beginner', 105, 2, 'C F G C', 'ballad'),
+  strum('Hindi', 'kal-ho-naa-ho', 'Kal Ho Naa Ho', 'Kal Ho Naa Ho', 'intermediate', 82, 0, 'C Em C Em F C F C', 'ballad', 'One quick passing chord, Gm7 before the last C, is left out.'),
+  strum('Hindi', 'tujhe-kitna-chahne-lage', 'Tujhe Kitna Chahne Lage', 'Kabir Singh', 'intermediate', 73, 4, 'G Em C D', 'ballad'),
+  strum('Hindi', 'ae-dil-hai-mushkil', 'Ae Dil Hai Mushkil', 'Ae Dil Hai Mushkil', 'intermediate', 62, 6, 'Am F Dm Em', 'slow'),
+  strum('Hindi', 'mile-ho-tum', 'Mile Ho Tum Humko', 'Fever', 'beginner', 80, 0, 'Am G F Am', 'slow'),
+  strum('Hindi', 'gulabi-aankhen', 'Gulabi Aankhen', 'The Train', 'intermediate', 108, 0, 'Am G F E7', 'lively'),
+  strum('Hindi', 'pehla-nasha', 'Pehla Nasha', 'Jo Jeeta Wohi Sikandar', 'beginner', 77, 5, 'C Am F G', 'ballad', 'These are the chords of the music between the verses.'),
 
-  strum('Tamil', 'mundhinam-parthene', 'Mundhinam Parthene', 'Vaaranam Aayiram', 'beginner', 85, 'C C Dm G', 'island', 'These are the chords the verse opens with.'),
-  strum('Tamil', 'vaseegara', 'Vaseegara', 'Minnale', 'intermediate', 75, 'Am Em F G', 'ballad', 'These are the chords of the opening music.'),
-  strum('Tamil', 'po-nee-po', 'Po Nee Po', '3', 'intermediate', 70, 'Am C Dm Em', 'slow'),
-  strum('Tamil', 'kannaana-kanney', 'Kannaana Kanney', 'Viswasam', 'beginner', 70, 'C Am F C', 'ballad', 'These are the chords of the opening music.'),
-  strum('Tamil', 'jolly-o-gymkhana', 'Jolly O Gymkhana', 'Beast', 'intermediate', 100, 'G G Am D G G Am G', 'lively'),
-  strum('Tamil', 'malargal-kaettaen', 'Malargal Kaettaen', 'OK Kanmani', 'advanced', 70, 'C G7 C7 Gm', 'slow'),
-  strum('Tamil', 'yaen-ennai-pirindhaai', 'Yaen Ennai Pirindhaai', 'Adithya Varma', 'beginner', 70, 'F Am G C', 'ballad'),
-  strum('Tamil', 'ennai-vittu', 'Ennai Vittu Uyir Ponalum', 'Love Today', 'beginner', 75, 'Am G Am G F C F C', 'ballad'),
-  strum('Tamil', 'kaarkuzhal-kadavaiye', 'Kaarkuzhal Kadavaiye', 'Vadachennai', 'intermediate', 80, 'Am G Em F', 'lively'),
-  strum('Tamil', 'thendral-vandhu', 'Thendral Vandhu Theendum', 'Avatharam', 'intermediate', 75, 'Am Em Am Am', 'slow', 'These are the chords the verse opens with.'),
-  strum('Tamil', 'thaabangale', 'Thaabangale', '96', 'intermediate', 70, 'Am F E7 Am', 'slow', 'These are the chords of the verse.'),
+  strum('Tamil', 'mundhinam-parthene', 'Mundhinam Parthene', 'Vaaranam Aayiram', 'beginner', 97, 11, 'C C Dm G', 'island', 'These are the chords the verse opens with.'),
+  strum('Tamil', 'vaseegara', 'Vaseegara', 'Minnale', 'intermediate', 72, 2, 'Am Em F G', 'ballad', 'These are the chords of the opening music.'),
+  strum('Tamil', 'po-nee-po', 'Po Nee Po', '3', 'intermediate', 90, 0, 'Am C Dm Em', 'slow'),
+  strum('Tamil', 'kannaana-kanney', 'Kannaana Kanney', 'Viswasam', 'beginner', 97, 3, 'C Am F C', 'ballad', 'These are the chords of the opening music.'),
+  strum('Tamil', 'jolly-o-gymkhana', 'Jolly O Gymkhana', 'Beast', 'intermediate', 93, 0, 'G G Am D G G Am G', 'lively'),
+  strum('Tamil', 'malargal-kaettaen', 'Malargal Kaettaen', 'OK Kanmani', 'advanced', 84, 0, 'C G7 C7 Gm', 'slow', 'We could not confirm these chords against the recording, so trust your ear.'),
+  strum('Tamil', 'yaen-ennai-pirindhaai', 'Yaen Ennai Pirindhaai', 'Adithya Varma', 'beginner', 76, 1, 'F Am G C', 'ballad'),
+  strum('Tamil', 'ennai-vittu', 'Ennai Vittu Uyir Ponalum', 'Love Today', 'beginner', 71, 3, 'Am G Am G F C F C', 'ballad'),
+  strum('Tamil', 'kaarkuzhal-kadavaiye', 'Kaarkuzhal Kadavaiye', 'Vadachennai', 'intermediate', 65, 7, 'Am G Em F', 'lively'),
+  strum('Tamil', 'thendral-vandhu', 'Thendral Vandhu Theendum', 'Avatharam', 'intermediate', 65, 0, 'Am Em Am Am', 'slow', 'These are the chords the verse opens with.'),
+  strum('Tamil', 'thaabangale', 'Thaabangale', '96', 'intermediate', 88, 3, 'Am F E7 Am', 'slow', 'These are the chords of the verse.'),
 ]
 
 /** Old tunes, two swaras to a beat, from printed notation */

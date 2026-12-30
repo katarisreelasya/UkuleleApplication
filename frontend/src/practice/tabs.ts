@@ -12,6 +12,8 @@ const tab = (id: string, title: string, bpm: number, notes: Notes, about?: strin
 const onEach = (...numbers: number[]) => frets([...'GCEA'].map((s) => numbers.map((n) => s + n).join(' ')).join(' '))
 
 
+const CAN_CAN = 'C4 D1 F1 E1 D1 | G2 G2 G1 A1 E1 F1 | D2 D2 D1 F1 E1 D1 | C1 c1 B1 A1 G1 F1 E1 D1'
+
 export interface TabGroup { id: string; name: string; about: string; drills: Drill[] }
 
 export const TABS: TabGroup[] = [
@@ -58,7 +60,7 @@ export const TABS: TabGroup[] = [
       tab('mountain-king', 'In the Hall of the Mountain King', 80, melody('D1 E1 F1 G1 A1 F1 A2 | G#1 E1 G#2 G1 Eb1 G2 | D1 E1 F1 G1 A1 F1 A1 d1 | c1 A1 F1 A1 c4'), 'Grieg’s theme. Start slowly, and go a little faster each time round.'),
       basic('tab-greensleeves'),
       tab('minuet', 'Minuet', 90, melody('A2 D1 E1 F#1 G1 | A2 D2 D2 | B2 G1 A1 B1 c#1 | d2 D2 D2 | G2 A1 G1 F#1 E1 | F#2 G1 F#1 E1 D1 | C#2 D1 E1 F#1 D1 | E6 | A2 D1 E1 F#1 G1 | A2 D2 D2 | B2 G1 A1 B1 c#1 | d2 D2 D2 | G2 A1 G1 F#1 E1 | F#2 G1 F#1 E1 D1 | E2 F#1 E1 D1 C#1 | D6'), 'By Petzold, and long thought to be by Bach.', true),
-      tab('can-can', 'The Can-Can', 80, melody('C8 | D1 F1 E1 D1 G2 G2 | G1 A1 E1 F1 D2 D2 | D1 F1 E1 D1 C1 c1 B1 A1 | G1 F1 E1 D1 C4'), 'Offenbach’s dance. Learn it slowly first.'),
+      tab('can-can', 'The Can-Can', 80, melody(`${CAN_CAN} | ${CAN_CAN} | C8`), 'Offenbach’s dance. Learn it slowly first.'),
       tab('boogie', 'Boogie Riff', 80, melody('C2 E2 G2 A2 | Bb2 A2 G2 E2 | F2 A2 c2 d2 | c2 A2 G2 E2'), 'A walking line to play round and round.'),
     ],
   },
@@ -67,4 +69,6 @@ export const TABS: TabGroup[] = [
   },
 ]
 
+/** Famous tunes that are listed with the songs too. Those among the basic songs are there already. */
+export const CLASSICS = TABS.find((g) => g.id === 'tabs-classics')!.drills.filter((d) => !BASIC_SONGS.includes(d))
 export const TAB_DRILLS = TABS.flatMap((g) => g.drills)
