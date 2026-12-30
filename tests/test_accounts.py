@@ -71,8 +71,9 @@ def test_guessing_passwords_is_stopped():
 
 def test_an_old_login_ends():
     client = join("9000000004")
+    owner = client.get("/api/session").json()["user"]["id"]
     with Session() as db:
-        for login in db.query(Login):
+        for login in db.query(Login).filter(Login.user_id == owner):  # the other tests stay signed in
             login.until = time.time() - 1
         db.commit()
     assert client.get("/api/songs").status_code == 401
@@ -189,11 +190,21 @@ def test_a_login_with_songs_of_its_own_is_not_replaced():
         assert db.get(User, new) and db.get(User, owner).password
 
 
-def test_the_same_email_is_not_enough_to_take_an_old_account():
-    """Nobody checked the emails of old accounts, so whoever typed one may not be its owner"""
-    typed = join("asha2@example.com").get("/api/session").json()["user"]["id"]
-    assert enter(sub="f-6", email="asha2@example.com").json()["id"] != typed
-    assert premium.main(["gift", "asha2@example.com"]) == 1  # it could be either
+def test_a_checked_email_opens_the_old_account_with_it():
+    old = join("asha2@example.com")
+    owner = old.get("/api/session").json()["user"]["id"]
+    ask = lambda email: TestClient(main.app).post("/api/session/forgot", json={"email": email}).json()  # noqa: E731
+    assert ask(" Asha2@Example.com") == {"old": True}
+    assert ask("stranger@example.com") == ask("9000000020") == {"old": False}
+
+    who = {"sub": "f-6", "email": "asha2@example.com"}
+    assert enter(email_verified=False, **who).status_code == 403  # typing the email is not enough
+    assert old.get("/api/songs").status_code == 200
+    assert enter(**who).json() == {"id": owner, "name": "Test", "signed_in_with": "asha2@example.com", "old": False}
+    assert old.get("/api/songs").status_code == 401
+    assert TestClient(main.app).post("/api/session", json={"who": "asha2@example.com", "password": PASSWORD}).status_code == 403
+    assert ask("asha2@example.com") == {"old": False}  # Firebase knows it now
+    assert enter(sub="f-9", email="asha2@example.com").json()["id"] != owner
 
 
 def test_false_sign_ins_are_refused():

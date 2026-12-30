@@ -44,6 +44,10 @@ class PasswordLogin(BaseModel):
     password: str
 
 
+class Forgotten(BaseModel):
+    email: str
+
+
 class FirebaseLogin(BaseModel):
     token: str
 
@@ -179,6 +183,13 @@ def sign_in(login: PasswordLogin, request: Request, response: Response) -> Perso
         return _enter(db, _find_old(db, login), request, response)
 
 
+@router.post("/session/forgot")
+def is_old(asked: Forgotten) -> dict[str, bool]:
+    """Firebase does not know the emails of old accounts, so the page has to introduce them before a reset"""
+    with Session() as db:
+        return {"old": "@" in asked.email and _with_password(db, asked.email) is not None}
+
+
 @router.post("/session/firebase")
 def sign_in_with_firebase(login: FirebaseLogin, request: Request, response: Response) -> Person:
     claims = check_firebase(login.token)
@@ -187,7 +198,12 @@ def sign_in_with_firebase(login: FirebaseLogin, request: Request, response: Resp
         raise HTTPException(403, "Confirm your email first. Open the link that was sent to you.")
     with Session() as db:
         user = db.scalar(select(User).where(User.firebase == claims["sub"]))
-        if user is None:
+        if user is None and (old := _with_password(db, email)):
+            # Firebase has checked that the email is theirs, so their old account is too. Its old password ends here.
+            user = old
+            user.firebase, user.email, user.password = claims["sub"], email, None
+            db.execute(delete(Login).where(Login.user_id == user.id))
+        elif user is None:
             name = " ".join(str(claims.get("name") or email.split("@")[0]).split())[:30]
             user = User(firebase=claims["sub"], email=email, name=name or "Player")
             db.add(user)

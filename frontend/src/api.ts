@@ -36,6 +36,8 @@ export const api = {
   session: () => request<{ user: Person | null; fresh: boolean; old: boolean }>('/session'),
   /** For accounts from before Firebase. `who` is a phone number or an email address. */
   signIn: (account: { who: string; password: string }) => request<Person>('/session', send('POST', account)),
+  /** Whether this email has an account from before Firebase */
+  isOld: (email: string) => request<{ old: boolean }>('/session/forgot', send('POST', { email })),
   signInWithFirebase: (token: string) => request<Person>('/session/firebase', send('POST', { token })),
   signOut: () => request<void>('/session', { method: 'DELETE' }),
   /** Streak, coins and the rest, kept by UkeSync so that every browser shows the same */

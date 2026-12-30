@@ -86,7 +86,10 @@ function Entry({ isNew, onStep }: StepProps & { isNew: boolean }) {
     } else {
       await firebase.withEmail(email, password)
       if (await firebase.isConfirmed()) await open()
-      else onStep('confirm')
+      else {
+        await firebase.sendLink().catch(() => {}) // “Send it again” is there if this one fails
+        onStep('confirm')
+      }
     }
   })
   return (
@@ -131,10 +134,21 @@ function Forgot({ onStep }: StepProps) {
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const { busy, run, alert } = useWork()
+  const send = () => run(async () => {
+    await firebase.forgot(email, (await api.isOld(email)).old)
+    setSent(true)
+  })
   return (
     <>
-      {sent ? <p role="status" className="text-lg">If this email has an account, a link to choose a new password is on its way.</p> : (
-        <form className="space-y-4" onSubmit={submit(() => run(async () => { await firebase.forgot(email); setSent(true) }))}>
+      {sent ? (
+        <div role="status" className="space-y-3">
+          <p className="text-lg">If <strong className="[overflow-wrap:anywhere]">{email.trim()}</strong> has a UkeSync account, a link to choose a new password is on its way.</p>
+          <p>It comes from <strong className="[overflow-wrap:anywhere]">noreply@ukesync.firebaseapp.com</strong>, and can take a few minutes. Look in your spam folder too.</p>
+          <p className="text-muted">Still nothing? Then this email may have no account. If you joined with Google, go back and use Continue with Google.</p>
+          <Link disabled={busy} onClick={() => setSent(false)}>Try another email</Link>
+        </div>
+      ) : (
+        <form className="space-y-4" onSubmit={submit(send)}>
           <EmailBox value={email} onChange={setEmail} />
           {alert}
           <button className="button button-primary h-13 w-full text-lg" disabled={busy}>Send me a link</button>
@@ -158,6 +172,7 @@ function Old({ onStep }: StepProps) {
         {alert}
         <button className="button button-primary h-13 w-full text-lg" disabled={busy}>Sign in</button>
       </form>
+      <p className="text-muted">Forgot it, and joined with an email? <Link onClick={() => onStep('forgot')}>Get a new password</Link></p>
       <Link onClick={() => onStep('enter')}>Back</Link>
     </>
   )

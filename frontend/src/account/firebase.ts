@@ -52,7 +52,19 @@ export async function join(name: string, email: string, password: string) {
   await sendLink()
 }
 export const sendLink = () => plain(sendEmailVerification(auth.currentUser!))
-export const forgot = (email: string) => plain(sendPasswordResetEmail(auth, email.trim()))
+/**
+ * Firebase says yes to any email, but sends nothing to one it does not know. An account from before Firebase is
+ * introduced first, with a password nobody sees: only the link in the email gives it a real one.
+ */
+export async function forgot(email: string, old: boolean) {
+  if (old) {
+    const unseen = Array.from(crypto.getRandomValues(new Uint8Array(24)), (n) => n.toString(16).padStart(2, '0')).join('')
+    await plain(createUserWithEmailAndPassword(auth, email.trim(), `Uk!${unseen}`).catch((problem) => {
+      if (problem.code !== 'auth/email-already-in-use') throw problem // introduced earlier
+    }))
+  }
+  await plain(sendPasswordResetEmail(auth, email.trim()))
+}
 
 /** Asks Firebase again whether the link in the email has been opened */
 export async function isConfirmed() {
